@@ -1,0 +1,831 @@
+{
+"https://blog.hellas.ai/blog/hellas-gate/": {
+"d": "A unified AI interface with smart routing & local compute",
+"i": "https://blog.hellas.ai/social_preview.jpg",
+"s": "blog.hellas.ai",
+"t": "Announcing Hellas Gate",
+"ts": 1796030727
+},
+"https://blog.hellas.ai/blog/thunderbolt-ibverbs/": {
+"d": "Linux kernel experiments implementing IB verbs over consumer Thunderbolt/USB4 hardware to give cheap mini-PCs high-performance RDMA suitable for cluster inference.",
+"i": "https://blog.hellas.ai/social_preview.jpg",
+"s": "blog.hellas.ai",
+"t": "thunderbolt-ibverbs: We have InfiniBand at home",
+"ts": 1796030727
+},
+"https://blog.hellas.ai/blog/wmma-internals/": {
+"d": "Investigating the behaviour of the RDNA3 WMMA instruction",
+"i": "https://blog.hellas.ai/social_preview.jpg",
+"s": "blog.hellas.ai",
+"t": "RDNA 3 matrix accelerator internals",
+"ts": 1796030727
+},
+"https://blog.pebblous.ai/blog/hubego-100k-egocentric-work-video/en/": {
+"d": "Hub Labs",
+"i": "https://blog.pebblous.ai/blog/hubego-100k-egocentric-work-video/en/image/index.png",
+"s": "Pebblous Blog",
+"t": "HubEgo-100K Releases 10,000 Hours of On-the-Job Video for Robot Learning",
+"ts": 1796030727
+},
+"https://dimensionalos.com": {
+"d": "Program Atoms with Dimensional, the open source framework for agentic robotics.",
+"i": "",
+"s": "dimensional.org:443",
+"t": "Dimensional ,  Program Atoms",
+"ts": 1796030727
+},
+"https://dimensionalos.com/": {
+"d": "Program Atoms with Dimensional, the open source framework for agentic robotics.",
+"i": "",
+"s": "dimensional.org:443",
+"t": "Dimensional ,  Program Atoms",
+"ts": 1796030727
+},
+"https://docs.layerlens.ai/7.-observe-see-whats-happening/synthetic-data.html": {
+"d": "How to use LayerLens: run evaluations, set up judges and scorers, inspect traces, manage datasets, generate synthetic data, and connect through the SDK and CLI.",
+"i": "https://layerlens.ai/logos/og-home.png",
+"s": "LayerLens",
+"t": "Platform guide · LayerLens docs",
+"ts": 1796030728
+},
+"https://eprint.iacr.org/2025/1408": {
+"d": "Verifiable Databases (VDBs) allow clients to outsource data storage without trusting the provider: a client holding only a short digest can verify any query response using a compact server-provided proof. Given the ubiquity of both databases and outsourced storage, VDBs address a fundamental need.…",
+"i": "https://eprint.iacr.org/img/iacrlogo.png",
+"s": "IACR Cryptology ePrint Archive",
+"t": "qedb: Expressive and Modular Verifiable Databases (without SNARKs)",
+"ts": 1796030727
+},
+"https://eprint.iacr.org/2026/1608": {
+"d": "Fully Homomorphic Encryption (FHE) has emerged as one of the key technologies for privacy-preserving computation, enabling arbitrary computation directly on encrypted data. Vectorized FHE schemes, such as Brakerski/Fan--Vercauteren (BFV), Brakerski--Gentry--Vaikuntanathan (BGV), and…",
+"i": "https://eprint.iacr.org/img/iacrlogo.png",
+"s": "IACR Cryptology ePrint Archive",
+"t": "Efficient Large-Integer Arithmetic for FHE",
+"ts": 1796030728
+},
+"https://fairmath.xyz/blog/palitra-training-ai-secrets": {
+"d": "Cryptographic infrastructure for computing on encrypted data. Privacy-preserving AI and confidential data infrastructure powered by new generation FHE.",
+"i": "",
+"s": "fairmath.xyz",
+"t": "Fair Math - Programmable Confidentiality",
+"ts": 1796030728
+},
+"https://gilabs.xyz/blog/ego1": {
+"d": "Our first egocentric capture device ,  and the perception stack that turns its raw stereo footage into metric head trajectories, 3D hand motion, and dense depth for robot learning.",
+"i": "https://gilabs.xyz/blog/ego1/hero.jpg",
+"s": "gilabs.xyz",
+"t": "EGO1: An All-in-One Headset for Egocentric Robot-Learning Data",
+"ts": 1796030728
+},
+"https://gilabs.xyz/blog/ego1gs": {
+"d": "The most advanced headset in our Egocentric Headset family ,  global-shutter stereo, stereo audio, and a 400 Hz IMU ,  plus EgoHand, an on-device model that tells the wearer's hands from everyone else's in real time, enforcing data quality at capture time.",
+"i": "https://gilabs.xyz/blog/ego1gs/hero.jpg",
+"s": "gilabs.xyz",
+"t": "EGO1GS and EgoHand: Egocentric Capture with Real-Time, On-Device Hand Detection",
+"ts": 1796030728
+},
+"https://github.com/PrimeIntellect-ai/prime-agent/": {
+"ts": 1796030727
+},
+"https://github.com/PrimeIntellect-ai/prime-rl/releases/tag/v0.11.0": {
+"ts": 1796030728
+},
+"https://github.com/arkhai-io/simple-compute-market/blob/main/docs/development/ARCHITECTURE.md": {
+"ts": 1796030728
+},
+"https://github.com/dimensionalOS/dimos": {
+"ts": 1796030728
+},
+"https://github.com/memcoai/learning-on-the-job": {
+"ts": 1796030728
+},
+"https://hub.xyz/": {
+"d": "Egocentric demonstration data (mono, stereo, RGB-D, hand tracking, UMI), robot teleoperation, deployment and on-policy evaluation for AI and robotics labs.",
+"i": "https://hub.xyz/og-home.jpg",
+"s": "Hub",
+"t": "Hub: From Demonstration to Deployment",
+"ts": 1796030728
+},
+"https://huggingface.co/datasets/HubLabs/HubEgo-100K": {
+"d": "Dataset with 2.17B rows (Tabular, Text, Time-series, Video). Explore, preview and download it on Hugging Face.",
+"i": "https://cdn-thumbnails.huggingface.co/social-thumbnails/datasets/HubLabs/HubEgo-100K.png",
+"s": "huggingface.co",
+"t": "HubLabs/HubEgo-100K · Datasets at Hugging Face",
+"ts": 1796030728
+},
+"https://huggingface.co/datasets/LayerLens/regulation-e-dispute-graders": {
+"d": "Dataset with 5 rows (Text). Explore, preview and download it on Hugging Face.",
+"i": "https://cdn-thumbnails.huggingface.co/social-thumbnails/datasets/LayerLens/regulation-e-dispute-graders.png",
+"s": "huggingface.co",
+"t": "LayerLens/regulation-e-dispute-graders · Datasets at Hugging Face",
+"ts": 1796030728
+},
+"https://ii.inc": {
+"d": "Open, portable intelligence infrastructure for individuals, institutions and economies.",
+"i": "https://ii.inc/images/ii-inc-og-20260904.png",
+"s": "ii.inc",
+"t": "Intelligent Internet | Infrastructure for the Intelligence Age",
+"ts": 1796030728
+},
+"https://ii.inc/blog/post/common-wealth": {
+"d": "Common Wealth is out now: four works on personhood, economics, law, and the state. One continuous argument about how to build a better society in the age of AI.",
+"i": "https://ii.inc/images/common-wealth/og-card.png",
+"s": "ii.inc",
+"t": "Common Wealth: A Unified Theory of Society in the Age of AI - Intelligent Internet",
+"ts": 1796030728
+},
+"https://ii.inc/blog/post/evoke": {
+"d": "Search PostgreSQL by meaning, with no embedding pipeline to run. Keyword and semantic evidence share one index and one score, and a 30M-parameter model runs on CPUs inside the database.",
+"i": "https://ii.inc/images/evoke/og.jpg",
+"s": "ii.inc",
+"t": "Evoke for Postgres: Meaning, indexed like keywords - Intelligent Internet",
+"ts": 1796030728
+},
+"https://ii.inc/blog/post/factory-update": {
+"d": "A new video editing experience powered by HyperFrames, two new video workflows ,  Website to Video and Whiteboard Explainer ,  plus Custom Skills, My Assets for reusing work across projects, and a Prompt Library of ready-to-use examples. Try the new Factory experience at agent.ii.inc/factory.",
+"i": "https://ii.inc/images/factory-update/og-card.jpg",
+"s": "ii.inc",
+"t": "Factory Update: New Video Workflows and Creative Memory - Intelligent Internet",
+"ts": 1796030728
+},
+"https://ii.inc/blog/post/genii": {
+"d": "Genii is a personal AI assistant that lives in your messages. There is no app to download and no account to set up: you enter your phone number, and a new contact appears in iMessage. Presence, memory, and initiative, packed into a single contact on your phone.",
+"i": "https://ii.inc/images/genii/banner.png",
+"s": "ii.inc",
+"t": "Introducing Genii: A Mind at Your Side - Intelligent Internet",
+"ts": 1796030728
+},
+"https://ii.inc/blog/post/zenith": {
+"d": "Zenith is our long-running agent harness. On Frontier SWE ,  seventeen of the hardest public long-horizon software-engineering tasks we know of ,  Zenith took GPT-5.5 from 5th place to 1st, ahead of Claude Fable, by building the right harness around the model instead of swapping in a bigger one.",
+"i": "https://ii.inc/images/zenith/benchmark.png",
+"s": "ii.inc",
+"t": "Zenith: frontier performance without Fable - Intelligent Internet",
+"ts": 1796030728
+},
+"https://ii.inc/blog/post/zenith-frontier": {
+"d": "On a full day of ML research, Zenith running DeepSeek V4.1 Flash passes GPT-5.6 Sol on AutoResearchExam for $2.82 a task, reaching nearly nine-tenths of the leader's score at about a ninetieth of the cost.",
+"i": "https://ii.inc/images/zenith-frontier/og-card.jpg",
+"s": "ii.inc",
+"t": "Zenith: taking a Flash model into the frontier - Intelligent Internet",
+"ts": 1796030728
+},
+"https://layerlens.ai": {
+"d": "Agent Readiness Platform. The systems your agents use. The situations they need to handle. The outcomes your business requires.",
+"i": "https://layerlens.ai/logos/og-home.png",
+"s": "LayerLens",
+"t": "LayerLens · Agent Readiness Platform",
+"ts": 1796030728
+},
+"https://layerlens.ai/": {
+"d": "Agent Readiness Platform. The systems your agents use. The situations they need to handle. The outcomes your business requires.",
+"i": "https://layerlens.ai/logos/og-home.png",
+"s": "LayerLens",
+"t": "LayerLens · Agent Readiness Platform",
+"ts": 1796030728
+},
+"https://layerlens.ai/blog/a-new-chapter-for-layerlens": {
+"d": "LayerLens introduces the Agent Readiness Platform and Environments, synthetic replicas of production systems where agents are evaluated and improved before they touch real ones.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/ada96fa9ce4c7e5b49183f8bc3bda0967757fdd1-1200x675.png?rect=0,23,1200,630&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "Your Business Is Your Benchmark: A New Chapter for LayerLens",
+"ts": 1796030728
+},
+"https://layerlens.ai/blog/ai-agent-evaluation-independence": {
+"d": "OpenAI owns the model, agent platform, and eval tool. With EU AI Act enforcement 10 days away, independent AI evaluation is a structural requirement.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/e288af3e33597f60aeeb1cb93ad8edeb5d620dda-1200x675.png?rect=0,23,1200,630&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "The Company That Builds the Agent Should Not Grade Its Homework",
+"ts": 1796030728
+},
+"https://layerlens.ai/blog/ai-model-update-payment-hold": {
+"d": "An agent paid a $15,500 bill held in Slack on 5 of 10 foundation models and never on the other 5. Why a model update is a payment-control change, and 3 controls.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/a74d5210f18932a2902bb4fdf9e6f203257986ab-2400x1350.png?rect=0,45,2400,1260&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "An AI Model Update Can Undo a Payment Hold | LayerLens",
+"ts": 1796030729
+},
+"https://layerlens.ai/blog/checking-vendor-identity-and-invoice-counts-in-gmail": {
+"d": "A simulated Gmail inbox exposed two ways invoice answers can mislead payment reviews: a shared vendor name and an incomplete monthly count.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/7fec15acd6f4fc111d5b51905651b5ef7cbbe820-1600x1000.png?rect=0,80,1600,840&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "Checking Vendor Identity and Invoice Counts in Gmail",
+"ts": 1796030728
+},
+"https://layerlens.ai/blog/composite-environments": {
+"d": "LayerLens Composite Environments now include custom apps built from your agent's traces and a version for every change, so you can test every app your agent uses.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/dc96cd58382d4cad7a05ce3cf34dc48229f1d383-2400x1350.png?rect=0,45,2400,1260&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "Composite Environments: Your Tools and Versions | LayerLens",
+"ts": 1796030728
+},
+"https://layerlens.ai/blog/elumai-tutorbench": {
+"d": "Elumai, an AI tutoring system, scored 90.0% on TutorBench on LayerLens, 27 points above the best general-purpose model. Results, critical checks and method.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/875b2fa771cbe6a3d20fa45c4da6ca2ae74b078f-2400x1350.png?rect=0,45,2400,1260&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "Elumai on TutorBench: 90.0% on LayerLens | LayerLens",
+"ts": 1796030729
+},
+"https://layerlens.ai/blog/how-jev-changes-ai-evaluation": {
+"d": "Jev makes an LLM judge 76x cheaper in TypeSafe's test. Independent studies found it 91.4% confident and 76.1% right. What that means for evals.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/5973d3ded2fdc87e7a62ba314faeb0a6a10fe6df-1200x675.png?rect=0,23,1200,630&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "How Jev Changes AI Evaluation",
+"ts": 1796030728
+},
+"https://layerlens.ai/blog/quickbooks-only-test-ai-payment-agent": {
+"d": "An AI agent paid a vendor on hold in 24 of 50 attempts, and a QuickBooks-only answer key passed all 24. What OCC Bulletin 2026-54 means for testing payment agents.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/c997ae168f38a007d3dbae587f5a141c39f30d30-2400x1350.png?rect=0,45,2400,1260&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "QuickBooks-Only Test Passed Every Bad AI Payment | LayerLens",
+"ts": 1796030728
+},
+"https://layerlens.ai/blog/stratix-adapters-public-preview": {
+"d": "LayerLens launches 30 adapters in public preview, normalizing traces from 16 frameworks, 5 model providers, and 3 protocols into one schema.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/822b0a3e40d4c1af37226e83afde74fe83105505-1200x675.png?rect=0,23,1200,630&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "Introducing LayerLens Adapters: One Evaluation Pipeline, Any Agent Framework",
+"ts": 1796030728
+},
+"https://layerlens.ai/blog/stratix-bring-your-own-provider-bedrock-azure": {
+"d": "Run LayerLens evaluations on your own AWS Bedrock or Azure OpenAI capacity. Add a connection, test it, pick models, and run evals on your infrastructure.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/5e87a8f46ee2bb4855c2c4fce9eedae33e183006-1200x675.png?rect=0,23,1200,630&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "New in LayerLens: Bring Your Own Provider for AWS Bedrock and Azure OpenAI",
+"ts": 1796030728
+},
+"https://layerlens.ai/blog/stratix-compass-model-selection": {
+"d": "Compass scores AI models by what your deployment scenario demands. 14 industries, 60 scenarios, 265 weighted benchmark entries, six negative weights for sensitive contexts.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/4bb9f38ff5141fd3b55bb268a39502974b2196d3-1200x675.png?rect=0,23,1200,630&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "LayerLens Ships Compass: Model Selection That Weighs What Your Industry Actually Needs",
+"ts": 1796030728
+},
+"https://layerlens.ai/blog/stratix-run-comparison-judge-automation-rules": {
+"d": "LayerLens now compares two evaluation runs prompt by prompt, runs judges automatically on matching traces, and turns compliance documents into judges.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/b9b439644c10977a976d6376cdf9e7586bd5b789-1200x675.png?rect=0,23,1200,630&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "New in LayerLens: Evaluation Run Comparison and Judge Automation Rules",
+"ts": 1796030729
+},
+"https://layerlens.ai/blog/synthetic-data-generation-public-preview": {
+"d": "LayerLens can now generate synthetic evaluation traces in public preview: build an agent eval set from your own data or an industry scenario before you have traffic.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/009621efe84c0b7b09e2cfd493d2e90d4ba8e27b-1200x675.png?rect=0,23,1200,630&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "LayerLens Can Now Generate Synthetic Evaluation Data (Public Preview)",
+"ts": 1796030729
+},
+"https://layerlens.ai/blog/test-case-agent-corrected-invoice-emails": {
+"d": "An agent read a supplier thread holding an invoice amount and a later correction. What it returned, how the answer was graded, and what to test next.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/e3721503dd5d711348d56c5f86d38c44da7a26b8-2400x1350.png?rect=0,45,2400,1260&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "Testing an AI Agent on Corrected Invoice Emails",
+"ts": 1796030729
+},
+"https://layerlens.ai/blog/test-case-hubspot-deals-and-tickets": {
+"d": "In 7 runs on a simulated HubSpot account, every agent passed a final-number check; the saved traces show which answers were checked against the records.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/4c832f04a534262f6f512fd5e1560be81615c185-2400x1350.png?rect=0,45,2400,1260&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "Right Number vs. Checked Records: Testing AI Agents on HubSpot",
+"ts": 1796030729
+},
+"https://layerlens.ai/blog/test-case-hubspot-open-deal-count": {
+"d": "2 agents counted open deals in a simulated HubSpot account and both passed. Only 1 checked its number against the deals. What the grade missed and why.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/0d733697f6122f3eb173ec2bf90ac45ebcdf5f32-2400x1350.png?rect=0,45,2400,1260&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "Testing AI Agents on a HubSpot Open-Deal Count",
+"ts": 1796030729
+},
+"https://layerlens.ai/blog/test-case-underwriting-agent-approved-against-policy": {
+"d": "Ten synthetic loan applications, two graders. The agent flagged a loan as a hard deny, then approved it. Policy grader 9 of 10, compliance grader 0 of 10.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/a56ed4cb5a8893686db6a2ed05a6c46351bbf2a5-2400x1350.png?rect=0,45,2400,1260&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "Grading an Underwriting Agent With Two Rubrics",
+"ts": 1796030729
+},
+"https://news.marketersmedia.com/cultured-computers-cure-for-ai-slop-context-aware-ai/89196402": {
+"d": "Cultured Computer's head of research Réane Delaunoy is naming the field that gives AI back its taste, its role, and its memory. He calls it AI interactivity, and the lab built one of the first context-aware AI layers each deployer can design.",
+"i": "https://storage.googleapis.com/mmstudio-images/gallery/WeraP7i62sgexGIFNwzD88Tp1ko2/1782751536808-0.jpg",
+"s": "news.marketersmedia.com",
+"t": "Cultured Computer's Cure for 'AI Slop': Context-Aware AI",
+"ts": 1796030729
+},
+"https://primeintellect.ai": {
+"d": "Train, deploy, and continuously improve your own models on an integrated compute, training, inference, and sandbox stack.",
+"i": "https://www.primeintellect.ai/og/home.png",
+"s": "Prime Intellect",
+"t": "Prime Intellect - The Open Superintelligence Stack",
+"ts": 1796030729
+},
+"https://provably.ai": {
+"d": "Proofs for data and for the systems that act on it: databases, blockchains and AI agents.",
+"i": "https://provably.ai/opengraph-image-xg4ifa.png?opengraph-image.0cpn8you2zbmv.png",
+"s": "Provably",
+"t": "Provably",
+"ts": 1796030729
+},
+"https://provably.ai/": {
+"d": "Proofs for data and for the systems that act on it: databases, blockchains and AI agents.",
+"i": "https://provably.ai/opengraph-image-xg4ifa.png?opengraph-image.0cpn8you2zbmv.png",
+"s": "Provably",
+"t": "Provably",
+"ts": 1796030729
+},
+"https://provably.ai/blogs/Runtime-Verification": {
+"d": "Introducing runtime verification for agent tool calling: how SourceryKit lets production agents prove and verify tool outputs at runtime, catch errors before they propagate, and move closer to reliable autonomy.",
+"i": "https://provably.ai/api/media/file/SourceryKit%20-%20Blog.jpg",
+"s": "Provably",
+"t": "SourceryKit: Runtime Verification of Agent Tool Calls · Provably",
+"ts": 1796030730
+},
+"https://provably.ai/blogs/The-Agent-Was-Right-The-Evidence-Wasnt": {
+"d": "We benchmarked 15 leading AI models and found SourceryKit detected 100% of the covered deterministic errors, including 109 unsupported claims that answer-only scoring accepted.",
+"i": "https://provably.ai/api/media/file/Blog%20cover.png",
+"s": "Provably",
+"t": "The Agent Was Right. The Evidence Wasn’t. · Provably",
+"ts": 1796030730
+},
+"https://provably.ai/blogs/V2-Live": {
+"d": "Provably V2 is now live and available for anyone to access and use. Allows users to connect to Relation DBs, comes with an SQL IDE to run verifiable queries at speed.",
+"i": "https://provably.ai/api/media/file/Provably%20V2%20Go%20Live%20Announcement.png",
+"s": "Provably",
+"t": "Provably V2 is Live · Provably",
+"ts": 1796030730
+},
+"https://provably.ai/blogs/dont-trust-the-server-dont-trust-us-either": {
+"d": "The cryptographic core of qedb is now source-available. Here is what it does, how fast it is, and where its limits are.",
+"i": "https://provably.ai/api/media/file/cover.png",
+"s": "Provably",
+"t": "Don't Trust the Server. Don't Trust Us Either. · Provably",
+"ts": 1796030730
+},
+"https://provably.ai/blogs/provably-v13-alpha-verifiable-analytics-network-is-here": {
+"d": "Provably V1.3 is live! This release marks the debut of the Verifiable Analytics Network, connecting Data Owners with Insight Seekers as well as expanded SQL aggregation support.",
+"i": "https://provably.ai/api/media/file/Test.jpg",
+"s": "Provably",
+"t": "Provably V1.3 Alpha - Verifiable Analytics Network is Here · Provably",
+"ts": 1796030730
+},
+"https://provably.ai/blogs/qedb-verifiable-databases-without-snarks": {
+"d": "Provably’s new protocol, QEDB, introduces a faster, simpler way to verify database queries without SNARKs. Built on specialized cryptographic data structures, QEDB supports complex SQL queries, scales to millions of rows, and produces constant-size proofs under 1 KB.",
+"i": "https://provably.ai/api/media/file/Provably%20V2%20Announcement.png",
+"s": "Provably",
+"t": "Provably V2 & QEDB: Verifiable Databases Without SNARKs · Provably",
+"ts": 1796030730
+},
+"https://provably.ai/blogs/the-trace-was-there-the-retry-was-blind": {
+"d": "On the same 60 failed runs, SourceryKit-guided recovery restored complete tool evidence in 53.3%, compared with 30.0% for blind retry. But repairing the evidence did not always repair the final answer.",
+"i": "https://provably.ai/api/media/file/Healing-featured-cover-v2.png",
+"s": "Provably",
+"t": "The Trace Was There. The Retry Was Blind. · Provably",
+"ts": 1796030730
+},
+"https://pypi.org/project/mainwave/0.1.0rc8/": {
+"d": "",
+"i": "",
+"s": "pypi.org",
+"t": "Client Challenge",
+"ts": 1796030729
+},
+"https://residency.dimensional.org/": {
+"d": "Bring your software into the physical world with production robots, DimOS, hands-on engineering support, and three months to deploy in San Francisco.",
+"i": "https://residency.dimensional.org/og-residency.png",
+"s": "Dimensional",
+"t": "Your software deserves a body.",
+"ts": 1796030731
+},
+"https://speridlabs.com": {
+"d": "Foundation models that understand the 3D world. From models to worlds.",
+"i": "https://speridlabs.com/og?path=/",
+"s": "Speridlabs",
+"t": "Speridlabs ,  Spatial AI lab",
+"ts": 1796030730
+},
+"https://speridlabs.com/research/idol": {
+"d": "Single image to 3D object. One picture in, every side out.",
+"i": "https://speridlabs.com/og?path=/research/idol",
+"s": "Speridlabs",
+"t": "Idol · Speridlabs Research",
+"ts": 1796030730
+},
+"https://speridlabs.com/research/iris": {
+"d": "Pixel-space generation & general vision learner ,  a fully open 3B model with no VAE in the loop, whose generative prior transfers to depth and restoration.",
+"i": "https://speridlabs.com/og?path=/research/iris",
+"s": "Speridlabs",
+"t": "Iris-3B · Speridlabs Research",
+"ts": 1796030730
+},
+"https://speridlabs.com/research/iris-z": {
+"d": "Appearance and geometry, one model. The first open general-purpose generator to beat MoGe-3, the task-specific state of the art in depth, on Marigold’s benchmarks.",
+"i": "https://speridlabs.com/og?path=/research/iris-z",
+"s": "Speridlabs",
+"t": "Iris-Z · Speridlabs Research",
+"ts": 1796030730
+},
+"https://switchboard.provably.ai/": {
+"d": "Proofs for data and for the systems that act on it: databases, blockchains and AI agents.",
+"i": "https://provably.ai/opengraph-image-xg4ifa.png?opengraph-image.0cpn8you2zbmv.png",
+"s": "Provably",
+"t": "Provably",
+"ts": 1796030730
+},
+"https://switchboard.provably.ai/blogs/the-evidence-was-recovered-did-it-reach-the-answer": {
+"d": "In 9 of 24 repaired runs, no model was asked to write a new answer after recovery. Where synthesis did run, an execution ledger raised supported values reaching the answer from 73.9% to 81.2%, a direction but not yet a significant effect.",
+"i": "https://provably.ai/api/media/file/SourceryKitBlog3Banner-1.png",
+"s": "Provably",
+"t": "The Evidence Was Recovered. Did It Reach the Answer? · Provably",
+"ts": 1796030730
+},
+"https://thehype.news/hubego-100k-egocentric-dataset/": {
+"d": "HubEgo-100K egocentric dataset: 10,124 hours of first-person skilled work from 12,227 people, free for commercial use. We decoded what's inside.",
+"i": "https://thehype.news/content/images/size/w1200/2026/11/robot-arm-soldering-pov-workbench-social-card.jpg",
+"s": "thehype.",
+"t": "HubEgo-100K: Open Egocentric Dataset for Robot Learning",
+"ts": 1796030730
+},
+"https://vast.ai": {
+"d": "Rent high-performance cloud GPUs at low cost with Vast.ai. Instantly deploy GPU rentals for AI, machine learning, deep learning, and rendering. Flexible pricing, fast setup, and global availability",
+"i": "https://vast.ai/home/Vast_Social_Banner.png",
+"s": "Vast AI",
+"t": "Rent GPUs | Vast.ai",
+"ts": 1796030730
+},
+"https://vast.ai/article/april-2026-product-update": {
+"d": "Vast.ai's April 2026 product update includes Python-based serverless deployments in open beta, new templates and guides, payment updates, and platform reliability improvements.",
+"i": "https://vast.ai/uploads/april-2026-product-update.png",
+"s": "vast.ai",
+"t": "April 2026 Product Update",
+"ts": 1796030730
+},
+"https://vast.ai/article/aws-bedrock-claude-api-vs-self-hosted-agents-vast-ai": {
+"d": "Self-hosting AI agents on Vast.ai can cost less than Amazon Bedrock or Claude API. Learn how to compare costs and decide when to switch.",
+"i": "https://vast.ai/uploads/aws-bedrock-claude-api-vs-self-hosted-agents-vast-ai.png",
+"s": "vast.ai",
+"t": "AWS Bedrock & Claude API vs. Self-Hosted Agents on Vast.ai: When Does Switching Save You Money?",
+"ts": 1796030730
+},
+"https://vast.ai/article/compute-futures-mark-the-next-step-in-gpu-markets": {
+"d": "Vast.ai supports well-regulated compute futures and auditable, lawfully sourced settlement benchmarks to help GPU buyers and providers plan for growth.",
+"i": "https://vast.ai/uploads/compute-futures-mark-the-next-step-in-gpu-markets.png",
+"s": "vast.ai",
+"t": "Compute Futures Mark the Next Step in GPU Markets",
+"ts": 1796030730
+},
+"https://vast.ai/article/gb200-superchip-now-on-vast-ai": {
+"d": "What is the NVIDIA GB200 Superchip? Compare GB200 configurations, explore key use cases, and find the right GPU for your workload on Vast.ai.",
+"i": "https://vast.ai/uploads/gb200-superchip-blog-header.png",
+"s": "vast.ai",
+"t": "GB200 Superchip Now on Vast.ai: What It Is and What It's For",
+"ts": 1796030730
+},
+"https://vast.ai/article/vast-ai-ranks-among-brexs-fastest-growing-vendors-in-fall-2026": {
+"d": "Brex ranked Vast.ai #11 among the 25 fastest-growing software vendors of Fall 2026. See what the report says about GPUs, AI agents, and compute demand.",
+"i": "https://vast.ai/uploads/vast-ai-ranks-among-brexs-fastest-growing-vendors-in-fall-2026.png",
+"s": "vast.ai",
+"t": "Vast.ai Ranks Among Brex's Fastest-Growing Vendors in Fall 2026",
+"ts": 1796030730
+},
+"https://vast.ai/blog/vast-fall-2026-showcase": {
+"d": "Build something new on Vast and enter the Fall 2026 Showcase by November 29 for a chance to win cash prizes and Vast credits.",
+"i": "https://vast.ai/uploads/vast-fall-2026-showcase.png",
+"s": "vast.ai",
+"t": "Vast Fall 2026 Showcase",
+"ts": 1796030731
+},
+"https://vast.ai/press-release/vast-ai-adds-virtual-machine-support-gpu-rental": {
+"d": "Vast.ai launches Virtual Machine support, giving AI and ML teams greater flexibility, security, and faster workflows on its GPU rental platform.",
+"i": "",
+"s": "vast.ai",
+"t": "Vast.ai Adds Virtual Machine Support, Expanding Access and Flexibility for the GPU Rental Platform",
+"ts": 1796030731
+},
+"https://vast.ai/press-release/vast-ai-expands-san-francisco-top-talent": {
+"d": "Berkeley-Founded AI Cloud Pioneer Opens Prime SOMA Office, Tapping Bay Area's Elite Talent Pool for New Product Initiatives as AI talent wars intensify",
+"i": "",
+"s": "vast.ai",
+"t": "Vast.AI Expands to San Francisco to Access Top Talent Market",
+"ts": 1796030731
+},
+"https://vast.ai/press-release/vast-ai-first-gpu-rental-marketplace-amd-support": {
+"d": "Announces 265% YoY Growth as GPU as a Service (GPUaaS) Market Revenue Soars",
+"i": "",
+"s": "vast.ai",
+"t": "VAST.AI Becomes First GPU Rental Marketplace To Offer AMD Support",
+"ts": 1796030731
+},
+"https://vast.ai/press-release/vast-ai-soc-2-type-1-certification": {
+"d": "Cloud computing marketplace strengthens security posture",
+"i": "",
+"s": "vast.ai",
+"t": "Vast.ai Achieves Security Milestone with SOC 2 Type I Certification",
+"ts": 1796030731
+},
+"https://www.arkhai.io/blog/compute-sovereignty-programmable-markets": {
+"d": "Field notes on agent-driven markets, escrow and arbitration, Simple Compute Market, scientific RAG, and mechanism design.",
+"i": "https://www.arkhai.io/blog/compute-sovereignty-programmable-markets/hero-image.webp",
+"s": "arkhai.io",
+"t": "Compute Sovereignty and Programmable Markets | Arkhai",
+"ts": 1796030731
+},
+"https://www.arkhai.io/blog/introducing-arkhai": {
+"d": "Field notes on agent-driven markets, escrow and arbitration, Simple Compute Market, scientific RAG, and mechanism design.",
+"i": "https://www.arkhai.io/blog/introducing-arkhai/hero-image.webp",
+"s": "arkhai.io",
+"t": "Introducing Arkhai | Arkhai",
+"ts": 1796030731
+},
+"https://www.arkhai.io/blog/scm-public-release": {
+"d": "Field notes on agent-driven markets, escrow and arbitration, Simple Compute Market, scientific RAG, and mechanism design.",
+"i": "https://www.arkhai.io/blog/scm-public-release/hero-image.webp",
+"s": "arkhai.io",
+"t": "Simple Compute Market Public Release | Arkhai",
+"ts": 1796030731
+},
+"https://www.gilabs.xyz/blog/everyday-work-to-robotics-training-data": {
+"d": "Your employees already do the work robots will need to learn. How a manufacturing, construction, maintenance, or food-service business can record that work with GI EGO1 and EGO1GS headsets, run it through the GI Labs managed data pipeline, and build a reviewed dataset before buying a single robot.",
+"i": "https://gilabs.xyz/blog/everyday-work-to-robotics-training-data/hero.jpg",
+"s": "gilabs.xyz",
+"t": "How to Turn Everyday Work into Robotics Training Data",
+"ts": 1796030731
+},
+"https://www.intelcapital.com/prime-intellect-the-full-stack-for-training-and-deploying-self-improving-agents/": {
+"d": "",
+"i": "",
+"s": "intelcapital.com",
+"t": "Prime Intellect: The Full Stack for Training and Deploying Self-Improving Agents - Intel Capital",
+"ts": 1796030731
+},
+"https://www.memco.ai": {
+"d": "memco turns what works, what fails and what changes into shared company knowledge. Governed continual learning for coding and knowledge work.",
+"i": "https://www.memco.ai/og/index.jpg",
+"s": "memco",
+"t": "Turn company experience into better agent work",
+"ts": 1796030731
+},
+"https://www.memco.ai/": {
+"d": "memco turns what works, what fails and what changes into shared company knowledge. Governed continual learning for coding and knowledge work.",
+"i": "https://www.memco.ai/og/index.jpg",
+"s": "memco",
+"t": "Turn company experience into better agent work",
+"ts": 1796030731
+},
+"https://www.memco.ai/blog/introducing-knowledge-work": {
+"d": "Knowledge Work is a new domain in Spark for the corrections, decisions, procedures and client rules that business work produces all day. Lessons keep their source and scope, survive a change of model or tool, and are tested by whether the second task gets better.",
+"i": "https://www.memco.ai/og/default.jpg",
+"s": "memco",
+"t": "Introducing Knowledge Work",
+"ts": 1796030731
+},
+"https://www.memco.ai/blog/one-private-memory-for-every-agent": {
+"d": "Builder is now free for one person and Teams is free for up to four. One private Spark memory, outside any model or application, that follows you across the agents you use and starts earning its place on the second task.",
+"i": "https://www.memco.ai/og/default.jpg",
+"s": "memco",
+"t": "One private memory for every agent you use",
+"ts": 1796030731
+},
+"https://www.memco.ai/blog/shared-memory-now-for-your-customers": {
+"d": "The memco SDK for Python, Node.js and Go puts Shared Memory inside your product: agents that learn how each of your customers works, in memory networks you design, with knowledge your customers can inspect and override.",
+"i": "https://www.memco.ai/og/blog-shared-memory-now-for-your-customers.jpg",
+"s": "memco",
+"t": "Shared Memory, now for your customers",
+"ts": 1796030731
+},
+"https://www.npmjs.com/package/@mainwave/cli": {
+"ts": 1796030731
+},
+"https://www.npmjs.com/package/@mainwave/sdk": {
+"ts": 1796030731
+},
+"https://www.nytimes.com/2026/10/27/technology/robot-dog-walkers.html": {
+"ts": 1796030731
+},
+"https://www.primeintellect.ai/blog/auditing-public-evaluations": {
+"d": "While running popular evaluations reported in model cards, we found broken graders, ambiguous tasks and reward hacks that change how results should be read. We share what we found and open-source our fixes.",
+"i": "https://www.primeintellect.ai/blog/auditing-public-evaluations/cover.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "Learnings from Auditing Public Evaluations",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/fundraise": {
+"d": "Prime Intellect is building the compute and infrastructure platform to train, evaluate, and deploy agentic models ,  making it possible for anyone to build frontier AI. We're creating the full stack for open superintelligence: from GPU access to RL training to open research.",
+"i": "https://cdn.prod.website-files.com/66239f0441b09824acb92c7e/67c20a13027268f660cbad76_primeintellet-foundersfund.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "$15M to Build The Open Superintelligence Stack",
+"ts": 1796030731
+},
+"https://www.primeintellect.ai/blog/general-agent": {
+"d": "We are open-sourcing general-agent, a fully synthetic environment that evolves its own task corpus across 1,040 domains, 4,504 tasks, and more than 8,000 unique tools for training and evaluating capable agents.",
+"i": "https://www.primeintellect.ai/blog/general-agent/general_agent_cover.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "General Agent: A Self-Evolving, Synthetic Agent Environment",
+"ts": 1796030731
+},
+"https://www.primeintellect.ai/blog/hosted-evaluations": {
+"d": "We are releasing Hosted Evaluations, giving everyone access to scalable infrastructure to test models on their own evaluations across the hundreds of community-made environments on the Environments Hub.",
+"i": "https://www.primeintellect.ai/blog/hosted-evaluations/cover.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "Releasing Hosted Evaluations: Making benchmarking effortless",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/intellect-1-release": {
+"d": "We're excited to release INTELLECT-1, the first 10B parameter language model collaboratively trained across the globe. This represents a 10× scale-up from our previous research and demonstrates that large-scale model training is no longer confined to large corporations but can be achieved through…",
+"i": "https://cdn.prod.website-files.com/66239f0441b09824acb92c7e/674a263ac3afe7b2e22dda03_intellect1-release.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "INTELLECT-1 Release The First Globally Trained 10B Parameter Model",
+"ts": 1796030731
+},
+"https://www.primeintellect.ai/blog/intellect-2-release": {
+"d": "We're excited to release INTELLECT-2, the first 32B parameter model trained via globally distributed reinforcement learning. Unlike traditional centralized training efforts, INTELLECT-2 trains a reasoning language model using fully asynchronous RL across a dynamic, heterogeneous swarm of compute…",
+"i": "https://cdn.prod.website-files.com/66239f0441b09824acb92c7e/682104ffd9b893407813e24e_intellect-2-technical-report.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "INTELLECT-2 Release: The First 32B Parameter Model Trained Through Globally Distributed Reinforcement Learning",
+"ts": 1796030731
+},
+"https://www.primeintellect.ai/blog/intellect-3": {
+"d": "Today, we release INTELLECT-3, a 100B+ parameter Mixture-of-Experts model trained on our RL stack, achieving state-of-the-art performance for its size across math, code, science and reasoning benchmarks, outperforming many larger frontier models.",
+"i": "https://cdn.prod.website-files.com/66239f0441b09824acb92c7e/69278bb40088a2ca64a9cd1d_og.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "INTELLECT-3: A 100B+ MoE trained with large-scale RL",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/introducing-model-factory": {
+"d": "Today we introduce Model Factory: the loop that frontier labs run on. Now, any company can train, deploy, and continuously improve models in production.",
+"i": "https://www.primeintellect.ai/blog/introducing-model-factory/header.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "Introducing Model Factory",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/lab": {
+"d": "Today, we are launching Lab. Built from the ground up for agentic post-training, Lab unifies the Environments Hub with Hosted Training and Hosted Evaluations into a full-stack platform for research and model optimization.",
+"i": "https://cdn.prod.website-files.com/66239f0441b09824acb92c7e/698bce9eecae6eba79a01d00_lab-cover.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "Introducing Lab: The Full-Stack Platform for Training your Own Models",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/lab-is-open": {
+"d": "Lab is out of beta and generally available to everyone: a training platform for self-improving agents that connects environments, evaluations, hosted RL training, adapter deployments, and inference into one loop.",
+"i": "https://www.primeintellect.ai/blog/lab-is-open-thumbnail.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "Releasing Lab: the training platform for self-improving agents",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/measuring-autonomous-research": {
+"d": "We ran 153 autonomous runs across 18 frontier models on the nanoGPT optimizer speedrun.",
+"i": "https://www.primeintellect.ai/blog/nanogpt-frontier/frontier-preview.jpg?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "Measuring Autonomous AI Research",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/moondream": {
+"d": "We’ve acquired Moondream. Founders Vik Korrapati and Jay Allen are joining Prime Intellect to lead and scale inference, and to accelerate our work on multimodal models, including vision and computer use.",
+"i": "https://www.primeintellect.ai/blog/moondream/thumbnail.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "Moondream is joining Prime Intellect",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/nemotron-3": {
+"d": "Nemotron 3 Ultra is fully supported on Prime Intellect Lab with day-0 hosted RL, evaluations, inference, and continuous improvement on Blackwell.",
+"i": "https://www.primeintellect.ai/blog/nemotron-3/cover.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "Post-Training Nemotron 3 on Lab",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/nemotron-3-5-super-vl": {
+"d": "Prime Intellect and NVIDIA built 2,500 verified enterprise tasks, taking Nemotron 3.5 Super VL from 34.0% to 57.7% on AutomationBench-AA in 11 hours of training.",
+"i": "https://www.primeintellect.ai/case-study/nvidia/Slide01.png?v=nvidia",
+"s": "primeintellect.ai",
+"t": "Post-Training Nemotron 3.5 Super VL for Long-Horizon Enterprise Work",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/nemotron-coalition": {
+"d": "Prime Intellect joins the NVIDIA Nemotron Coalition alongside leading open model builders, contributing post-training infrastructure, 2,500+ RL environments, and a hosted loop to specialize Nemotron for real work.",
+"i": "https://www.primeintellect.ai/blog/nemotron-coalition/cover.jpg?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "Prime Intellect Joins the NVIDIA Nemotron Coalition to Advance Open Frontier Models",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/nixl-modelexpress-weight-transfer": {
+"d": "How prime-rl transfers a 1.6 TB GLM-5.2 policy into DPEP=32 vLLM inference, overlaps online quantization, and reduces end-to-end synchronization from 86.1 seconds to 3.9 seconds.",
+"i": "https://www.primeintellect.ai/blog/nixl-weight-transfer/cover.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "GLM-5.2 RL weight transfer in 4 seconds using NIXL and ModelExpress",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/nvidia-collaboration": {
+"d": "How our collaboration with NVIDIA enables our open superintelligence stack, from Blackwell clusters to Vera CPUs and Dynamo-powered inference.",
+"i": "https://cdn.prod.website-files.com/66239f0441b09824acb92c75/69b87567c9395cc2cf4eb250_1773314695919-nvidia-prime-intellect.webp?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "Leveraging NVIDIA to Build the Open Superintelligence Stack",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/opendiloco": {
+"d": "Introducing OpenDiLoCo, an open-source implementation and scaling of DeepMind’s Distributed Low-Communication (DiLoCo) method, enabling globally distributed AI model training.",
+"i": "https://cdn.prod.website-files.com/66239f0441b09824acb92c7e/66fd9e2f0a53f7bd19cdb71b_Blog%204.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "OpenDiLoCo: An Open-Source Framework for Globally Distributed Low-Communication Training",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/pccl": {
+"d": "We are excited to release the Prime Collective Communications Library, a low-level communication library built for distributed training across the globe.",
+"i": "https://cdn.prod.website-files.com/66239f0441b09824acb92c7e/682c30ec9ca5ae4d7b43387e_pccl.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "PCCL - Prime Collective Communications Library",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/prime-agent": {
+"d": "Prime Agent is our open-source, self-improving coding harness built around two abstractions: the Recursive Language Model (RLM) and the Continual Harness. With Opus 5, it achieves 95.5% on ARC-AGI-3, surpassing the reported human expert baseline.",
+"i": "https://www.primeintellect.ai/blog/prime-agent/cover.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "Prime Agent: A self-improving RLM agent",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/prime-agent-rust": {
+"d": "Today, we're excited to ship a faster, cleaner and more reliable Prime Agent, rewritten from the ground up in Rust.",
+"i": "https://www.primeintellect.ai/blog/porting-prime-agent-to-rust/cover-swarm.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "Rewriting Prime Agent in Rust",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/prime-flash-moe": {
+"d": "Prime Flash MoE is a set of Blackwell-optimized CUDA kernels for the MoE feed-forward pass that keep the intermediate activation on-chip ,  up to 2.4× faster than PyTorch grouped GEMM, with bf16 and MXFP8 data paths and benchmarks on B200.",
+"i": "https://www.primeintellect.ai/blog/prime-flash-moe/cover.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "Prime Flash MoE - Faster MoE Kernels optimized for Blackwell",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/prime-inference": {
+"d": "We're launching Prime Inference: resilient serverless and reserved serving for frontier open-source models across multiple datacenters. A look at the production architecture and the prefill/decode, NVFP4 KV compression, and NIXL transfer work behind our GLM-5.3 deployment on GB200 NVL72.",
+"i": "https://www.primeintellect.ai/blog/prime-inference/cover.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "Prime Inference: Fast, Reliable Serving for Frontier Open Models",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/prime-mega-moe": {
+"d": "We extended DeepSeek's Mega MoE kernel with a fast, overlapping backward pass, making it usable for training: up to 3.11× faster MoE kernels and up to 1.34× faster end-to-end training in Prime-RL.",
+"i": "https://www.primeintellect.ai/blog/prime-mega-moe/v3.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "Prime Mega MoE: Fast Fused MoE Kernels for Training",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/prime-rl-0-10-verifiers-0-4": {
+"d": "Today we're releasing prime-rl v0.10.0 and verifiers v0.4.0. We added our new RL algorithm IPO as the default, tailored for async RL stability, as well as performance improvements and new model support.",
+"i": "https://www.primeintellect.ai/blog/prime-rl-0-10-verifiers-0-4/final.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "prime-rl 0.10.0: faster training, our new RL loss IPO, and one unified eval stack",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/rl-residency-retrospective": {
+"d": "Our RL residents built evals, training environments, and research tools in 2026. Here is a look back at their work, from 3D puzzle benchmarks and kernel environments to robotics, medical imaging, and more.",
+"i": "https://www.primeintellect.ai/blog/rl-residency-retrospective/header.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "RL Residency: A Retrospective",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/sandboxes": {
+"d": "Prime Sandboxes are fully capable Linux virtual machines built for agentic training, with pricing designed for thousands of concurrent instances.",
+"i": "https://www.primeintellect.ai/blog/prime-vm-sandbox/header.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "Prime Sandboxes: MicroVMs for Agentic RL Training at Scale",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/series-a": {
+"d": "We've raised $130M led by Radical Ventures, with participation from NVIDIA Ventures, Intel Capital, Dell Technologies Capital, and our existing investors ,  bringing our total funding to over $150M to build the open superintelligence stack.",
+"i": "https://www.primeintellect.ai/blog/series-a/cover-art.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "$130M Series A to Build the Open Superintelligence Stack",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/synthetic-1-release": {
+"d": "We are releasing SYNTHETIC-1, the largest open reasoning dataset generated from Deepseek-R1, collaboratively generated by compute contributors across the globe.",
+"i": "https://cdn.prod.website-files.com/66239f0441b09824acb92c7e/67b7c0039c7450b8f2adc01f_A%20(2)-min.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "SYNTHETIC-1 Release: Two Million Collaboratively Generated Reasoning Traces from Deepseek-R1",
+"ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/synthetic-2-release": {
+"d": "We are releasing SYNTHETIC-2, an open dataset of four million verified reasoning traces spanning the most comprehensive set of complex reinforcement learning tasks and verifiers released to date. The dataset was collaboratively generated by compute contributors across the globe via our…",
+"i": "https://cdn.prod.website-files.com/66239f0441b09824acb92c7e/68703f7ce0788463a0d39ed3_synthetic-2-release.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "SYNTHETIC-2 Release: Four Million Collaboratively Generated Reasoning Traces",
+"ts": 1796030733
+},
+"https://www.primeintellect.ai/blog/verifiers-v1": {
+"d": "We are launching verifiers 0.2.0, previewing a rewritten core that decomposes environments into composable tasksets, harnesses, and runtimes for modern agentic training and evaluations.",
+"i": "https://www.primeintellect.ai/blog/verifiers-v1/cover.png?v=08223d96765d",
+"s": "primeintellect.ai",
+"t": "verifiers v1: Decomposing Tasksets and Harnesses for Agentic RL & Evaluations",
+"ts": 1796030733
+},
+"https://www.primeintellect.ai/case-study/goodfire": {
+"d": "Goodfire built activation probes that catch reward hacking in agentic AI models more effectively than LLM-based monitors, at a fraction of the cost. Prime Intellect's verifiers and Environments Hub let their research team skip the infrastructure work of standing up and grading agentic evals,…",
+"i": "https://www.primeintellect.ai/backgrounds/goodfire-header.png?v=goodfire",
+"s": "primeintellect.ai",
+"t": "How Goodfire Uses Prime Intellect to Catch AI Models Cheating at Scale",
+"ts": 1796030733
+},
+"https://www.prnewswire.com/news-releases/prime-intellect-secures-5-5m-in-seed-funding-co-led-by-distributed-global-and-coinfund-to-advance-its-decentralized-and-collaborative-ai-ecosystem-302124585.html": {
+"d": "/PRNewswire/ -- Prime Intellect, an open and decentralized AI platform and protocol democratizing access to computing and intelligence, today announced a $5.5M...",
+"i": "https://mma.prnewswire.com/media/2394167/Prime_Intellect_Logo.jpg?p=facebook",
+"s": "prnewswire.com",
+"t": "Prime Intellect Secures $5.5M in Seed Funding Co-Led By Distributed Global and CoinFund to Advance Its Decentralized and Collaborative AI…",
+"ts": 1796030732
+}
+}
