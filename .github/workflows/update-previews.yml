@@ -1,0 +1,47 @@
+name: Update link previews
+
+# Builds the article previews used by /news/, /compute/news/ and /feed/.
+# Fetches only new links listed in news/news.json and compute/news.json.
+# The site is served from the my-pages branch; this job edits that branch.
+
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: update-previews
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the live site branch
+        uses: actions/checkout@v4
+        with:
+          ref: my-pages
+
+      - name: Fetch previews for new links
+        run: python3 -I .github/scripts/previews.py
+
+      - name: Commit, push and rebuild if changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- news/previews.json compute/previews.json; then
+            echo "No new previews."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Previews: refresh link previews" -- news/previews.json compute/previews.json
+          for i in 1 2 3; do
+            git pull --rebase origin my-pages && git push origin HEAD:my-pages && break
+            sleep 10
+          done
+          gh api --method POST "repos/${{ github.repository }}/pages/builds" || echo "Pages build request failed; the push may still trigger a build."
