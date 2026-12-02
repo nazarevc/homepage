@@ -65,6 +65,13 @@
 "https://news.metal.com/newscontent/XEMN7ZG6RKWOCSP65U2HTHVM23A45RCJW632K6Y-smm-computing-power-weekly-review-h100-prices-rise-910b-adjusted-down-leasing-index-converges-at-both-ends": {
 "ts": 1796030735
 },
+"https://nglobenews.com/en/article/us-coreweave-4-3-billion-meta-gpu-loan-2026-11-30": {
+"d": "AI cloud provider CoreWeave began marketing a $4.3 billion six-year loan on November 30, secured by Nvidia GPUs deployed under a take-or-pay compute contract with Meta, to fund GPU purchases and installation at its Dalton, Georgia data center.",
+"i": "https://nglobenews.com/story-media/us-coreweave-4-3-billion-meta-gpu-loan-2026-11-30.webp",
+"s": "N Globe",
+"t": "CoreWeave launches $4.3B loan backed by Meta-contract GPUs to expand AI capacity｜N環球",
+"ts": 1796181999
+},
 "https://polymarket.com/perps/asset/h100": {
 "d": "Trade H100 perpetual futures on Polymarket with up to 3x leverage. Go long or short on NVIDIA H100 GPU perps with pUSD collateral, deep liquidity, and no expiry.",
 "i": "https://polymarket.com/api/og?perpsAsset=h100&tid=1796030700000",
@@ -89,12 +96,22 @@
 "https://www.bloomberg.com/news/articles/2026-11-25/billions-in-data-center-deals-grind-to-halt-after-ai-chip-curbs": {
 "ts": 1796030734
 },
+"https://www.bloomberg.com/news/articles/2026-11-30/core-scientific-gets-1-1-billion-bridge-loan-for-data-centers": {
+"ts": 1796181999
+},
 "https://www.computelabs.ai/research/2026-11-25/coreweave-s-banks-preparing-sell-4-5-billion-loans-backed-gpus-serving-meta-data": {
 "d": "Morgan Stanley and Mitsubishi UFJ Financial Group are reportedly preparing to sell $4.5 billion of CoreWeave-related debt, potentially as early as the…",
 "i": "https://www.computelabs.ai/logo-shared.jpg",
 "s": "Compute Labs",
 "t": "CoreWeave’s banks are preparing to sell $4.5 billion in loans backed by GPUs serving Meta data-center projects",
 "ts": 1796030734
+},
+"https://www.fool.com/coverage/stock-market-today/2026/11/30/stock-market-today-nov-30-iren-jumps-9-4-on-sector-wide-ai-infrastructure-bid-and-rising-compute-rental-rates/": {
+"d": "On Nov. 30, 2026, Iren's rally drew heavy trading as investors rotated back into AI infrastructure names, with volume well above its typical pace.",
+"i": "https://g.foolcdn.com/image/?url=https%3A%2F%2Fcdn.content.foolcdn.com%2Fimages%2F1umn9qeh%2Fproduction%2Fe6c466c398c7cace3fd7d2016b2613782d37680c-1280x853.jpg&w=1200&op=resize",
+"s": "The Motley Fool",
+"t": "Stock Market Today, Nov. 30: Iren Jumps 9.4% on Sector-Wide AI Infrastructure Bid and Rising Compute Rental Rates | The Motley Fool",
+"ts": 1796181999
 },
 "https://www.kucoin.com/news/flash/coreweave-eyes-4-5b-loan-amid-bankruptcy-odds-rise-to-21": {
 "d": "Bloomberg reported Wednesday that Wall Street banks are preparing to sell $4.5 billion in new CoreWeave debt. Bloomberg said Morgan Stanley and Mitsubishi UFJ F",
