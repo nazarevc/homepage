@@ -92,6 +92,13 @@
 "https://github.com/arkhai-io/simple-compute-market/blob/main/docs/development/ARCHITECTURE.md": {
 "ts": 1796030728
 },
+"https://github.com/cfahlgren1/idol-mlx": {
+"d": "Photo to 3D Gaussian splat in ~15 s on a Mac: Idol + Idol Turbo on Apple Silicon (unofficial) - cfahlgren1/idol-mlx",
+"i": "https://opengraph.githubassets.com/a7b094e8627b351a8e6d216c109208f8b5c93afb183c02418faa88654da9d8c4/cfahlgren1/idol-mlx",
+"s": "GitHub",
+"t": "GitHub - cfahlgren1/idol-mlx: Photo to 3D Gaussian splat in ~15 s on a Mac: Idol + Idol Turbo on Apple Silicon (unofficial)",
+"ts": 1796285300
+},
 "https://github.com/dimensionalOS/dimos": {
 "ts": 1796030728
 },
@@ -391,6 +398,13 @@
 "s": "Dimensional",
 "t": "Your software deserves a body.",
 "ts": 1796030731
+},
+"https://robotwave.nazare.io/p/ai-waves-035-math-is-dead": {
+"d": "“You’re bugs”",
+"i": "https://substackcdn.com/image/fetch/$s_!lX9r!,w_1200,h_675,c_fill,f_jpg,q_auto:good,fl_progressive:steep,g_auto/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F00eaba46-649d-40d0-a368-cd8f7b108d60_2804x561.png",
+"s": "robotwave.nazare.io",
+"t": "AI Waves #035: Math is dead",
+"ts": 1796285300
 },
 "https://speridlabs.com": {
 "d": "Foundation models that understand the 3D world. From models to worlds.",

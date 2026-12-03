@@ -34,6 +34,13 @@
 "t": "U.S. Curbs on Remote Chip Access Delay China's AI Models",
 "ts": 1796030734
 },
+"https://en.sedaily.com/world/2026/12/01/nvidia-chip-rental-rates-drop-40-percent-in-two-weeks-as": {
+"d": "Nvidia chip lease rates fell up to 40% in two weeks as tighter U.S. export controls cut off Chinese demand for Southeast Asian data center capacity.",
+"i": "https://wimg.sedaily.com/news/cms/2026/12/01/rcv.YNA.20261130.PRU20261130288601009_P1.jpg",
+"s": "Seoul Economic Daily",
+"t": "Nvidia Chip Rental Rates Drop 40% in Two Weeks as China Demand Vanishes",
+"ts": 1796285301
+},
 "https://esscher.com/stories/2026-11-26-daily-credit-default-swaps-on-ai-borrowers-reach-record-spreads/": {
 "d": "Five-year credit default swap spreads on Oracle, Alphabet, SpaceX and CoreWeave reached record levels, with CoreWeave at 1,314 basis points, in distressed territory.",
 "i": "https://esscher.com/assets/og/2026-11-26-daily-credit-default-swaps-on-ai-borrowers-reach-record-spreads.png",
@@ -62,6 +69,13 @@
 "t": "Polymarket Expands AI Compute Perps to Nvidia B200 and B300 GPUs | HuggingNews",
 "ts": 1796030733
 },
+"https://kfgo.com/2026/12/01/analysis-ai-debt-selloff-exposes-growing-divide-in-financing-its-growth/": {
+"d": "By Patturaja Murugaboopathy and Vidya Ranganathan Dec 2 (Reuters) - A selloff in AI-related debt is splitting the sector between companies funded by established earnings and borrowers relying on future revenue, and between capital-heavy infrastructur...",
+"i": "https://storage.googleapis.com/media.mwcradio.com/mimesis/2026-12/02/2026-12-02T050504Z_2_LYNXMPEMB10CM_RTROPTP_3_USA-AI-DEBT.JPG",
+"s": "The Mighty 790 KFGO | KFGO",
+"t": "Analysis-AI debt selloff exposes growing divide in financing its growth",
+"ts": 1796285301
+},
 "https://news.metal.com/newscontent/XEMN7ZG6RKWOCSP65U2HTHVM23A45RCJW632K6Y-smm-computing-power-weekly-review-h100-prices-rise-910b-adjusted-down-leasing-index-converges-at-both-ends": {
 "ts": 1796030735
 },
@@ -78,6 +92,16 @@
 "s": "Polymarket",
 "t": "Trade H100 perps ›",
 "ts": 1796030733
+},
+"https://press.spglobal.com/2026-12-01-S-P-Global-Energy-launches-Platts-US-GPU-Compute-price-assessments-to-improve-market-transparency": {
+"ts": 1796285300
+},
+"https://pricingsaas.com/companies/coreweave/diffs/2026D335": {
+"d": "Coreweave pricing change, Nov 30, 2026 → Dec 1, 2026: Price $42.00/hr → $55.08/hr (+31%); Positioning removed: no ingress fees claim. Before/after table, the two captures and Coreweave's 90-day pricing history on PricingSaaS Pulse.",
+"i": "https://pricingsaas.com/og?title=Coreweave%3A+GPU%2FCPU+on-demand+prices+surge+%28GB200+%2442-%3E%2455%2Fhr%29+%2B+1+more+change&subtitle=Coreweave+pricing+change%2C+Nov+30%2C+2026+%E2%86%92+Dec+1%2C+2026%3A+Price+%2442.00%2Fhr+%E2%86%92+%2455.08%2Fhr+%28%2B31%25%29%3B+Positioning+removed%3A+no+ingress+fees+claim.+Before%2Fafter+table%2C+the+two+captures+and+Coreweave%27s+90-day+pricing+history+on+PricingSaaS+Pulse.&kicker=Pricing+change&logo=https%3A%2F%2Fres.cloudinary.com%2Fdd6dkaan9%2Fimage%2Fupload%2Fv1737476808%2Fcoreweave_logo.jpg",
+"s": "PricingSaaS Pulse",
+"t": "Coreweave: GPU/CPU on-demand prices surge (GB200 $42->$55/hr) + 1 more change ,  Dec 1, 2026 · PricingSaaS Pulse",
+"ts": 1796285300
 },
 "https://thedailyscout.com/s/IiDASCfYrio": {
 "d": "- On November 26, 2026, Polymarket highlighted new compute markets for Nvidia H100 and B200 rental pricing through 2028 and published guidance on scoring. - Pol...",
@@ -98,6 +122,13 @@
 },
 "https://www.bloomberg.com/news/articles/2026-11-30/core-scientific-gets-1-1-billion-bridge-loan-for-data-centers": {
 "ts": 1796181999
+},
+"https://www.cnbc.com/2026/12/01/spacex-coreweave-ai-financing.html": {
+"d": "SpaceX and CoreWeave are turning to special purpose vehicles and chip-backed loans as AI financing expands beyond corporate bonds.",
+"i": "https://image.cnbcfm.com/api/v1/image/108432660-1792419718910-gettyimages-2283937543-260703_dcfairbrand_199.jpeg?v=1796082948&w=1920&h=1080",
+"s": "CNBC",
+"t": "SpaceX, CoreWeave tap structured deals as AI financing shifts beyond bonds",
+"ts": 1796285300
 },
 "https://www.computelabs.ai/research/2026-11-25/coreweave-s-banks-preparing-sell-4-5-billion-loans-backed-gpus-serving-meta-data": {
 "d": "Morgan Stanley and Mitsubishi UFJ Financial Group are reportedly preparing to sell $4.5 billion of CoreWeave-related debt, potentially as early as the…",
@@ -126,6 +157,20 @@
 "s": "kucoin.com",
 "t": "US Rule Forces Neoclouds to Limit Chinese Access to Nvidia GPUs | KuCoin",
 "ts": 1796030734
+},
+"https://www.manilatimes.net/2026/12/01/tmt-newswire/globenewswire/azio-ai-receives-227-million-initial-deposit-payment-on-901-million-enterprise-gpu-cloud-compute-contract/2481284": {
+"d": "576 NVIDIA B300 Blackwell Ultra GPUs Across 72 Compute Nodes Deliver 1.296 exaFLOPS Minimum FP16 Performance; Operational and Customer-Accepted Capacity Contracted Through July 2031",
+"i": "https://cdnx.premiumread.com/?url=https://www.manilatimes.net/theme_manilatimes/images/TMT_1920x1008.jpg&w=1920&q=75&f=webp&v=1",
+"s": "The Manila Times",
+"t": "AZIO AI Receives $2.27 Million Initial Deposit Payment on $90.1 Million Enterprise GPU Cloud Compute Contract",
+"ts": 1796285300
+},
+"https://www.manilatimes.net/2026/12/02/tmt-newswire/globenewswire/azio-ai-901-million-enterprise-gpu-cloud-agreement-covers-576-nvidia-b300-blackwell-ultra-gpus-through-july-2031/2481505": {
+"d": "$2.27 Million Received as First Installment of a $10 Million Deposit; Substantially All Fees Payable to KONST, With an Approximately $473,000 Contractual Spread Over the Term",
+"i": "https://cdnx.premiumread.com/?url=https://www.manilatimes.net/theme_manilatimes/images/TMT_1920x1008.jpg&w=1920&q=75&f=webp&v=1",
+"s": "The Manila Times",
+"t": "AZIO AI: $90.1 Million Enterprise GPU Cloud Agreement Covers 576 NVIDIA B300 Blackwell Ultra GPUs Through July 2031",
+"ts": 1796285300
 },
 "https://www.roic.ai/news/banks-offload-ai-data-center-loans-as-construction-risks-mount-11-25-2026": {
 "d": "[ING (NYSE:ING)](https://www",
