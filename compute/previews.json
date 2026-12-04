@@ -103,6 +103,13 @@
 "t": "Coreweave: GPU/CPU on-demand prices surge (GB200 $42->$55/hr) + 1 more change ,  Dec 1, 2026 · PricingSaaS Pulse",
 "ts": 1796285300
 },
+"https://techcrunch.com/2026/12/03/the-most-important-indicator-in-ai-hasnt-turned-red-yet/": {
+"d": "Closely watched GPU rental prices are holding steady as the compute market assesses the state of Nvidia.",
+"i": "https://techcrunch.com/wp-content/uploads/2025/01/Screenshot-2025-01-06-at-10.13.37PM.png?resize=1200,588",
+"s": "TechCrunch",
+"t": "The most important indicator in AI hasn't turned red yet | TechCrunch",
+"ts": 1796371671
+},
 "https://thedailyscout.com/s/IiDASCfYrio": {
 "d": "- On November 26, 2026, Polymarket highlighted new compute markets for Nvidia H100 and B200 rental pricing through 2028 and published guidance on scoring. - Pol...",
 "i": "https://thedailyscout.com/s/IiDASCfYrio/opengraph-image?c3642c2da42825c6",
@@ -116,6 +123,13 @@
 "s": "Wisevoter",
 "t": "GPU Rental Prices Shift as B300 Premium Narrows | Wisevoter",
 "ts": 1796030733
+},
+"https://wisevoter.com/world/us/2026/12/02/coreweave-loan-sale-draws-8-billion-orders": {
+"d": "Lenders placed orders more than 1.9 times the $4.3 billion offered, prompting CoreWeave to close its books five hours early.",
+"i": "https://images.highwise.com/stories/475927-1796237019288.jpg",
+"s": "Wisevoter",
+"t": "CoreWeave Loan Sale Draws $8 Billion in Orders | Wisevoter",
+"ts": 1796371671
 },
 "https://www.bloomberg.com/news/articles/2026-11-25/billions-in-data-center-deals-grind-to-halt-after-ai-chip-curbs": {
 "ts": 1796030734
@@ -136,6 +150,13 @@
 "s": "Compute Labs",
 "t": "CoreWeave’s banks are preparing to sell $4.5 billion in loans backed by GPUs serving Meta data-center projects",
 "ts": 1796030734
+},
+"https://www.financialcontent.com/article/gnwcq-2026-12-2-axe-computes-2304-gpu-nvidia-b300-ai-factory-in-georgia-is-live-and-generating-revenue-under-3526-million-five-year-contract": {
+"d": "Wholly owned cluster completes customer acceptance on the customer's own production workloads and is now generating revenue",
+"i": "",
+"s": "financialcontent.com",
+"t": "Axe Compute's 2,304-GPU NVIDIA B300 AI Factory in Georgia Is Live and Generating Revenue Under $352.6 Million Five-Year Contract |…",
+"ts": 1796371671
 },
 "https://www.fool.com/coverage/stock-market-today/2026/11/30/stock-market-today-nov-30-iren-jumps-9-4-on-sector-wide-ai-infrastructure-bid-and-rising-compute-rental-rates/": {
 "d": "On Nov. 30, 2026, Iren's rally drew heavy trading as investors rotated back into AI infrastructure names, with volume well above its typical pace.",
@@ -199,6 +220,13 @@
 "s": "Tech Times",
 "t": "Asia Data Center Lenders Slow $7.8B in Loans After US Chip Rule Targets Chinese Tenants",
 "ts": 1796030734
+},
+"https://www.techtimes.com/articles/332240/20261204/nvidia-gpu-futures-launch-cyprus-contracts-track-one-year-reserved-rates-not-demand-prices.htm": {
+"d": "GPU futures launched on a Cyprus venue operated by PM MTF Ltd settle in cash on one-year reserved rental rates from Compute Desk, not the on-demand prices behind CME Group’s pending U.S. contracts. The announcement reports no volumes or prices, and the venue page says CySEC has not endorsed the",
+"i": "https://d.techtimes.com/en/full/477071/nvidia.jpg",
+"s": "Tech Times",
+"t": "Nvidia GPU Futures Launch in Cyprus: Contracts Track One-Year Reserved Rates, Not On-Demand Prices",
+"ts": 1796371671
 },
 "https://www.thestar.com.my/business/business-news/2026/11/26/us-chip-curbs-will-slow-asia-data-center-investment-fitch-says": {
 "d": "Asia-Pacific data-centre investment will slow and become more selective as tighter US chip controls pressure operators reliant on Chinese customers and advanced American semiconductors, Fitch Ratings said on Thursday.",
