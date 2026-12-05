@@ -27,6 +27,13 @@
 "t": "Bank of England Estimates Potential Hyperscaler Exposure at Slightly More Than $4 Trillion | EconoTimes",
 "ts": 1796030733
 },
+"https://en.cryptonomist.ch/2026/12/03/perpetual-futures-market/": {
+"d": "Katana CEO Matthew Fisher expects the perpetual futures market to lead onchain compute futures in 2027, ahead of regulated exchanges.",
+"i": "https://cryptonomist.ch/wp-content/uploads/2026/12/perpetual-futures-market.webp",
+"s": "The Cryptonomist",
+"t": "Perpetual Futures Market May Lead 2027 Compute Pricing",
+"ts": 1796458875
+},
 "https://en.sedaily.com/world/2026/11/26/us-curbs-on-chinas-remote-chip-access-flood-resale-market": {
 "d": "New U.S. curbs on remote access to Nvidia chips are delaying Chinese AI models from Zhipu and Moonshot, while B300 prices surge in China's gray market.",
 "i": "https://wimg.sedaily.com/news/cms/2026/11/26/news-p.v1.20261126.588fb7b7860647bb8ea65187e2f21c37_P1.jpg",
@@ -54,6 +61,13 @@
 "s": "BigGo Finance",
 "t": "Compute rental prices soften, Neocloud stocks plunge collectively ,  is the GPU business hitting an inflection point? ,  BigGo Finance",
 "ts": 1796030734
+},
+"https://fortune.com/2026/12/03/ai-debt-financing-meta-coreweave-credit-crisis-exposure/": {
+"d": "Different deals, same customer.",
+"i": "https://fortune.com/img-assets/wp-content/uploads/2026/03/Meta-Datacenter.jpg?resize=1200,600",
+"s": "Fortune",
+"t": "AI's financial engineering could turn a tech bust into a credit crisis | Fortune",
+"ts": 1796458875
 },
 "https://gpurentalprices.com/gpu-price-index/2026-11": {
 "d": "The GPU Rental Price Index averaged 111.53 in November 2026, 2.6% above its October 2026 average of 108.75, according to GPU Rental Prices",
@@ -131,11 +145,35 @@
 "t": "CoreWeave Loan Sale Draws $8 Billion in Orders | Wisevoter",
 "ts": 1796371671
 },
+"https://wisevoter.com/world/us/2026/12/03/sec-data-center-securitizations-not-asset-backed": {
+"d": "Staff guidance issued July 29, 2026, lets data-center securitizations sit outside standard ABS rules.",
+"i": "https://images.highwise.com/stories/482208-1796303151735.jpg",
+"s": "Wisevoter",
+"t": "SEC Staff Says Data-Center Bonds Aren't Asset-Backed | Wisevoter",
+"ts": 1796458875
+},
+"https://wisevoter.com/world/us/2026/12/04/ai-firms-resell-excess-gpu-compute": {
+"d": "Developers hoping to recoup losses from underused rented GPU capacity are reselling it to other firms as multi-year rental prices decline.",
+"i": "https://images.highwise.com/stories/488415-1796350208324.jpg",
+"s": "Wisevoter",
+"t": "AI Firms Resell Excess GPU Compute as Prices Fall | Wisevoter",
+"ts": 1796458875
+},
+"https://wisevoter.com/world/us/2026/12/04/spacex-apollo-51-3-billion-gpu-financing": {
+"d": "Apollo Global Management agreed to finance and lease up to $51.3 billion in GPU equipment for SpaceX data centers, the largest GPU financing announced to date.",
+"i": "https://images.highwise.com/stories/494963-1796421060646.jpg",
+"s": "Wisevoter",
+"t": "SpaceX Secures $51.3 Billion GPU Financing From Apollo | Wisevoter",
+"ts": 1796458875
+},
 "https://www.bloomberg.com/news/articles/2026-11-25/billions-in-data-center-deals-grind-to-halt-after-ai-chip-curbs": {
 "ts": 1796030734
 },
 "https://www.bloomberg.com/news/articles/2026-11-30/core-scientific-gets-1-1-billion-bridge-loan-for-data-centers": {
 "ts": 1796181999
+},
+"https://www.bloomberg.com/news/articles/2026-12-04/coreweave-shows-markets-open-for-chip-debt-deals-if-not-itself": {
+"ts": 1796458875
 },
 "https://www.cnbc.com/2026/12/01/spacex-coreweave-ai-financing.html": {
 "d": "SpaceX and CoreWeave are turning to special purpose vehicles and chip-backed loans as AI financing expands beyond corporate bonds.",
@@ -164,6 +202,12 @@
 "s": "The Motley Fool",
 "t": "Stock Market Today, Nov. 30: Iren Jumps 9.4% on Sector-Wide AI Infrastructure Bid and Rising Compute Rental Rates | The Motley Fool",
 "ts": 1796181999
+},
+"https://www.forbes.com/sites/jonmarkman/2026/12/04/dont-call-it-a-gpu-glut-while-nvidia-rental-prices-are-rising/": {
+"ts": 1796458875
+},
+"https://www.globenewswire.com/news-release/2026/12/03/3415224/0/en/compute-desk-and-perpetuals-technology-partner-to-launch-the-first-compute-futures-market-on-an-eu-regulated-trading-venue.html": {
+"ts": 1796458875
 },
 "https://www.kucoin.com/news/flash/coreweave-eyes-4-5b-loan-amid-bankruptcy-odds-rise-to-21": {
 "d": "Bloomberg reported Wednesday that Wall Street banks are preparing to sell $4.5 billion in new CoreWeave debt. Bloomberg said Morgan Stanley and Mitsubishi UFJ F",
