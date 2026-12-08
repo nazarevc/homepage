@@ -84,13 +84,25 @@
 "ts": 1796030728
 },
 "https://github.com/PrimeIntellect-ai/prime-agent/": {
-"ts": 1796030727
+"d": "A self-improving RLM agent for coding workflows and long-running autonomous tasks. - PrimeIntellect-ai/prime-agent",
+"i": "https://opengraph.githubassets.com/d23a26375a6d0884d1d54ed005e186d119687861ad54230809970f8033602d43/PrimeIntellect-ai/prime-agent",
+"s": "GitHub",
+"t": "GitHub - PrimeIntellect-ai/prime-agent: A self-improving RLM agent for coding workflows and long-running autonomous tasks.",
+"ts": 1796697068
 },
 "https://github.com/PrimeIntellect-ai/prime-rl/releases/tag/v0.11.0": {
-"ts": 1796030728
+"d": "285 commits from 25 contributors (6 new) since v0.10.0. ImportantThis release has breaking changes. Read Breaking Changes before upgrading. Top Features IcePop score centering: trainer.loss.score...",
+"i": "https://opengraph.githubassets.com/3ba50e4e9fd27cf34972e7958949e6fd693da971b69eea5498ec4967df2f9139/PrimeIntellect-ai/prime-rl/releases/tag/v0.11.0",
+"s": "GitHub",
+"t": "Release v0.11.0 · PrimeIntellect-ai/prime-rl",
+"ts": 1796697069
 },
 "https://github.com/arkhai-io/simple-compute-market/blob/main/docs/development/ARCHITECTURE.md": {
-"ts": 1796030728
+"d": "Contribute to arkhai-io/simple-compute-market development by creating an account on GitHub.",
+"i": "https://opengraph.githubassets.com/489b43c526b27b441eb886a0ec426d9b88a363ae0078288e2013d60ef7617e95/arkhai-io/simple-compute-market",
+"s": "GitHub",
+"t": "simple-compute-market/docs/development/ARCHITECTURE.md at main · arkhai-io/simple-compute-market",
+"ts": 1796697069
 },
 "https://github.com/cfahlgren1/idol-mlx": {
 "d": "Photo to 3D Gaussian splat in ~15 s on a Mac: Idol + Idol Turbo on Apple Silicon (unofficial) - cfahlgren1/idol-mlx",
@@ -100,10 +112,18 @@
 "ts": 1796285300
 },
 "https://github.com/dimensionalOS/dimos": {
-"ts": 1796030728
+"d": "Dimensional is the agentic operating system for physical space. Command humanoids, quadrupeds, drones, and other hardware platforms in natural language and build multi-agent systems that work seaml...",
+"i": "https://opengraph.githubassets.com/b6ad24f25e009ef1b4d0aac41799f9206f7c99f17748e6a6c1fadffc7af1922d/dimensionalOS/dimos",
+"s": "GitHub",
+"t": "GitHub - dimensionalOS/dimos: Dimensional is the agentic operating system for physical space. Command humanoids, quadrupeds, drones, and…",
+"ts": 1796697068
 },
 "https://github.com/memcoai/learning-on-the-job": {
-"ts": 1796030728
+"d": "Example code for continual learning using Memco agentic memory - memcoai/learning-on-the-job",
+"i": "https://opengraph.githubassets.com/23d1bda36d109a8d0cbb452eb5fa52dd38300d17c5bb71a5cdaf4786f0de0854/memcoai/learning-on-the-job",
+"s": "GitHub",
+"t": "GitHub - memcoai/learning-on-the-job: Example code for continual learning using Memco agentic memory",
+"ts": 1796697068
 },
 "https://hub.xyz/": {
 "d": "Egocentric demonstration data (mono, stereo, RGB-D, hand tracking, UMI), robot teleoperation, deployment and on-policy evaluation for AI and robotics labs.",
@@ -603,13 +623,13 @@
 "ts": 1796030731
 },
 "https://www.npmjs.com/package/@mainwave/cli": {
-"ts": 1796030731
+"ts": 1796697068
 },
 "https://www.npmjs.com/package/@mainwave/sdk": {
-"ts": 1796030731
+"ts": 1796697068
 },
 "https://www.nytimes.com/2026/10/27/technology/robot-dog-walkers.html": {
-"ts": 1796030731
+"ts": 1796697068
 },
 "https://www.primeintellect.ai/blog/auditing-public-evaluations": {
 "d": "While running popular evaluations reported in model cards, we found broken graders, ambiguous tasks and reward hacks that change how results should be read. We share what we found and open-source our fixes.",
