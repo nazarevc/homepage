@@ -95,6 +95,10 @@ a{color:var(--accent)}
 .cmp b{display:block}
 .cmp span{color:var(--ink2);font-size:13px}
 .src{color:var(--ink2);margin:0}
+#hc svg{display:block;width:100%;height:auto}
+#hc text{font:12px var(--font);fill:var(--ink2)}
+.hl2{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2);margin:0 0 10px}
+.hl2 b{color:var(--ink);font-variant-numeric:tabular-nums}
 .row a.hit{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;color:inherit;text-decoration:none}
 .row a.hit:hover .nm{color:var(--accent);text-decoration:underline}
 .row a.hit:hover .tr i,.row a.hit:focus-visible .tr i{background:#5cb8f5}
@@ -113,6 +117,8 @@ a{color:var(--accent)}
 <div class="tiles" id="tiles"></div>
 <h2>Price by category</h2>
 <div class="card" id="cats"></div>
+<h2>Price history</h2>
+<div class="card" id="hist"><p class="cn" style="margin:0">Loading the history.</p></div>
 <div id="cmpw"><h2>How it compares</h2>
 <div class="card"><ul class="cmp" id="cmp"></ul></div></div>
 <h2>Sources</h2>
@@ -205,8 +211,69 @@ function render(D){
   }).filter(Boolean);
   document.getElementById('src').innerHTML=ss.length?ss.join(', ')+'.':'The feed lists no sources.';
 }
+/* Price history: one point per day, read from the commit history of the feed file. */
+var API='https://api.github.com/repos/nazarevc/compute-xfeed/commits?path=pricing-index.json&per_page=90';
+var RAW='https://raw.githubusercontent.com/nazarevc/compute-xfeed/';
+var SER=[['high','Highest quote','var(--s1)'],['az','Azure list median','var(--s2)'],['med','Rental platforms and neoclouds median','var(--s3)'],['low','Lowest quote','var(--s4)']];
+function point(D,fallback){
+  if(!valid(D))return null;
+  var sp=D.spread||{},cats=D.categories;
+  function pick(re,re2){for(var i=0;i<cats.length;i++){var c=cats[i],n=String(c&&c.name||'');if(c&&re.test(n)&&(!re2||re2.test(n))){var v=span(c);if(v)return (v[0]+v[1])/2;}}return null;}
+  var d=/^\d{4}-\d\d-\d\d/.test(String(D.as_of||''))?String(D.as_of).slice(0,10):String(D.updated||fallback||'').slice(0,10);
+  if(!/^\d{4}-\d\d-\d\d$/.test(d)||isNaN(Date.parse(d)))return null;
+  var P={d:d,low:num(sp.low),high:num(sp.high),med:pick(/neocloud|marketplace|rental platform/i,/median/i),az:pick(/azure/i)};
+  return SER.some(function(k){return P[k[0]]>0;})?P:null;
+}
+var HP=[];
+function drawHist(){
+  var box=document.getElementById('hist');
+  if(!HP.length){box.innerHTML='<p class="cn" style="margin:0">No history yet.</p>';return;}
+  var last=HP[HP.length-1];
+  var lg=SER.filter(function(k){return HP.some(function(p){return p[k[0]]>0;});}).map(function(k){return '<span><i class="sw" style="background:'+k[2]+'"></i>'+k[1]+(last[k[0]]>0?' <b>'+usd(last[k[0]])+'</b>':'')+'</span>';}).join('');
+  box.innerHTML='<p class="vt">US dollars per GPU-hour, by day</p><div class="hl2">'+lg+'</div><div id="hc"></div><div class="cn" id="hn"></div>'+
+    '<details><summary>Table</summary><div class="scroll"><table><thead><tr><th>Date</th>'+SER.map(function(k){return '<th>'+k[1]+'</th>';}).join('')+'</tr></thead><tbody>'+
+    HP.slice().reverse().map(function(p){return '<tr><td class="n">'+fd(p.d)+'</td>'+SER.map(function(k){return '<td class="n">'+(p[k[0]]>0?usd(p[k[0]]):'')+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div></details>';
+  document.getElementById('hn').textContent='Log scale, so each step up is a fixed multiple. '+(HP.length===1?'One day of data so far, '+fd(last.d)+'. The chart adds a point each day the feed changes.':HP.length+' days, '+fd(HP[0].d)+' to '+fd(last.d)+'.')+' Source: the saved versions of the feed file.';
+  var hc=document.getElementById('hc'),W=Math.max(260,Math.round(hc.clientWidth||600)),H=220,ml=44,mr=14,mt=8,mb=24;
+  var lo=Infinity,hi=0;HP.forEach(function(p){SER.forEach(function(k){var v=p[k[0]];if(v>0){if(v<lo)lo=v;if(v>hi)hi=v;}});});
+  var T=[];for(var e=-2;e<=4;e++)[1,2,5].forEach(function(m){T.push(m*Math.pow(10,e));});
+  var y0=T.filter(function(t){return t<=lo;}).pop()||lo,y1=T.filter(function(t){return t>=hi;})[0]||hi;if(y0===y1){y0=y0/2;y1=y1*2;}
+  function Y(v){return mt+(H-mt-mb)*(1-Math.log(v/y0)/Math.log(y1/y0));}
+  var t0=Date.parse(HP[0].d),t1=Date.parse(last.d);
+  function X(d){return t1===t0?ml+(W-ml-mr)/2:ml+(W-ml-mr)*(Date.parse(d)-t0)/(t1-t0);}
+  var g='';
+  T.filter(function(t){return t>=y0&&t<=y1;}).forEach(function(t){var y=Y(t).toFixed(1);g+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(ml-8)+'" y="'+y+'" dy="4" text-anchor="end">$'+(t<1?t.toFixed(2):t)+'</text>';});
+  SER.forEach(function(k){
+    var pts=HP.filter(function(p){return p[k[0]]>0;});
+    if(pts.length>1)g+='<polyline fill="none" stroke="'+k[2]+'" stroke-width="2" stroke-linejoin="round" points="'+pts.map(function(p){return X(p.d).toFixed(1)+','+Y(p[k[0]]).toFixed(1);}).join(' ')+'"/>';
+    if(pts.length<=31)pts.forEach(function(p){g+='<circle cx="'+X(p.d).toFixed(1)+'" cy="'+Y(p[k[0]]).toFixed(1)+'" r="'+(pts.length===1?4:2.5)+'" fill="'+k[2]+'"><title>'+esc(k[1]+', '+fd(p.d)+': '+usd(p[k[0]]))+'</title></circle>';});
+  });
+  if(t1===t0)g+='<text x="'+X(last.d)+'" y="'+(H-6)+'" text-anchor="middle">'+fd(last.d)+'</text>';
+  else g+='<text x="'+ml+'" y="'+(H-6)+'">'+fd(HP[0].d)+'</text><text x="'+(W-mr)+'" y="'+(H-6)+'" text-anchor="end">'+fd(last.d)+'</text>';
+  hc.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="H100 SXM price history by day">'+g+'</svg>';
+}
+function setHist(list){
+  var by={};list.forEach(function(p){if(p)by[p.d]=p;});
+  HP=Object.keys(by).sort().map(function(d){return by[d];});drawHist();
+}
+function loadHist(cur){
+  var base=[point(cur)];setHist(base);
+  fetch(API,{headers:{Accept:'application/vnd.github+json'}}).then(function(r){return r.ok?r.json():null;}).then(function(C){
+    if(!Array.isArray(C)||!C.length)return;
+    /* Oldest first, so a later version of the same day wins. */
+    C=C.filter(function(c){return c&&/^[0-9a-f]{40}$/.test(String(c.sha));}).reverse();
+    return Promise.all(C.map(function(c){
+      var key='h100hist:'+c.sha,when=String(c.commit&&c.commit.committer&&c.commit.committer.date||'');
+      try{var hit=localStorage.getItem(key);if(hit)return JSON.parse(hit);}catch(e){}
+      return fetch(RAW+c.sha+'/pricing-index.json').then(function(r){return r.ok?r.json():null;}).then(function(D){
+        var P=point(D,when);try{if(P)localStorage.setItem(key,JSON.stringify(P));}catch(e){}return P;}).catch(function(){return null;});
+    })).then(function(L){setHist(L.concat(base));});
+  }).catch(function(){});
+}
+var CUR=EMB,rz;
+window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(drawHist,150);});
 render(EMB);
-fetch(SRC,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(D){if(valid(D)&&String(D.updated||'')>=String(EMB.updated||''))render(D);}).catch(function(){});
+fetch(SRC,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(D){if(valid(D)&&String(D.updated||'')>=String(EMB.updated||'')){CUR=D;render(D);}}).catch(function(){}).then(function(){loadHist(CUR);});
 })();
 </script>
 </body></html>
