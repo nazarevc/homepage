@@ -623,13 +623,17 @@
 "ts": 1796030731
 },
 "https://www.npmjs.com/package/@mainwave/cli": {
-"ts": 1796697068
+"ts": 1797344577
 },
 "https://www.npmjs.com/package/@mainwave/sdk": {
-"ts": 1796697068
+"ts": 1797344577
 },
 "https://www.nytimes.com/2026/10/27/technology/robot-dog-walkers.html": {
-"ts": 1796697068
+"d": "No pooper scooper required.",
+"i": "https://static01.nyt.com/images/2026/10/22/23biz-robotdogwalker-2-51505-cover/23biz-robotdogwalker-2-51505-cover-facebookJumbo-v4.jpg",
+"s": "nytimes.com",
+"t": "Wanted: Robot-Dog Walkers. $20/Hour.",
+"ts": 1797344577
 },
 "https://www.primeintellect.ai/blog/auditing-public-evaluations": {
 "d": "While running popular evaluations reported in model cards, we found broken graders, ambiguous tasks and reward hacks that change how results should be read. We share what we found and open-source our fixes.",
