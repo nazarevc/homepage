@@ -300,6 +300,7 @@ ${body}
   <p>© 2026 Nazaré Ventures</p>
 </footer>
 </main>
+<script src="/js/wave.js" defer></script>
 </body>
 </html>
 `;
