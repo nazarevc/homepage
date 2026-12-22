@@ -289,6 +289,7 @@ ${GA}
 <style>
 ${CSS}
 </style>
+<link rel="stylesheet" href="/assets/shell.css">
 </head>
 <body>
 <main>
