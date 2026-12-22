@@ -280,7 +280,7 @@ function shell({ title, desc, url, body }) {
 <meta property="og:url" content="https://nazare.io${url}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="https://nazare.io/og-image.png?v=3">
+<meta property="og:image" content="https://nazare.io/og-image.png?v=4">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="${FAVICON}">
 <link rel="apple-touch-icon" href="https://nazare.io/apple-touch-icon.png">
