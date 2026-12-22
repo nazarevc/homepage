@@ -31,975 +31,136 @@ gtag('config', 'G-PKQ3ER5JL9');
 </script>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
-
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-:root {
-  --bg:       #05070A;
-  --bg-alt:   #0A0D14;
-  --fg:       #E8ECF0;
-  --muted:    #889099;
-  --dim:      #2A303C;
-  --dim2:     #3D4555;
-  --blue:     #0088CC;
-  --blue-bright: #00AAFF;
-  --blue-glow: rgba(0,136,204,0.12);
-  --blue-subtle: rgba(0,136,204,0.04);
-  --bdr:      #161C28;
-  --card:     #0C111C;
-  --card-hover: #111827;
-  --serif:    'Playfair Display', 'Georgia', serif;
-  --sans:     'Manrope', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
-}
-
-html {
-  font-size: 16px;
-  scroll-behavior: smooth;
-  overflow-x: hidden;
-}
-
-body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--sans);
-  font-weight: 400;
-  line-height: 1.7;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-}
-
-a { color: inherit; text-decoration: none; }
-img { max-width: 100%; display: block; }
-
-/* ── Canvas background ── */
-#wave-canvas {
-  position: fixed;
-  top: 0; left: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.5;
-}
-
-/* ── Nav ── */
-nav {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 100;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem 2.5rem;
-  background: rgba(5,7,10,0.85);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
-  border-bottom: 1px solid var(--bdr);
-  transition: background 0.3s;
-}
-
-.nav-logo {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-family: var(--serif);
-  font-size: 1.05rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--fg);
-  transition: opacity 0.2s;
-}
-.nav-logo:hover { opacity: 0.8; }
-
-.nav-logo-mark {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--blue), var(--blue-bright));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: #000;
-  font-family: var(--sans);
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
-}
-
-.nav-links a {
-  font-size: 0.78rem;
-  color: var(--muted);
-  transition: color 0.2s;
-  letter-spacing: 0.02em;
-}
-
-.nav-links a:hover { color: var(--fg); }
-
-.nav-cta {
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  color: var(--fg);
-  padding: 0.5rem 1.2rem;
-  border: 1px solid var(--dim2);
-  border-radius: 6px;
-  transition: all 0.2s;
-  background: transparent;
-}
-
-.nav-cta:hover {
-  border-color: var(--blue);
-  background: var(--blue-subtle);
-  color: var(--blue-bright);
-}
-
-/* ── Hero ── */
-.hero {
-  position: relative;
-  z-index: 1;
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  padding: 6rem 2.5rem 2rem;
-}
-
-.hero-glow {
-  position: absolute;
-  right: -10vw;
-  top: 45%;
-  transform: translateY(-50%);
-  width: 70vw;
-  height: 80vh;
-  background: radial-gradient(ellipse at 60% 50%, rgba(0,136,204,0.08) 0%, transparent 70%);
-  pointer-events: none;
-}
-
-.hero-wave {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 200px;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.hero-wave svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.hero-inner {
-  position: relative;
-  z-index: 2;
-  max-width: 1120px;
-  margin: 0 auto;
-  width: 100%;
-}
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--blue-bright);
-  font-weight: 500;
-  margin-bottom: 2rem;
-}
-
-.eyebrow::before {
-  content: '';
-  display: block;
-  width: 24px;
-  height: 1.5px;
-  background: var(--blue);
-}
-
-h1 {
-  font-family: var(--serif);
-  font-weight: 500;
-  font-size: clamp(3.2rem, 7vw, 6.5rem);
-  line-height: 1.05;
-  letter-spacing: -0.025em;
-  max-width: 700px;
-  margin-bottom: 2rem;
-  color: var(--fg);
-}
-
-h1 .highlight {
-  background: linear-gradient(135deg, var(--blue), var(--blue-bright), #66DDFF);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-h1 .italic {
-  font-style: italic;
-  font-weight: 400;
-}
-
-.sub {
-  font-size: 1.06rem;
-  color: var(--muted);
-  max-width: 540px;
-  line-height: 1.8;
-  margin-bottom: 2.5rem;
-}
-
-.actions {
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.8rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  border-radius: 6px;
-  letter-spacing: 0.02em;
-  transition: all 0.2s;
-  font-family: var(--sans);
-  cursor: pointer;
-}
-
-.btn-primary {
-  background: linear-gradient(135deg, var(--blue), var(--blue-bright));
-  color: #000;
-  border: none;
-}
-
-.btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 30px rgba(0,136,204,0.25);
-}
-
-.btn-ghost {
-  border: 1px solid var(--dim2);
-  color: var(--muted);
-  background: transparent;
-}
-
-.btn-ghost:hover {
-  border-color: var(--muted);
-  color: var(--fg);
-}
-
-.scroll-hint {
-  position: absolute;
-  bottom: 2.5rem;
-  left: 2.5rem;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.65rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.scroll-hint-line {
-  width: 40px;
-  height: 1px;
-  background: var(--dim2);
-  position: relative;
-  overflow: hidden;
-}
-
-.scroll-hint-line::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: var(--blue);
-  animation: scrollLine 2s ease-in-out infinite;
-}
-
-@keyframes scrollLine {
-  0% { left: -100%; }
-  50% { left: 100%; }
-  100% { left: 100%; }
-}
-
-/* ── Sections ── */
-.section {
-  position: relative;
-  z-index: 1;
-}
-
-.wrap {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 4rem 2.5rem;
-}
-
-.wrap + .wrap {
-  border-top: 1px solid var(--bdr);
-}
-
-.label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  color: var(--blue-bright);
-  font-weight: 500;
-  margin-bottom: 1.2rem;
-}
-
-.label::before {
-  content: '';
-  width: 18px;
-  height: 1.5px;
-  background: var(--blue);
-}
-
-h2 {
-  font-family: var(--serif);
-  font-weight: 500;
-  font-size: clamp(1.8rem, 3.2vw, 2.8rem);
-  line-height: 1.2;
-  margin-bottom: 1rem;
-  letter-spacing: -0.015em;
-}
-
-h2 + .section-desc {
-  font-size: 1rem;
-  color: var(--muted);
-  max-width: 500px;
-  margin-bottom: 2.5rem;
-  line-height: 1.7;
-}
-
-/* ── Thesis ── */
-.thesis-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 2rem;
-  margin-top: 1rem;
-}
-
-.thesis-card {
-  background: var(--card);
-  border: 1px solid var(--bdr);
-  border-radius: 8px;
-  padding: 2rem;
-  transition: all 0.25s;
-}
-
-.thesis-card:hover {
-  border-color: rgba(0,136,204,0.2);
-  background: var(--card-hover);
-  transform: translateY(-2px);
-}
-
-.thesis-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: var(--blue-subtle);
-  border: 1px solid rgba(0,136,204,0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 1.2rem;
-  font-size: 1rem;
-}
-
-.thesis-card h3 {
-  font-family: var(--serif);
-  font-size: 1.15rem;
-  font-weight: 500;
-  margin-bottom: 0.6rem;
-  letter-spacing: -0.01em;
-}
-
-.thesis-card p {
-  font-size: 0.88rem;
-  color: var(--muted);
-  line-height: 1.7;
-}
-
-/* ── Portfolio ── */
-.portfolio-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 2.5rem;
-  gap: 2rem;
-}
-
-.portfolio-header h2 {
-  margin-bottom: 0;
-}
-
-.portfolio-counter {
-  font-size: 0.75rem;
-  color: var(--muted);
-  white-space: nowrap;
-  font-feature-settings: "tnum";
-}
-
-.pgrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1px;
-  background: var(--bdr);
-  border: 1px solid var(--bdr);
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.pcard {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 1.3rem 1.4rem;
-  background: var(--card);
-  transition: all 0.2s;
-  position: relative;
-  overflow: hidden;
-  min-height: 80px;
-}
-
-a.pcard::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(135deg, rgba(0,136,204,0.03), transparent);
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-
-a.pcard:hover::before {
-  opacity: 1;
-}
-
-a.pcard:hover {
-  background: var(--card-hover);
-}
-
-.pcard-empty {
-  background: var(--card);
-  min-height: 80px;
-  display: none;
-}
-@media (min-width: 1025px) {
-  .pcard-empty.e4 { display: block; }
-}
-@media (max-width: 768px) {
-  .pcard-empty.e2 { display: block; }
-}
-
-.pname {
-  font-size: 0.9rem;
-  font-weight: 500;
-  margin-bottom: 0.15rem;
-  position: relative;
-  z-index: 1;
-}
-
-.pfocus {
-  font-size: 0.72rem;
-  color: var(--muted);
-  position: relative;
-  z-index: 1;
-}
-
-/* ── Writing ── */
-.writing-intro {
-  margin-bottom: 2rem;
-}
-
-.writing-byline {
-  font-size: 0.82rem;
-  color: var(--muted);
-  margin-top: 0.2rem;
-}
-
-.wlist {
-  display: grid;
-  gap: 0;
-}
-
-.witem {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 1.2rem 1.2rem;
-  border-bottom: 1px solid var(--bdr);
-  transition: all 0.2s;
-  border-radius: 4px;
-  margin: 0 -1.2rem;
-  padding: 1.2rem;
-}
-
-.witem:first-child {
-  border-top: 1px solid var(--bdr);
-}
-
-.witem:hover {
-  background: var(--card);
-  padding-left: 1.6rem;
-  padding-right: 1.6rem;
-}
-
-.wtitle-group {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.wtitle {
-  font-size: 0.92rem;
-  font-weight: 400;
-}
-
-.warrow {
-  font-size: 0.75rem;
-  color: var(--dim2);
-  transition: transform 0.2s, color 0.2s;
-}
-
-.witem:hover .warrow {
-  transform: translateX(3px);
-  color: var(--blue-bright);
-}
-
-.wdate {
-  font-size: 0.72rem;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.all-posts {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: 1.4rem;
-  font-size: 0.82rem;
-  color: var(--muted);
-  transition: color 0.2s;
-}
-
-.all-posts:hover {
-  color: var(--blue-bright);
-}
-
-.wcols {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3rem;
-}
-
-.wcol-title {
-  font-family: var(--sans);
-  font-size: 0.7rem;
-  font-weight: 500;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  padding-bottom: 0.6rem;
-  margin-bottom: 0.2rem;
-  border-bottom: 1px solid var(--bdr);
-}
-
-.wcol .witem {
-  margin: 0;
-  padding: 1rem 0;
-}
-.wcol .witem:first-child { border-top: none; }
-.wcol .witem:hover {
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
-}
-
-@media (max-width: 800px) {
-  .wcols { grid-template-columns: 1fr; gap: 2.5rem; }
-}
-
-/* ── Founder ── */
-.founder-grid {
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  gap: 4rem;
-  align-items: start;
-}
-
-.founder-visual {
-  position: relative;
-}
-
-.founder-avatar {
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--card), var(--bg));
-  border: 1px solid var(--bdr);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.founder-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.founder-name {
-  font-family: var(--serif);
-  font-size: 2rem;
-  font-weight: 500;
-  line-height: 1.15;
-  margin-bottom: 0.3rem;
-  letter-spacing: -0.015em;
-}
-
-.founder-role {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  color: var(--blue-bright);
-  font-weight: 500;
-  margin-bottom: 1.5rem;
-}
-
-.founder-bio {
-  font-size: 0.94rem;
-  color: var(--muted);
-  line-height: 1.8;
-  margin-bottom: 1.5rem;
-}
-
-.founder-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-bottom: 1.5rem;
-}
-
-.founder-tag {
-  font-size: 0.68rem;
-  padding: 0.3rem 0.75rem;
-  border: 1px solid var(--bdr);
-  border-radius: 20px;
-  color: var(--muted);
-  transition: all 0.2s;
-}
-
-.founder-tag:hover {
-  border-color: var(--dim2);
-  color: var(--muted);
-}
-
-.founder-links {
-  display: flex;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-}
-
-.founder-links a {
-  font-size: 0.82rem;
-  color: var(--muted);
-  transition: color 0.2s;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.founder-links a:hover {
-  color: var(--blue-bright);
-}
-
-/* ── Closing ── */
-.closing {
-  position: relative;
-  z-index: 1;
-  border-top: 1px solid var(--bdr);
-  overflow: hidden;
-}
-
-.closing-glow {
-  position: absolute;
-  left: -10vw;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 50vw;
-  height: 60vh;
-  background: radial-gradient(ellipse at 40% 50%, rgba(0,136,204,0.06) 0%, transparent 70%);
-  pointer-events: none;
-}
-
-.closing-inner {
-  position: relative;
-  z-index: 2;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 5rem 2.5rem;
-}
-
-.closing-quote {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-style: italic;
-  font-size: clamp(2rem, 4vw, 3.6rem);
-  line-height: 1.15;
-  max-width: 700px;
-  margin-bottom: 0.8rem;
-  letter-spacing: -0.01em;
-}
-
-.closing-tag {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: 1.1rem;
-  color: var(--blue-bright);
-  margin-bottom: 2.5rem;
-}
-
-.closing-contact {
-  font-size: 0.85rem;
-  color: var(--dim2);
-}
-
-.closing-contact a {
-  color: var(--muted);
-  transition: color 0.2s;
-}
-
-.closing-contact a:hover {
-  color: var(--blue-bright);
-}
-
-.closing-divider {
-  display: inline-block;
-  margin: 0 0.5rem;
-  color: var(--dim);
-}
-
-/* ── Footer ── */
-footer {
-  position: relative;
-  z-index: 1;
-  border-top: 1px solid var(--bdr);
-  padding: 1.6rem 2.5rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.7rem;
-  color: var(--muted);
-}
-
-footer span {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.footer-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--blue);
-  opacity: 0.3;
-}
-
-.footer-links {
-  display: flex;
-  gap: 1.5rem;
-}
-
-.footer-links a {
-  color: var(--muted);
-  transition: color 0.2s;
-}
-
-.footer-links a:hover {
-  color: var(--muted);
-}
-
-/* ── Animations ── */
-.fade-in {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
-}
-
-.fade-in.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.fade-in-delay-1 { transition-delay: 0.1s; }
-.fade-in-delay-2 { transition-delay: 0.2s; }
-.fade-in-delay-3 { transition-delay: 0.3s; }
-.fade-in-delay-4 { transition-delay: 0.4s; }
-
-/* ── Responsive ── */
-@media (max-width: 1024px) {
-  .thesis-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .pgrid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .founder-grid {
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-  }
-  .founder-avatar {
-    max-width: 200px;
-  }
-}
-
-@media (max-width: 768px) {
-  nav {
-    padding: 0.85rem 1.4rem;
-  }
-  .nav-links {
-    gap: 1rem;
-  }
-  .nav-links a:not(.nav-cta) {
-    font-size: 0.8rem;
-  }
-  .hero {
-    padding: 5rem 1.4rem 2rem;
-  }
-  .wrap {
-    padding: 2.5rem 1.4rem;
-  }
-  .pgrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .thesis-grid {
-    grid-template-columns: 1fr;
-  }
-  .portfolio-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-  .scroll-hint {
-    display: none;
-  }
-  .closing-inner {
-    padding: 3rem 1.4rem;
-  }
-  footer {
-    padding: 1.2rem 1.4rem;
-    flex-direction: column;
-    gap: 0.6rem;
-    text-align: center;
-  }
-  .witem {
-    flex-direction: column;
-    gap: 0.3rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .pgrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  h1 {
-    font-size: clamp(2.2rem, 10vw, 3.2rem);
-  }
-}
-
-/* ── Smooth scrollbar ── */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--dim2); }
-@media (max-width: 520px) {
-  .nav-cta { display: none; }
-  .nav-links { gap: 1.1rem; }
-}
-.followon {
-  margin-top: 1.5rem;
-  max-width: 720px;
-  font-size: 0.85rem;
-  line-height: 1.7;
-  color: var(--muted);
-}
-.writing-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.8rem;
-}
-
-/* ── Unslop layer (27 Nov 2026). Rules: DESIGN_RULES.md ── */
-:root{--accent:#3b9eda}
-.hero-glow,.closing-glow,.scroll-hint,.thesis-icon,.footer-dot,.label,.eyebrow{display:none!important}
-.fade-in,.fade-in.visible{opacity:1!important;transform:none!important;transition:none!important}
-h1{font-size:clamp(2.4rem,6vw,4.5rem);max-width:760px}
-h1 .highlight{background:none;-webkit-text-fill-color:currentColor;color:var(--fg)}
-h1 .italic{font-style:normal}
-.hero{min-height:auto;padding-top:7.5rem;padding-bottom:5rem}
-.btn{transition:background-color .15s,border-color .15s,color .15s;letter-spacing:0}
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&family=Playfair+Display:wght@500&display=swap');
+
+/* Home page, redesign of 22 Dec 2026. Rules: DESIGN_RULES.md */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#05070a;--surface:#0c111c;--line:#18202e;--ink:#e8ecf0;--ink2:#9aa3ae;--accent:#3b9eda;
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'Manrope',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+  --pad:2.5rem;--max:1120px;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:400;font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}
+a{color:inherit;text-decoration:none;transition:color .15s,border-color .15s,background-color .15s}
+img{max-width:100%;display:block}
+h1,h2,h3{text-wrap:balance;font-weight:500}
+p,li{text-wrap:pretty}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;transition:none}
+
+/* Top bar */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;height:64px;padding:0 var(--pad);background:var(--bg);border-bottom:1px solid var(--line)}
+.nav-links{display:flex;align-items:center;gap:2rem}
+.nav-links a{font-size:13px;color:var(--ink2)}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a.nav-cta{color:var(--ink);font-weight:500;padding:.5rem 1.1rem;border:1px solid var(--line);border-radius:8px}
+.nav-links a.nav-cta:hover{border-color:var(--accent)}
+
+/* Hero */
+.hero{position:relative;height:100vh;height:100dvh;min-height:620px;max-height:1100px;display:flex;flex-direction:column;overflow:hidden;border-bottom:1px solid var(--line)}
+#wave-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.hero-mark{position:absolute;right:0;top:64px;height:46%;width:auto;opacity:.06;pointer-events:none;z-index:0;object-fit:contain;object-position:right top}
+.hero-inner{position:relative;z-index:2;width:100%;max-width:calc(var(--max) + 2*var(--pad));margin:0 auto;padding:calc(64px + 4.5rem) var(--pad) 0}
+h1{font-family:var(--serif);font-size:clamp(2.6rem,5.6vw,4.5rem);line-height:1.05;letter-spacing:-.02em;max-width:11em;margin-bottom:1.5rem}
+.sub{font-size:17px;color:var(--ink2);max-width:30em;line-height:1.7;margin-bottom:2rem}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;padding:.75rem 1.5rem;font-size:15px;font-weight:500;border-radius:8px;border:1px solid var(--line);transition:background-color .15s,border-color .15s,color .15s,transform .15s}
 .btn:active{transform:scale(.97)}
-.btn-primary{background:var(--accent);color:#fff}
-.btn-primary:hover{transform:none;box-shadow:none;background:#4aa9e3}
-.nav-links a,.nav-cta{letter-spacing:0}
-.nav-cta:hover{background:transparent;border-color:var(--accent);color:var(--fg)}
-.thesis-card{transition:border-color .15s;background:transparent}
-.thesis-card:hover{transform:none;background:transparent;border-color:var(--dim2)}
-a.pcard::before{display:none}
-.pcard{transition:background-color .15s}
-.witem,.witem:hover{transition:background-color .15s}
-.witem:hover{padding-left:1.2rem;padding-right:1.2rem}
-.wcol .witem:hover{padding-left:0;padding-right:0}
-.witem:hover .warrow{transform:none;color:var(--fg)}
-.all-posts:hover,.founder-links a:hover,.closing-contact a:hover{color:var(--fg)}
-.wcol-title,.founder-role{text-transform:none;letter-spacing:0;font-size:.85rem}
-.founder-role{color:var(--muted);font-weight:400}
-.founder-avatar{background:var(--card)}
-.closing-tag{color:var(--muted)}
-.closing-quote{font-style:normal}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:#4aa9e3;border-color:#4aa9e3}
+.btn-ghost{background:var(--bg);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--ink2)}
+.swell{position:relative;z-index:2;margin-top:auto;width:100%;max-width:calc(var(--max) + 2*var(--pad));margin-left:auto;margin-right:auto;padding:0 var(--pad) 1.4rem;font-size:13px;color:var(--ink2);font-feature-settings:"tnum"}
+.swell span{display:inline-block;background:var(--bg);padding:.15rem .5rem .15rem 0}
+.swell b{font-weight:500;color:var(--ink)}
 
-/* Unslop pass 3: Manrope body, balanced headings */
-h1,h2,h3,h4{text-wrap:balance}p,li{text-wrap:pretty}
-/* Unslop pass 2 (27 Nov 2026) */
+/* Sections */
+.wrap{max-width:calc(var(--max) + 2*var(--pad));margin:0 auto;padding:6rem var(--pad)}
+.section + .section .wrap{border-top:1px solid var(--line)}
+h2{font-family:var(--serif);font-size:clamp(1.9rem,3.4vw,2.875rem);line-height:1.15;letter-spacing:-.015em}
+.section-desc{font-size:17px;color:var(--ink2);max-width:32em;margin-top:1rem}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:2rem;margin-bottom:2.5rem}
+.count{font-size:13px;color:var(--ink2);white-space:nowrap;font-feature-settings:"tnum"}
+
+/* Thesis */
+.thesis{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem;margin-top:3.5rem}
+.thesis div{border-top:1px solid var(--line);padding-top:1.4rem}
+.thesis h3{font-size:17px;margin-bottom:.5rem}
+.thesis p{color:var(--ink2)}
+
+/* Portfolio */
+.plist{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(11,auto);grid-auto-flow:column;column-gap:3.5rem;border-top:1px solid var(--line)}
+.prow{display:flex;justify-content:space-between;align-items:baseline;gap:1.5rem;padding:.95rem 0;border-bottom:1px solid var(--line)}
+.pname{font-size:17px;font-weight:500}
+.pfocus{font-size:13px;color:var(--ink2);text-align:right}
+.prow:hover .pname{color:var(--accent)}
+.prow:hover .pfocus{color:var(--ink)}
+.followon{margin-top:2rem;max-width:44em;color:var(--ink2)}
+
+/* Writing */
+.byline{color:var(--ink2);margin-top:.75rem}
+.wcols{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;margin-top:2.5rem}
+.wcol-title{font-size:13px;font-weight:500;color:var(--ink2);padding-bottom:.7rem;border-bottom:1px solid var(--line)}
+.witem{display:flex;justify-content:space-between;align-items:baseline;gap:1.5rem;padding:.95rem 0;border-bottom:1px solid var(--line)}
+.wtitle{font-size:17px}
 .warrow{display:none}
-nav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
-.closing-quote{font-size:clamp(1.8rem,3.2vw,2.8rem);font-weight:500;margin-bottom:1rem}
+.wdate{font-size:13px;color:var(--ink2);white-space:nowrap;font-feature-settings:"tnum"}
+.witem:hover .wtitle{color:var(--accent)}
+.more{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1.6rem}
+.more a,.founder-links a,.contact a{color:var(--accent)}
+.more a:hover,.founder-links a:hover,.contact a:hover{color:var(--ink)}
+
+/* Founder */
+.founder{display:grid;grid-template-columns:280px 1fr;gap:4rem;align-items:start}
+.founder img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.founder-role{color:var(--ink2);margin:.5rem 0 1.5rem}
+.founder-bio{font-size:17px;color:var(--ink2);line-height:1.75;max-width:36em;margin-bottom:1.5rem}
+.founder-bio a{color:var(--accent)}
+.founder-bio a:hover{color:var(--ink)}
+.founder-links{display:flex;gap:.5rem 2rem;flex-wrap:wrap}
+
+/* Closing */
+.closing{position:relative;overflow:hidden;border-top:1px solid var(--line)}
+.closing-mark{position:absolute;right:0;top:50%;transform:translateY(-50%);height:60%;width:auto;opacity:.1;pointer-events:none;object-fit:contain;object-position:right}
+.closing .wrap{position:relative}
+.contact{font-size:22px;font-weight:500;margin-top:1rem}
+
+footer{border-top:1px solid var(--line);padding:1.5rem var(--pad);display:flex;justify-content:space-between;align-items:center;gap:1.5rem;font-size:12px;color:var(--ink2)}
+.footer-links{display:flex;gap:1.5rem;flex-wrap:wrap}
+footer a:hover{color:var(--ink)}
+
+@media (max-width:900px){
+  .thesis{grid-template-columns:1fr;gap:0;margin-top:2.5rem}
+  .thesis div{padding:1.4rem 0}
+  .plist{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}
+  .wcols{grid-template-columns:1fr;gap:2.5rem}
+  .founder{grid-template-columns:1fr;gap:2rem}
+  .founder img{max-width:200px}
+}
+@media (max-width:640px){
+  :root{--pad:1.25rem}
+  nav{height:56px}
+  .nav-links{gap:1.1rem}
+  .nav-links a.nav-cta{display:none}
+  .hero{min-height:600px}
+  .hero-inner{padding-top:calc(56px + 2.5rem)}
+  .hero-mark{top:56px;height:30%}
+  .sub{font-size:15px}
+  .wrap{padding:3.5rem var(--pad)}
+  .head{margin-bottom:1.5rem}
+  .witem{flex-direction:column;gap:.15rem}
+  .pfocus{max-width:55%}
+  footer{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
 
-<!-- Canvas background -->
-<canvas id="wave-canvas"></canvas>
-
-<!-- Nav -->
 <nav>
-  <a href="https://nazare.io" style="text-decoration:none;">
-    <img src="/assets/wordmark-nav.png" alt="nazaré" style="height:18px;width:auto;display:block;">
+  <a href="https://nazare.io">
+    <img src="/assets/wordmark-nav.png" alt="nazaré" style="height:18px;width:auto">
   </a>
   <div class="nav-links">
     <a href="#portfolio">Portfolio</a>
@@ -1009,15 +170,11 @@ nav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
   </div>
 </nav>
 
-<!-- Hero -->
 <section class="hero">
-  <img class="hero-mark" aria-hidden="true" src="/assets/mark.png" alt="" aria-hidden="true" style="position:absolute;right:0;top:50%;transform:translateY(-50%);height:70%;width:auto;opacity:0.13;pointer-events:none;z-index:1;object-fit:contain;object-position:right;">
-  <div class="hero-glow"></div>
+  <img class="hero-mark" src="/assets/mark.png" alt="" aria-hidden="true">
+  <canvas id="wave-canvas" aria-hidden="true"></canvas>
   <div class="hero-inner">
-        <h1>
-      Agents are<br>
-      <span class="highlight">the new users.</span>
-    </h1>
+    <h1>Agents are the new users.</h1>
     <p class="sub">
       Agents need compute, memory, data and tools to do their work. Nazaré backs the companies that sell them those things, at pre-seed and seed.
     </p>
@@ -1026,37 +183,23 @@ nav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
       <a href="mailto:7@nazare.io" class="btn btn-ghost">Get in touch</a>
     </div>
   </div>
-  <div class="scroll-hint">
-    <span>Scroll</span>
-    <div class="scroll-hint-line"></div>
-  </div>
-  <div class="hero-wave">
-    <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
-      <path d="M0,80 C360,160 720,0 1080,80 C1260,120 1350,100 1440,80 L1440,200 L0,200 Z" fill="var(--bg)" opacity="0.3"/>
-      <path d="M0,100 C320,180 680,20 1040,100 C1220,140 1330,120 1440,100 L1440,200 L0,200 Z" fill="var(--bg-alt)" opacity="0.5"/>
-    </svg>
-  </div>
+  <p class="swell" id="swell"><span>Praia do Norte, Nazaré</span></p>
 </section>
 
-<!-- Thesis -->
 <div class="section">
   <div class="wrap">
-    <div class="label">Thesis</div>
-    <h2 class="fade-in">Why agent-first, why now</h2>
-    <p class="section-desc fade-in fade-in-delay-1">We write first checks of $250K at pre-seed and seed, in San Francisco and Europe.</p>
-    <div class="thesis-grid">
-      <div class="thesis-card fade-in fade-in-delay-1">
-        <div class="thesis-icon">⎈</div>
+    <h2>Why agent-first, why now</h2>
+    <p class="section-desc">We write first checks of $250K at pre-seed and seed, in San Francisco and Europe.</p>
+    <div class="thesis">
+      <div>
         <h3>Compute and infrastructure</h3>
         <p>The raw substrate: GPU markets, provable inference, neoclouds, and training.</p>
       </div>
-      <div class="thesis-card fade-in fade-in-delay-2">
-        <div class="thesis-icon">◎</div>
+      <div>
         <h3>Agent primitives</h3>
         <p>Memory, identity, tool-use, verification. The middleware layer that turns LLMs into autonomous workers.</p>
       </div>
-      <div class="thesis-card fade-in fade-in-delay-3">
-        <div class="thesis-icon">◈</div>
+      <div>
         <h3>Open ecosystems</h3>
         <p>Sovereign AI, open weights, permissionless innovation. We back the companies building the alternative to walled-garden AI.</p>
       </div>
@@ -1064,118 +207,44 @@ nav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
   </div>
 </div>
 
-<!-- Portfolio -->
 <div class="section" id="portfolio">
   <div class="wrap">
-    <div class="portfolio-header">
-      <div>
-        <div class="label">Portfolio</div>
-        <h2 class="fade-in">Portfolio</h2>
-      </div>
-      <span class="portfolio-counter">21 companies</span>
+    <div class="head">
+      <h2>Portfolio</h2>
+      <span class="count">21 companies</span>
     </div>
-    <div class="pgrid fade-in fade-in-delay-1">
-      <a class="pcard" href="https://vast.ai" target="_blank" rel="noopener">
-        <div class="pname">Vast.ai</div>
-        <div class="pfocus">GPU compute cloud</div>
-      </a>
-      <a class="pcard" href="https://www.primeintellect.ai" target="_blank" rel="noopener">
-        <div class="pname">Prime Intellect</div>
-        <div class="pfocus">Open superintelligence stack</div>
-      </a>
-      <a class="pcard" href="https://aion.xyz" target="_blank" rel="noopener">
-        <div class="pname">Aion</div>
-        <div class="pfocus">GPU neocloud</div>
-      </a>
-      <a class="pcard" href="https://dimensional.org" target="_blank" rel="noopener">
-        <div class="pname">Dimensional</div>
-        <div class="pfocus">Robotics middleware</div>
-      </a>
-      <a class="pcard" href="https://hellas.ai" target="_blank" rel="noopener">
-        <div class="pname">Hellas</div>
-        <div class="pfocus">Provable inference</div>
-      </a>
-      <a class="pcard" href="https://fairmath.xyz" target="_blank" rel="noopener">
-        <div class="pname">Fairmath</div>
-        <div class="pfocus">FHE privacy compute</div>
-      </a>
-      <a class="pcard" href="https://provably.ai" target="_blank" rel="noopener">
-        <div class="pname">Provably</div>
-        <div class="pfocus">Verifiable data for agents</div>
-      </a>
-      <a class="pcard" href="https://www.arkhai.io" target="_blank" rel="noopener">
-        <div class="pname">Arkhai</div>
-        <div class="pfocus">Agent compute markets</div>
-      </a>
-      <a class="pcard" href="https://layerlens.ai" target="_blank" rel="noopener">
-        <div class="pname">LayerLens</div>
-        <div class="pfocus">AI benchmarking</div>
-      </a>
-      <a class="pcard" href="https://ii.inc" target="_blank" rel="noopener">
-        <div class="pname">Intelligent Internet</div>
-        <div class="pfocus">Open AI systems</div>
-      </a>
-      <a class="pcard" href="https://www.cultured.computer" target="_blank" rel="noopener">
-        <div class="pname">Cultured Computer</div>
-        <div class="pfocus">Persona persistence</div>
-      </a>
-      <a class="pcard" href="https://xoul.ai" target="_blank" rel="noopener">
-        <div class="pname">XOUL</div>
-        <div class="pfocus">AI character &amp; content</div>
-      </a>
-      <a class="pcard" href="https://memco.ai" target="_blank" rel="noopener">
-        <div class="pname">Memco</div>
-        <div class="pfocus">Memory layer for agents</div>
-      </a>
-      <a class="pcard" href="https://epilogue.inc" target="_blank" rel="noopener">
-        <div class="pname">Epilogue</div>
-        <div class="pfocus">Market maker for AI compute</div>
-      </a>
-      <a class="pcard" href="https://firmative.ai" target="_blank" rel="noopener">
-        <div class="pname">Firmative</div>
-        <div class="pfocus">Agentic cyber security</div>
-      </a>
-      <a class="pcard" href="https://mainwave.com" target="_blank" rel="noopener">
-        <div class="pname">Mainwave</div>
-        <div class="pfocus">Business observability for AI agents</div>
-      </a>
-      <a class="pcard" href="https://gilabs.xyz" target="_blank" rel="noopener">
-        <div class="pname">General Intelligence Labs</div>
-        <div class="pfocus">Robot learning data stack</div>
-      </a>
-      <a class="pcard" href="https://liszt.ai" target="_blank" rel="noopener">
-        <div class="pname">Liszt AI</div>
-        <div class="pfocus">Programmable inference for agents</div>
-      </a>
-      <a class="pcard" href="https://hub.xyz" target="_blank" rel="noopener">
-        <div class="pname">Hub</div>
-        <div class="pfocus">Real-world training data</div>
-      </a>
-      <a class="pcard" href="https://thirdface.com" target="_blank" rel="noopener">
-        <div class="pname">Thirdface</div>
-        <div class="pfocus">Personal AI built on your own life</div>
-      </a>
-      <a class="pcard" href="https://speridlabs.com" target="_blank" rel="noopener">
-        <div class="pname">Speridlabs</div>
-        <div class="pfocus">3D foundation models</div>
-      </a>
-      <div class="pcard-empty e4 e2" aria-hidden="true"></div>
-      <div class="pcard-empty e4" aria-hidden="true"></div>
-      <div class="pcard-empty e4" aria-hidden="true"></div>
+    <div class="plist">
+      <a class="prow" href="https://vast.ai" target="_blank" rel="noopener"><span class="pname">Vast.ai</span><span class="pfocus">GPU compute cloud</span></a>
+      <a class="prow" href="https://www.primeintellect.ai" target="_blank" rel="noopener"><span class="pname">Prime Intellect</span><span class="pfocus">Open superintelligence stack</span></a>
+      <a class="prow" href="https://aion.xyz" target="_blank" rel="noopener"><span class="pname">Aion</span><span class="pfocus">GPU neocloud</span></a>
+      <a class="prow" href="https://dimensional.org" target="_blank" rel="noopener"><span class="pname">Dimensional</span><span class="pfocus">Robotics middleware</span></a>
+      <a class="prow" href="https://hellas.ai" target="_blank" rel="noopener"><span class="pname">Hellas</span><span class="pfocus">Provable inference</span></a>
+      <a class="prow" href="https://fairmath.xyz" target="_blank" rel="noopener"><span class="pname">Fairmath</span><span class="pfocus">FHE privacy compute</span></a>
+      <a class="prow" href="https://provably.ai" target="_blank" rel="noopener"><span class="pname">Provably</span><span class="pfocus">Verifiable data for agents</span></a>
+      <a class="prow" href="https://www.arkhai.io" target="_blank" rel="noopener"><span class="pname">Arkhai</span><span class="pfocus">Agent compute markets</span></a>
+      <a class="prow" href="https://layerlens.ai" target="_blank" rel="noopener"><span class="pname">LayerLens</span><span class="pfocus">AI benchmarking</span></a>
+      <a class="prow" href="https://ii.inc" target="_blank" rel="noopener"><span class="pname">Intelligent Internet</span><span class="pfocus">Open AI systems</span></a>
+      <a class="prow" href="https://www.cultured.computer" target="_blank" rel="noopener"><span class="pname">Cultured Computer</span><span class="pfocus">Persona persistence</span></a>
+      <a class="prow" href="https://xoul.ai" target="_blank" rel="noopener"><span class="pname">XOUL</span><span class="pfocus">AI character &amp; content</span></a>
+      <a class="prow" href="https://memco.ai" target="_blank" rel="noopener"><span class="pname">Memco</span><span class="pfocus">Memory layer for agents</span></a>
+      <a class="prow" href="https://epilogue.inc" target="_blank" rel="noopener"><span class="pname">Epilogue</span><span class="pfocus">Market maker for AI compute</span></a>
+      <a class="prow" href="https://firmative.ai" target="_blank" rel="noopener"><span class="pname">Firmative</span><span class="pfocus">Agentic cyber security</span></a>
+      <a class="prow" href="https://mainwave.com" target="_blank" rel="noopener"><span class="pname">Mainwave</span><span class="pfocus">Business observability for AI agents</span></a>
+      <a class="prow" href="https://gilabs.xyz" target="_blank" rel="noopener"><span class="pname">General Intelligence Labs</span><span class="pfocus">Robot learning data stack</span></a>
+      <a class="prow" href="https://liszt.ai" target="_blank" rel="noopener"><span class="pname">Liszt AI</span><span class="pfocus">Programmable inference for agents</span></a>
+      <a class="prow" href="https://hub.xyz" target="_blank" rel="noopener"><span class="pname">Hub</span><span class="pfocus">Real-world training data</span></a>
+      <a class="prow" href="https://thirdface.com" target="_blank" rel="noopener"><span class="pname">Thirdface</span><span class="pfocus">Personal AI built on your own life</span></a>
+      <a class="prow" href="https://speridlabs.com" target="_blank" rel="noopener"><span class="pname">Speridlabs</span><span class="pfocus">3D foundation models</span></a>
     </div>
     <p class="followon">Our companies have since raised from Founders Fund, Radical Ventures, NVIDIA, Intel Capital, Dell Technologies Capital, Triatomic and USV.</p>
   </div>
 </div>
 
-<!-- Writing -->
 <div class="section" id="writing">
   <div class="wrap">
-    <div class="label">Writing</div>
-    <div class="writing-intro">
-      <h2 class="fade-in">Robot Wave</h2>
-      <p class="writing-byline fade-in fade-in-delay-1">Thoughts on AI, markets, and the machine-native future by Steven Waterhouse.</p>
-    </div>
-    <div class="wcols fade-in fade-in-delay-2">
+    <h2>Robot Wave</h2>
+    <p class="byline">Thoughts on AI, markets, and the machine-native future by Steven Waterhouse.</p>
+    <div class="wcols">
       <div class="wcol">
         <div class="wcol-title">Essays</div>
         <div class="wlist">
@@ -1233,30 +302,20 @@ nav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
         </div>
       </div>
     </div>
-    <div class="writing-links">
-      <a class="all-posts" href="/writing/">
-        All essays and AI Waves issues
-      </a>
-      <a class="all-posts" href="https://robotwave.nazare.io/subscribe" target="_blank" rel="noopener">
-        Subscribe
-      </a>
+    <div class="more">
+      <a href="/writing/">All essays and AI Waves issues</a>
+      <a href="https://robotwave.nazare.io/subscribe" target="_blank" rel="noopener">Subscribe</a>
     </div>
   </div>
 </div>
 
-<!-- Founder -->
 <div class="section" id="founder">
   <div class="wrap">
-    <div class="label">Founder &amp; GP</div>
-    <div class="founder-grid">
-      <div class="founder-visual fade-in">
-        <div class="founder-avatar">
-          <img src="/founder.jpg" alt="Dr. Steven Waterhouse">
-        </div>
-      </div>
-      <div class="fade-in fade-in-delay-1">
-        <div class="founder-name">Dr. Steven Waterhouse</div>
-        <div class="founder-role">Founder &amp; General Partner</div>
+    <div class="founder">
+      <img src="/founder.jpg" alt="Dr. Steven Waterhouse">
+      <div>
+        <h2>Dr. Steven Waterhouse</h2>
+        <p class="founder-role">Founder and General Partner</p>
         <p class="founder-bio">
           Steven's <a href="/thesis/">Cambridge PhD (1997)</a> was on mixtures of experts, the architecture now inside many frontier models. His first startup, Infrasearch, was acquired by Sun Microsystems. He co-founded RPX Corporation, which went public on Nasdaq in 2011. At Pantera Capital he invested in Circle's Series A. He co-founded Orchid. Nazaré is his first independent fund.
         </p>
@@ -1270,149 +329,109 @@ nav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
   </div>
 </div>
 
-<!-- Closing -->
 <div class="closing">
-  <img class="closing-mark" aria-hidden="true" src="/assets/mark.png" alt="" aria-hidden="true" style="position:absolute;right:0;top:50%;transform:translateY(-50%);height:50%;width:auto;opacity:0.10;pointer-events:none;z-index:0;object-fit:contain;object-position:right;">
-  <div class="closing-glow"></div>
-  <div class="closing-inner">
-    <h2 class="closing-quote fade-in">Get in touch</h2>
-    <div class="closing-contact fade-in fade-in-delay-2">
-      <a href="mailto:7@nazare.io">7@nazare.io</a>
-      <span class="closing-divider">·</span>
-      <a href="https://nazare.io">nazare.io</a>
-    </div>
+  <img class="closing-mark" src="/assets/mark.png" alt="" aria-hidden="true">
+  <div class="wrap">
+    <h2>Get in touch</h2>
+    <p class="contact"><a href="mailto:7@nazare.io">7@nazare.io</a></p>
   </div>
 </div>
 
-<!-- Footer -->
 <footer>
-  <img class="flogo" src="/assets/wordmark-footer.png" alt="nazaré" style="height:24px;width:auto;display:block;margin-bottom:0.5rem;">
-  <span>
-    <span class="footer-dot"></span>
-    © 2026 Nazaré Ventures
-  </span>
+  <img src="/assets/wordmark-footer.png" alt="nazaré" style="height:22px;width:auto">
+  <span>© 2026 Nazaré Ventures</span>
   <div class="footer-links">
     <a href="mailto:7@nazare.io">Contact</a>
     <a href="https://nazare.io/deck" target="_blank" rel="noopener">Fund deck</a>
+    <a href="https://open-meteo.com/" target="_blank" rel="noopener">Swell data by Open-Meteo</a>
   </div>
 </footer>
 
 <script>
-// ── Intersection Observer for fade-in animations ──
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-    }
-  });
-}, { threshold: 0.1 });
+// The hero wave. Ridge lines drawn back to front, each hiding the ones behind it.
+// Height and period come from the live swell off Praia do Norte when the fetch works.
+(function () {
+  var canvas = document.getElementById('wave-canvas');
+  var hero = canvas.parentElement;
+  var ctx = canvas.getContext('2d');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var swell = { height: 3, period: 10 };   // used until live data arrives, or if it never does
+  var W = 0, H = 0, lines = 0, steps = 0, raf = 0, onScreen = true, t0 = performance.now();
 
-document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
-
-// ── Animated wave network ──
-const canvas = document.getElementById('wave-canvas');
-const isMobile = window.matchMedia('(max-width: 768px), (hover: none) and (pointer: coarse)').matches;
-
-if (isMobile) {
-  canvas.style.display = 'none';
-}
-
-const ctx = isMobile ? null : canvas.getContext('2d');
-
-let w, h, nodes = [], animId;
-
-function resize() {
-  w = canvas.width = window.innerWidth;
-  h = canvas.height = window.innerHeight;
-}
-
-if (!isMobile) {
-  window.addEventListener('resize', resize);
-  resize();
-}
-
-// Generate nodes
-const NODE_COUNT = 80;
-const CONNECTION_DIST = 160;
-
-function initNodes() {
-  nodes = [];
-  for (let i = 0; i < NODE_COUNT; i++) {
-    nodes.push({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.5,
-      vy: (Math.random() - 0.5) * 0.5,
-      radius: 1.5 + Math.random() * 2,
-      phase: Math.random() * Math.PI * 2,
-    });
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = hero.clientWidth; H = hero.clientHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lines = W < 700 ? 40 : 68;
+    steps = W < 700 ? 70 : 150;
+    frame();
   }
-}
 
-if (!isMobile) initNodes();
-
-function draw() {
-  ctx.clearRect(0, 0, w, h);
-
-  const t = Date.now() * 0.001;
-
-  // Update and draw connections
-  for (let i = 0; i < nodes.length; i++) {
-    const a = nodes[i];
-    a.x += a.vx;
-    a.y += a.vy;
-    a.x += Math.sin(t * 0.2 + a.phase) * 0.3;
-    a.y += Math.cos(t * 0.15 + a.phase * 1.3) * 0.3;
-
-    if (a.x < 0) a.x = w;
-    if (a.x > w) a.x = 0;
-    if (a.y < 0) a.y = h;
-    if (a.y > h) a.y = 0;
-
-    for (let j = i + 1; j < nodes.length; j++) {
-      const b = nodes[j];
-      const dx = a.x - b.x;
-      const dy = a.y - b.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < CONNECTION_DIST) {
-        const alpha = (1 - dist / CONNECTION_DIST) * 0.3;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.strokeStyle = `rgba(0, 170, 255, ${alpha})`;
-        ctx.lineWidth = 0.6;
-        ctx.stroke();
+  function frame() {
+    var t = still ? 4.2 : (performance.now() - t0) / 1000;
+    var narrow = W < 700;
+    var top = H * (narrow ? 0.64 : 0.52);            // where the far water starts
+    var gain = 0.45 + 0.55 * Math.min(swell.height, 10) / 10;
+    var peakX = narrow ? 0.74 : 0.73, peakW = narrow ? 0.3 : 0.24;
+    var big = H * (narrow ? 0.3 : 0.5) * gain;
+    var phase = t / swell.period;
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineWidth = 1;
+    ctx.lineJoin = 'round';
+    for (var i = 0; i < lines; i++) {
+      var d = i / (lines - 1);                       // 0 far, 1 near
+      var base = top + (H + 30 - top) * Math.pow(d, 1.2);
+      ctx.beginPath();
+      for (var s = 0; s <= steps; s++) {
+        var x = s / steps;
+        var env = Math.exp(-Math.pow((x - peakX) / peakW, 2));
+        var th = 6.283 * (d * 1.1 + x * 0.25 - phase);
+        var crest = Math.max(0, Math.sin(th + 0.55 * Math.sin(th)));   // steeper on the near face
+        crest = crest * crest * crest;
+        var set = big * env * crest * (0.5 + 0.5 * d) * (1 - 0.55 * d * d * d);
+        var chop = (3 + 7 * d) * gain * (
+          Math.sin(x * 21 + d * 9 - t * 0.9) +
+          0.6 * Math.sin(x * 47 - d * 17 + t * 1.3) +
+          0.35 * Math.sin(x * 93 + d * 31 - t * 1.7));
+        var y = base - set - chop * (0.5 + env * crest);
+        if (s) ctx.lineTo(x * W, y); else ctx.moveTo(0, y);
       }
+      ctx.strokeStyle = 'rgba(59,158,218,' + (0.22 + 0.68 * d).toFixed(3) + ')';
+      ctx.stroke();
+      ctx.lineTo(W, H + 2); ctx.lineTo(0, H + 2); ctx.closePath();
+      ctx.fillStyle = '#05070a';
+      ctx.fill();
     }
-
-    // Draw node
-    ctx.beginPath();
-    ctx.arc(a.x, a.y, a.radius, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(0, 170, 255, 0.4)';
-    ctx.fill();
   }
 
-  animId = requestAnimationFrame(draw);
-}
+  function loop() { frame(); raf = requestAnimationFrame(loop); }
+  function sync() {
+    cancelAnimationFrame(raf);
+    if (!still && onScreen && !document.hidden) loop();
+  }
 
-const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (!isMobile) { draw(); if (still) cancelAnimationFrame(animId); }
-document.addEventListener('visibilitychange', () => {
-  if (isMobile || still) return;
-  if (document.hidden) cancelAnimationFrame(animId); else { cancelAnimationFrame(animId); draw(); }
-});
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', sync);
+  new IntersectionObserver(function (e) { onScreen = e[0].isIntersecting; sync(); }).observe(hero);
+  resize();
+  sync();
 
-// ── Reinitialize on window resize ──
-if (!isMobile) {
-  window.addEventListener('resize', () => {
-    cancelAnimationFrame(animId);
-    resize();
-    initNodes();
-    draw();
-    if (still) cancelAnimationFrame(animId);
-  });
-}
-
+  var compass = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
+  fetch('https://marine-api.open-meteo.com/v1/marine?latitude=39.61&longitude=-9.09&current=swell_wave_height,swell_wave_period,swell_wave_direction')
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+    .then(function (j) {
+      var c = j.current, h = +c.swell_wave_height, p = +c.swell_wave_period;
+      if (!(h > 0 && p > 0)) return;
+      swell.height = h; swell.period = Math.max(5, Math.min(p, 22));
+      var from = compass[Math.round(((+c.swell_wave_direction % 360) / 45)) % 8];
+      document.getElementById('swell').innerHTML =
+        '<span>Praia do Norte, Nazaré, now: <b>' + h.toFixed(1) + ' m</b> swell from the ' + from +
+        ', a crest every <b>' + Math.round(p) + ' s</b>. The wave on this page keeps that time.</span>';
+      if (still) frame();
+    })
+    .catch(function () {});
+})();
 </script>
 
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447"
