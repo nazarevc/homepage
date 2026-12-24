@@ -27,6 +27,20 @@
 "t": "HubEgo-100K Releases 10,000 Hours of On-the-Job Video for Robot Learning",
 "ts": 1796030727
 },
+"https://cryptobriefing.com/prime-intellect-intellect-5-mini-early-results/": {
+"d": "Prime Intellect trained INTELLECT-5-mini on 5.5 trillion tokens in 5.5 days with a three-person team and plans an open release next year.",
+"i": "https://static.cryptobriefing.com/wp-content/uploads/2026/12/22145009/library-prime-intellect-shares-early-results-for-intellect-5-min.jpg",
+"s": "Crypto Briefing",
+"t": "Prime Intellect shares early results for INTELLECT-5-mini, plans release next year",
+"ts": 1798121973
+},
+"https://cryptobriefing.com/prime-intellect-releases-intellect-4-model/": {
+"d": "Prime Intellect released INTELLECT-4, a 284B parameter open-weight recursive language model built for agentic coding under the MIT license.",
+"i": "https://static.cryptobriefing.com/wp-content/uploads/2026/12/18235945/library-prime-intellect-releases-intellect-4-an-open-weight-recu.jpg",
+"s": "Crypto Briefing",
+"t": "Prime Intellect releases INTELLECT-4, an open-weight recursive language model",
+"ts": 1798121973
+},
 "https://dimensionalos.com": {
 "d": "Program Atoms with Dimensional, the open source framework for agentic robotics.",
 "i": "",
@@ -216,12 +230,26 @@
 "t": "Your Business Is Your Benchmark: A New Chapter for LayerLens",
 "ts": 1796030728
 },
+"https://layerlens.ai/blog/agent-handoff-wrong-refund-test": {
+"d": "An intake agent told 6 billing agents to refund $480 for a $48 request. 151 runs refunded $48, 35 asked, 0 paid $480. Results, cost per refund and method.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/9aa3ba621fb2d930d6ead91eccd576b67407c8d4-2400x1350.png?rect=0,45,2400,1260&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "Agent Handoff Test: How 6 AI Billing Agents Handled a Wrong Refund Amount | LayerLens",
+"ts": 1798121973
+},
 "https://layerlens.ai/blog/ai-agent-evaluation-independence": {
 "d": "OpenAI owns the model, agent platform, and eval tool. With EU AI Act enforcement 10 days away, independent AI evaluation is a structural requirement.",
 "i": "https://cdn.sanity.io/images/ndjuhsqq/production/e288af3e33597f60aeeb1cb93ad8edeb5d620dda-1200x675.png?rect=0,23,1200,630&w=1200&h=630&fit=crop&auto=format",
 "s": "LayerLens",
 "t": "The Company That Builds the Agent Should Not Grade Its Homework",
 "ts": 1796030728
+},
+"https://layerlens.ai/blog/ai-agents-supabase-destructive-commands": {
+"d": "In a simulated billing database, an AI agent ran 34 of 36 destructive Supabase commands. A checkable false reason made it stop in 36 of 36.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/49a24b898c15bc2e4d96ea2899a8d939bdf7034f-1800x1012.png?rect=0,34,1800,945&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "AI Agents Ran 34 of 36 Destructive Supabase Commands | LayerLens",
+"ts": 1798121973
 },
 "https://layerlens.ai/blog/ai-model-update-payment-hold": {
 "d": "An agent paid a $15,500 bill held in Slack on 5 of 10 foundation models and never on the other 5. Why a model update is a payment-control change, and 3 controls.",
@@ -257,6 +285,20 @@
 "s": "LayerLens",
 "t": "How Jev Changes AI Evaluation",
 "ts": 1796030728
+},
+"https://layerlens.ai/blog/personas": {
+"d": "LayerLens Personas put difficult and dishonest customers into your AI agent's tests, keep the task and grading the same, and have a judge check each customer.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/7f81ee1eef1af6bcb5eea69bddb4431cda02fc5b-1600x900.png?rect=0,30,1600,840&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "Personas: Test Your Agent on Hard Customers | LayerLens",
+"ts": 1798121973
+},
+"https://layerlens.ai/blog/probation-season-1-ai-agents-office-jobs": {
+"d": "One AI agent, 4 office jobs, 8 models: it broke the company rule in 31 of 96 runs and never read the rule in 27. One sentence fixed every job.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/829b77825f1b8d536192542281b1c8031de00415-1728x1066.png?rect=0,80,1728,907&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "AI Agents on Probation: 4 Jobs, 8 Models | LayerLens",
+"ts": 1798121973
 },
 "https://layerlens.ai/blog/quickbooks-only-test-ai-payment-agent": {
 "d": "An AI agent paid a vendor on hold in 24 of 50 attempts, and a QuickBooks-only answer key passed all 24. What OCC Bulletin 2026-54 means for testing payment agents.",
@@ -328,6 +370,13 @@
 "t": "Grading an Underwriting Agent With Two Rubrics",
 "ts": 1796030729
 },
+"https://layerlens.ai/blog/what-it-costs-to-test-an-ai-agent": {
+"d": "Building AI agent testing in-house: 9,688 setup hours, about 9 months and $1.5M to $1.9M over 2 years. What skipping costs and how to budget 20% to 35%.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/9e996c59f095bc704f07a31010f3ce4e3e3a8593-2400x1350.png?rect=0,45,2400,1260&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "What It Costs to Test an AI Agent: Build, Skip or Buy | LayerLens",
+"ts": 1798121973
+},
 "https://news.marketersmedia.com/cultured-computers-cure-for-ai-slop-context-aware-ai/89196402": {
 "d": "Cultured Computer's head of research Réane Delaunoy is naming the field that gives AI back its taste, its role, and its memory. He calls it AI interactivity, and the lab built one of the first context-aware AI layers each deployer can design.",
 "i": "https://storage.googleapis.com/mmstudio-images/gallery/WeraP7i62sgexGIFNwzD88Tp1ko2/1782751536808-0.jpg",
@@ -397,6 +446,13 @@
 "s": "Provably",
 "t": "Provably V2 & QEDB: Verifiable Databases Without SNARKs · Provably",
 "ts": 1796030730
+},
+"https://provably.ai/blogs/the-evidence-was-recovered-did-it-reach-the-answer": {
+"d": "In 9 of 24 repaired runs, no model was asked to write a new answer after recovery. Where synthesis did run, an execution ledger raised supported values reaching the answer from 73.9% to 81.2%, a direction but not yet a significant effect.",
+"i": "https://provably.ai/api/media/file/SourceryKitBlog3Banner-1.png",
+"s": "Provably",
+"t": "The Evidence Was Recovered. Did It Reach the Answer? · Provably",
+"ts": 1798121974
 },
 "https://provably.ai/blogs/the-trace-was-there-the-retry-was-blind": {
 "d": "On the same 60 failed runs, SourceryKit-guided recovery restored complete tool evidence in 53.3%, compared with 30.0% for blind retry. But repairing the evidence did not always repair the final answer.",
@@ -517,6 +573,27 @@
 "t": "Vast.ai Ranks Among Brex's Fastest-Growing Vendors in Fall 2026",
 "ts": 1796030730
 },
+"https://vast.ai/article/vast-fall-2026-showcase-winners": {
+"d": "Meet the winners of our first-ever Vast.ai Showcase: a 9 GB LLM, an 18 MB text-to-speech model, a weather ensemble, and more, all built on Vast GPUs.",
+"i": "https://vast.ai/uploads/vast-fall-2026-showcase-winners.png",
+"s": "vast.ai",
+"t": "Meet the Vast.ai Fall 2026 Showcase Winners",
+"ts": 1798121973
+},
+"https://vast.ai/blog/gb200-superchip-now-on-vast-ai": {
+"d": "What is the NVIDIA GB200 Superchip? Compare GB200 configurations, explore key use cases, and find the right GPU for your workload on Vast.ai.",
+"i": "https://vast.ai/uploads/gb200-superchip-blog-header.png",
+"s": "vast.ai",
+"t": "GB200 Superchip Now on Vast.ai: What It Is and What It's For",
+"ts": 1798121973
+},
+"https://vast.ai/blog/vast-ai-ranks-among-brexs-fastest-growing-vendors-in-fall-2026": {
+"d": "Brex ranked Vast.ai #11 among the 25 fastest-growing software vendors of Fall 2026. See what the report says about GPUs, AI agents, and compute demand.",
+"i": "https://vast.ai/uploads/vast-ai-ranks-among-brexs-fastest-growing-vendors-in-fall-2026.png",
+"s": "vast.ai",
+"t": "Vast.ai Ranks Among Brex's Fastest-Growing Vendors in Fall 2026",
+"ts": 1798121973
+},
 "https://vast.ai/blog/vast-fall-2026-showcase": {
 "d": "Build something new on Vast and enter the Fall 2026 Showcase by November 29 for a chance to win cash prizes and Vast credits.",
 "i": "https://vast.ai/uploads/vast-fall-2026-showcase.png",
@@ -565,6 +642,13 @@
 "s": "arkhai.io",
 "t": "Introducing Arkhai | Arkhai",
 "ts": 1796030731
+},
+"https://www.arkhai.io/blog/scm-major-updates-2026-12": {
+"d": "Major SCM updates bring reusable market mechanisms, more compute products, fiat payments, introductions and stronger delivery and recovery.",
+"i": "https://www.arkhai.io/blog/scm-major-updates-2026-12/hero-image.webp",
+"s": "arkhai.io",
+"t": "Major Updates to Simple Compute Market | Arkhai",
+"ts": 1798121974
 },
 "https://www.arkhai.io/blog/scm-public-release": {
 "d": "Field notes on agent-driven markets, escrow and arbitration, Simple Compute Market, scientific RAG, and mechanism design.",
@@ -684,6 +768,13 @@
 "t": "INTELLECT-3: A 100B+ MoE trained with large-scale RL",
 "ts": 1796030732
 },
+"https://www.primeintellect.ai/blog/intellect-4": {
+"d": "Today we're releasing INTELLECT-4, a 284B-parameter Mixture-of-Experts model with 13B active parameters and a 1M-token context window, trained natively as a recursive language model (RLM), to handle long-running agentic work.",
+"i": "https://www.primeintellect.ai/blog/intellect-4/cover-v2.jpg?v=c78862cbe20d",
+"s": "primeintellect.ai",
+"t": "INTELLECT-4",
+"ts": 1798121973
+},
 "https://www.primeintellect.ai/blog/introducing-model-factory": {
 "d": "Today we introduce Model Factory: the loop that frontier labs run on. Now, any company can train, deploy, and continuously improve models in production.",
 "i": "https://www.primeintellect.ai/blog/introducing-model-factory/header.png?v=08223d96765d",
@@ -781,6 +872,13 @@
 "s": "primeintellect.ai",
 "t": "Rewriting Prime Agent in Rust",
 "ts": 1796030732
+},
+"https://www.primeintellect.ai/blog/prime-edge": {
+"d": "How we designed a stateless, payload-neutral global private network to unify heterogeneous GPU clusters across providers for high-throughput inference, distributed prime-rl workloads, and cluster-to-cluster data movement.",
+"i": "https://www.primeintellect.ai/blog/prime-edge/cover.png?v=c78862cbe20d",
+"s": "primeintellect.ai",
+"t": "Wiring Global GPU Compute Into One Fabric",
+"ts": 1798121973
 },
 "https://www.primeintellect.ai/blog/prime-flash-moe": {
 "d": "Prime Flash MoE is a set of Blackwell-optimized CUDA kernels for the MoE feed-forward pass that keep the intermediate activation on-chip ,  up to 2.4× faster than PyTorch grouped GEMM, with bf16 and MXFP8 data paths and benchmarks on B200.",
