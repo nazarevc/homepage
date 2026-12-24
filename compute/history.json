@@ -1,0 +1,584 @@
+{
+ "updated": "2026-12-24",
+ "editions": [
+  {
+   "date": "2026-11-25",
+   "name": "25 November 2026",
+   "answer": "Compute is scarce now. In North America it should stay scarce through 2028. The risk is delivery: most contracted capacity is not built, and the gigawatt campuses open in 2027 and 2028."
+  },
+  {
+   "date": "2026-12-24",
+   "name": "24 December 2026",
+   "answer": "Compute is still scarce, but prices no longer agree. Power and buildings in North America should stay short through 2028. Rents on completed deals fell in December while list prices held or rose. Money has joined grid power as a limit on delivery."
+  }
+ ],
+ "metrics": [
+  {
+   "id": "h100-list",
+   "group": "Prices",
+   "label": "H100, list price median",
+   "unit": "usd",
+   "points": [
+    [
+     "2026-05-25",
+     2.97
+    ],
+    [
+     "2026-08-24",
+     3.37
+    ],
+    [
+     "2026-11-24",
+     3.97
+    ],
+    [
+     "2026-12-14",
+     3.67
+    ],
+    [
+     "2026-12-21",
+     3.99
+    ]
+   ],
+   "source": "GetDeploying",
+   "url": "https://getdeploying.com/gpu-price-index",
+   "note": ""
+  },
+  {
+   "id": "h100-silicon",
+   "group": "Prices",
+   "label": "H100, neocloud index",
+   "unit": "usd",
+   "points": [
+    [
+     "2025-12-09",
+     2.0
+    ],
+    [
+     "2026-05-29",
+     2.67
+    ],
+    [
+     "2026-10-24",
+     2.88
+    ],
+    [
+     "2026-11-24",
+     3.1
+    ],
+    [
+     "2026-12-05",
+     3.18
+    ],
+    [
+     "2026-12-23",
+     3.19
+    ]
+   ],
+   "source": "Silicon Data",
+   "url": "https://www.silicondata.com/products/silicon-index/h100",
+   "note": ""
+  },
+  {
+   "id": "h100-ornn",
+   "group": "Prices",
+   "label": "H100, completed rentals",
+   "unit": "usd",
+   "points": [
+    [
+     "2026-10-11",
+     2.65
+    ],
+    [
+     "2026-10-25",
+     3.03
+    ],
+    [
+     "2026-11-24",
+     3.16
+    ],
+    [
+     "2026-12-04",
+     3.03
+    ],
+    [
+     "2026-12-19",
+     2.62
+    ],
+    [
+     "2026-12-22",
+     2.79
+    ],
+    [
+     "2026-12-23",
+     2.58
+    ]
+   ],
+   "source": "Ornn",
+   "url": "https://data.ornn.com/markets",
+   "note": "The 23 Dec reading is dated from the price file. The Ornn page shows no date."
+  },
+  {
+   "id": "b200-silicon",
+   "group": "Prices",
+   "label": "B200, neocloud index",
+   "unit": "usd",
+   "points": [
+    [
+     "2026-05-29",
+     5.41
+    ],
+    [
+     "2026-11-24",
+     6.94
+    ],
+    [
+     "2026-12-05",
+     7.64
+    ],
+    [
+     "2026-12-23",
+     7.52
+    ]
+   ],
+   "source": "Silicon Data",
+   "url": "https://www.silicondata.com/blog/anthropic-s1-openai-compute-commitments",
+   "note": ""
+  },
+  {
+   "id": "b200-ornn",
+   "group": "Prices",
+   "label": "B200, completed rentals",
+   "unit": "usd",
+   "points": [
+    [
+     "2026-11-25",
+     9.07
+    ],
+    [
+     "2026-12-22",
+     7.86
+    ],
+    [
+     "2026-12-23",
+     7.87
+    ]
+   ],
+   "source": "Ornn",
+   "url": "https://data.ornn.com/markets",
+   "note": ""
+  },
+  {
+   "id": "b300-silicon",
+   "group": "Prices",
+   "label": "B300, neocloud index",
+   "unit": "usd",
+   "points": [
+    [
+     "2026-11-24",
+     7.58
+    ],
+    [
+     "2026-12-05",
+     8.61
+    ],
+    [
+     "2026-12-23",
+     8.65
+    ]
+   ],
+   "source": "Silicon Data",
+   "url": "https://www.silicondata.com/blog/anthropic-s1-openai-compute-commitments",
+   "note": ""
+  },
+  {
+   "id": "b300-ornn",
+   "group": "Prices",
+   "label": "B300, completed rentals",
+   "unit": "usd",
+   "points": [
+    [
+     "2026-11-25",
+     10.87
+    ],
+    [
+     "2026-12-22",
+     10.57
+    ],
+    [
+     "2026-12-23",
+     10.1
+    ]
+   ],
+   "source": "Ornn",
+   "url": "https://data.ornn.com/markets",
+   "note": ""
+  },
+  {
+   "id": "h100-12m",
+   "group": "Prices",
+   "label": "H100, 12-month contract",
+   "unit": "usd",
+   "points": [
+    [
+     "2026-05-29",
+     2.3
+    ],
+    [
+     "2026-11-24",
+     2.81
+    ],
+    [
+     "2026-12-05",
+     3.02
+    ]
+   ],
+   "source": "Silicon Data",
+   "url": "https://www.silicondata.com/blog/anthropic-s1-openai-compute-commitments",
+   "note": ""
+  },
+  {
+   "id": "runpod-b200",
+   "group": "Prices",
+   "label": "B200, RunPod Secure Cloud",
+   "unit": "usd",
+   "points": [
+    [
+     "2026-07-18",
+     5.89
+    ],
+    [
+     "2026-08-17",
+     6.79
+    ],
+    [
+     "2026-10-12",
+     7.99
+    ],
+    [
+     "2026-11-25",
+     7.99
+    ],
+    [
+     "2026-12-15",
+     8.99
+    ]
+   ],
+   "source": "RunPod",
+   "url": "https://www.runpod.io/gpu-cloud/pricing",
+   "note": ""
+  },
+  {
+   "id": "poly-2028",
+   "group": "Prices",
+   "label": "H100 in December 2028, Polymarket",
+   "unit": "usd",
+   "points": [
+    [
+     "2026-11-25",
+     2.16
+    ],
+    [
+     "2026-12-23",
+     2.03
+    ]
+   ],
+   "source": "Paper Compute",
+   "url": "https://papercompute.com/gpu/h100/forward",
+   "note": ""
+  },
+  {
+   "id": "epoch-live",
+   "group": "Supply",
+   "label": "Live load at tracked AI sites",
+   "unit": "GW",
+   "points": [
+    [
+     "2024-12-31",
+     2.0
+    ],
+    [
+     "2025-06-30",
+     4.0
+    ],
+    [
+     "2025-12-31",
+     7.0
+    ],
+    [
+     "2026-06-30",
+     12.5
+    ],
+    [
+     "2026-11-25",
+     15.8
+    ],
+    [
+     "2026-12-24",
+     16.5
+    ]
+   ],
+   "source": "Epoch AI",
+   "url": "https://epoch.ai/data/ai-data-centers",
+   "note": "All points use the file read on 24 Dec 2026, so they compare like with like. The November edition read 15.1 GW from an older file."
+  },
+  {
+   "id": "vacancy",
+   "group": "Supply",
+   "label": "US vacancy, main leased markets",
+   "unit": "%",
+   "points": [
+    [
+     "2025-06-30",
+     1.6
+    ],
+    [
+     "2026-06-30",
+     1.4
+    ]
+   ],
+   "source": "CBRE",
+   "url": "https://www.cbre.com/insights/books/north-america-data-center-trends-h1-2026",
+   "note": "CBRE reports twice a year. No new reading since the last edition."
+  },
+  {
+   "id": "coreweave-power",
+   "group": "Supply",
+   "label": "CoreWeave power switched on",
+   "unit": "GW",
+   "points": [
+    [
+     "2025-12-31",
+     0.85
+    ],
+    [
+     "2026-06-30",
+     1.5
+    ],
+    [
+     "2026-09-30",
+     1.7
+    ]
+   ],
+   "source": "CoreWeave",
+   "url": "https://www.insidedeeptech.com/coreweave-ai-neocloud-gpu-fleet-debt-full-guide/",
+   "note": "No new filing since the last edition. The company targets more than 1.85 GW by year end."
+  },
+  {
+   "id": "pjm",
+   "group": "Supply",
+   "label": "PJM auction shortfall",
+   "unit": "MW",
+   "points": [
+    [
+     "2026-07-31",
+     6831
+    ],
+    [
+     "2026-12-22",
+     16313
+    ]
+   ],
+   "source": "AI Data Center Insights",
+   "url": "https://aidatacenterinsights.substack.com/p/the-changelog-edition-23",
+   "note": "Each auction covers a different delivery year. The July date is the month only."
+  },
+  {
+   "id": "oracle-leases",
+   "group": "Demand and money",
+   "label": "Oracle leases not yet started",
+   "unit": "usdb",
+   "points": [
+    [
+     "2026-05-31",
+     260
+    ],
+    [
+     "2026-08-31",
+     288
+    ],
+    [
+     "2026-11-30",
+     263
+    ]
+   ],
+   "source": "Oracle 10-Q",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001341439/000119312526497485/orcl-20261130.htm",
+   "note": ""
+  },
+  {
+   "id": "oracle-rpo",
+   "group": "Demand and money",
+   "label": "Oracle contracted backlog",
+   "unit": "usdb",
+   "points": [
+    [
+     "2026-05-31",
+     638
+    ],
+    [
+     "2026-08-31",
+     664
+    ],
+    [
+     "2026-11-30",
+     638
+    ]
+   ],
+   "source": "Oracle 10-Q",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001341439/000119312526497485/orcl-20261130.htm",
+   "note": ""
+  },
+  {
+   "id": "coreweave-backlog",
+   "group": "Demand and money",
+   "label": "CoreWeave contracted backlog",
+   "unit": "usdb",
+   "points": [
+    [
+     "2025-12-31",
+     66.8
+    ],
+    [
+     "2026-06-30",
+     104
+    ],
+    [
+     "2026-09-30",
+     132.5
+    ]
+   ],
+   "source": "CoreWeave",
+   "url": "https://fourweekmba.com/ai-coreweave-tops-its-q3-guide-backlog-jumps-27-to-132-5b/",
+   "note": "No new filing since the last edition."
+  },
+  {
+   "id": "anthropic-rr",
+   "group": "Demand and money",
+   "label": "Anthropic revenue, yearly rate",
+   "unit": "usdb",
+   "points": [
+    [
+     "2025-12-31",
+     9
+    ],
+    [
+     "2026-04-06",
+     30
+    ],
+    [
+     "2026-10-31",
+     81
+    ]
+   ],
+   "source": "Silicon Data, from the S-1",
+   "url": "https://www.silicondata.com/blog/anthropic-s1-openai-compute-commitments",
+   "note": "The October figure was public before the last edition, and that edition did not have it."
+  },
+  {
+   "id": "openai-rr",
+   "group": "Demand and money",
+   "label": "OpenAI revenue, yearly rate",
+   "unit": "usdb",
+   "points": [
+    [
+     "2026-09-30",
+     50
+    ],
+    [
+     "2026-11-30",
+     50
+    ]
+   ],
+   "source": "Silicon Data, citing the Wall Street Journal",
+   "url": "https://www.silicondata.com/blog/anthropic-s1-openai-compute-commitments",
+   "note": "Both figures are approximate."
+  }
+ ],
+ "events": [
+  [
+   "2026-12-22",
+   "Supply",
+   "PJM, the largest US grid operator, reported its third capacity auction shortfall in a row. It came up 16,313 MW short, against 6,831 MW in July.",
+   "AI Data Center Insights",
+   "https://aidatacenterinsights.substack.com/p/the-changelog-edition-23"
+  ],
+  [
+   "2026-12-21",
+   "Supply",
+   "Deutsche Telekom and Bavaria signed a memorandum for an AI campus near Schweinfurt. A first stage is planned for 2027. The grid connection is not due until the end of 2028.",
+   "boerse-global",
+   "https://www.ad-hoc-news.de/boerse/news/unternehmensnachrichten/deutsche-telekom-s-schweinfurt-ai-site-grid-connection-unresolved-as-first-phase-slips-to-2027/70695704"
+  ],
+  [
+   "2026-12-16",
+   "Money",
+   "Apollo said risks are rising that the data center buildout could slow in 2027. It names credit spreads, grid limits and political opposition.",
+   "Apollo",
+   "https://www.apollo.com/content/dam/apolloaem/pdf/daily-spark/2026/dec/16/121626-DataCenters.pdf"
+  ],
+  [
+   "2026-12-15",
+   "Prices",
+   "RunPod raised its B200 price 13 percent, to $8.99. The B300 rose 3 percent, to $9.29. The H100 stayed at $4.39.",
+   "RunPod",
+   "https://www.runpod.io/gpu-cloud/pricing"
+  ],
+  [
+   "2026-12-14",
+   "Demand",
+   "Oracle reported a contracted backlog of $638B, down $26B in three months. Its leases not yet started fell $25B, to $263B.",
+   "Oracle 10-Q",
+   "https://www.sec.gov/Archives/edgar/data/0001341439/000119312526497485/orcl-20261130.htm"
+  ],
+  [
+   "2026-12-11",
+   "Supply",
+   "Rowan paused its Stampede site in Temple, Texas, after delays in a grid connection.",
+   "Tom's Hardware",
+   "https://www.tomshardware.com/tech-industry/data-centers/400-megawatt-texas-ai-data-center-pauses-construction-amid-uncertainty-about-electrical-grid-connection-operator-complains-of-unfair-ercot-reclassification-following-governor-abbot-moratorium"
+  ],
+  [
+   "2026-12-11",
+   "Money",
+   "Nscale paused work on the Monarch campus in West Virginia while it seeks financing. Anthropic is the tenant. The pause could run into 2027.",
+   "Yahoo Finance",
+   "https://finance.yahoo.com/technology/article/ai-stocks-are-getting-hammered-data-center-delays-and-power-grid-fears-are-why-102134322.html"
+  ],
+  [
+   "2026-12-10",
+   "Supply",
+   "The Texas grid operator finished its data center audit. It cleared 234 of 252 projects and removed 18.",
+   "Luminix",
+   "https://www.useluminix.com/reports/industry-analysis/behind-the-meter-data-center-power"
+  ],
+  [
+   "2026-12-08",
+   "Supply",
+   "Khazna said the two buildings with the first 200 MW of Stargate UAE are built. They are entering commissioning.",
+   "Stargate tracker",
+   "https://stargate.how/news/stargate-december-2026-tracker-update"
+  ],
+  [
+   "2026-12-07",
+   "Money",
+   "CoreWeave priced a $3B share sale and a $4.3B loan to fund its backlog through 2027.",
+   "Unite.AI",
+   "https://www.unite.ai/coreweave-prices-3b-equity-offering-to-fund-ai-backlog-through-2027/"
+  ],
+  [
+   "2026-12-03",
+   "Demand",
+   "The Wall Street Journal reported that OpenAI revenue had stalled near $50B a year, nearly 20 percent under its own target.",
+   "Silicon Data",
+   "https://www.silicondata.com/blog/anthropic-s1-openai-compute-commitments"
+  ],
+  [
+   "2026-12-03",
+   "Supply",
+   "Sweden stopped new grid decisions for loads of 50 MW or more until 30 June 2027. About 2,750 MW of requests are affected now.",
+   "Data Center Dynamics",
+   "https://www.datacenterdynamics.com/en/news/swedens-grid-operator-pauses-large-load-connection-decisions-as-data-center-demand-surges/"
+  ]
+ ]
+}
