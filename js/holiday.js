@@ -192,11 +192,24 @@
     var r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     return x >= 0 && x <= W && y <= H && y >= skyline(x) - 4;
   }
-  document.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('a, button')) return;
+  // Taps are read from pointer events, not click: iOS Safari sends no click for plain text and empty space.
+  var down = null;
+  function interactive(t) { return t && t.closest && t.closest('a, button, input, select, textarea, label'); }
+  function open(e) {
+    if (interactive(e.target)) return;
     if (String(window.getSelection && window.getSelection()) !== '') return;
     if (onTeam(e, 14) || onWave(e)) location.href = '/sleigh/';
-  });
+  }
+  if (window.PointerEvent) {
+    document.addEventListener('pointerdown', function (e) { down = e.isPrimary ? { x: e.clientX, y: e.clientY, t: Date.now() } : null; }, { passive: true });
+    document.addEventListener('pointerup', function (e) {
+      var d = down; down = null;
+      if (!d || !e.isPrimary || Date.now() - d.t > 600) return;
+      if (Math.abs(e.clientX - d.x) > 10 || Math.abs(e.clientY - d.y) > 10) return;   // a scroll, not a tap
+      open(e);
+    }, { passive: true });
+    document.addEventListener('pointercancel', function () { down = null; }, { passive: true });
+  } else document.addEventListener('click', open);
   document.addEventListener('mousemove', function (e) { hero.style.cursor = onTeam(e, 6) || onWave(e) ? 'pointer' : ''; });
 
   function loop() { draw(); raf = requestAnimationFrame(loop); }

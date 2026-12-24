@@ -80,23 +80,33 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   // adds the new run, keeps the top 20 and writes it back. It holds random names and scores only.
   // If the store cannot be reached, the board falls back to the runs kept in this browser.
   var STORE = 'https://textdb.online/', KEY = 'nzsleigh79847f32927e' + (/preview/.test(location.pathname) ? 'pv' : '');
+  // Each browser has a short random id, so two players who draw the same name stay apart on the board.
+  var uid = ''; try { uid = localStorage.getItem('nz-sleigh-id') || ''; } catch (e) {}
+  if (!uid) { uid = Math.random().toString(36).slice(2, 8); try { localStorage.setItem('nz-sleigh-id', uid); } catch (e) {} }
   function valid(rows) {
     if (!Array.isArray(rows)) return [];
     return rows.filter(function (r) { return r && typeof r.n === 'string' && r.s === Math.floor(r.s) && r.s >= 0 && r.s < 50000; })
-      .map(function (r) { return { n: clean(r.n), s: r.s, d: +r.d || 0 }; });
+      .map(function (r) { return { n: clean(r.n), s: r.s, d: +r.d || 0, u: /^[a-z0-9]{1,8}$/.test(r.u) ? r.u : '' }; });
   }
+  // One row per player: the best run. Sorted high to low, top 20 kept.
   function merge(a, b) {
-    var seen = {}, out = [];
-    a.concat(b).forEach(function (r) { var id = r.n + '|' + r.s + '|' + (r.d || 0); if (!seen[id]) { seen[id] = 1; out.push(r); } });
-    return out.sort(function (x, y) { return y.s - x.s || x.d - y.d; }).slice(0, 20);
+    var bestOf = {};
+    a.concat(b).forEach(function (r) {
+      var id = r.u || 'n:' + r.n, old = bestOf[id];
+      if (!old || r.s > old.s || (r.s === old.s && r.d < old.d)) bestOf[id] = r;
+    });
+    var named = {}; Object.keys(bestOf).forEach(function (k) { if (bestOf[k].u) named[bestOf[k].n] = 1; });
+    return Object.keys(bestOf).filter(function (k) { return bestOf[k].u || !named[bestOf[k].n]; })   // rows from before ids existed
+      .map(function (k) { return bestOf[k]; })
+      .sort(function (x, y) { return y.s - x.s || x.d - y.d; }).slice(0, 20);
   }
   function pull() {
-    return fetch(STORE + KEY + '?t=' + Date.now()).then(function (r) { return r.ok ? r.text() : ''; })
-      .then(function (t) { try { return valid(JSON.parse(t || '[]')); } catch (e) { return []; } });
+    return fetch(STORE + KEY + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : Promise.reject(); })
+      .then(function (t) { return valid(JSON.parse(t || '[]')); });
   }
   function push(rows) {
-    var lean = rows.map(function (r) { return { n: r.n, s: r.s, d: r.d }; });
-    return fetch(STORE + 'update/?key=' + KEY + '&value=' + encodeURIComponent(JSON.stringify(lean)));
+    var lean = rows.map(function (r) { var o = { n: r.n, s: r.s, d: r.d }; if (r.u) o.u = r.u; return o; });
+    return fetch(STORE + 'update/?key=' + KEY + '&value=' + encodeURIComponent(JSON.stringify(lean)), { cache: 'no-store' });
   }
   var board = []; try { board = JSON.parse(localStorage.getItem('nz-sleigh-board')) || []; } catch (e) {}
   // Each browser gets a random Christmas name, kept between visits.
@@ -107,34 +117,46 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   function rename() { who = pick(FIRST) + ' ' + pick(SECOND); try { localStorage.setItem('nz-sleigh-name', who); } catch (e) {} el('name').textContent = who; }
   if (who) el('name').textContent = who; else rename();
   el('reroll').addEventListener('click', function (e) {
-    e.stopPropagation(); this.blur(); rename();
+    e.stopPropagation(); this.blur(); rename(); view(); sync();
   });
-  var lastMine = null;
   function clean(n) { return String(n || '').replace(/[^\w .\-']/g, '').trim().slice(0, 24) || 'Santa'; }
-  function isMine(r, mine) { return mine && r.n === mine.n && r.s === mine.s && r.d === mine.d; }
-  function showBoard(rows, mine) {
+  function isMe(r) { return r.u ? r.u === uid : false; }
+  function showBoard(rows) {
     var ol = el('board'); ol.textContent = '';
-    var top = rows.slice(0, 5).map(function (r, i) { return { r: r, rank: i + 1 }; });
-    if (mine) { var at = -1; rows.forEach(function (r, i) { if (at < 0 && isMine(r, mine)) at = i; }); if (at >= 5) top[4] = { r: rows[at], rank: at + 1 }; }
+    var top = rows.slice(0, 5).map(function (r, i) { return { r: r, rank: i + 1 }; }), at = -1;
+    rows.forEach(function (r, i) { if (at < 0 && isMe(r)) at = i; });
+    if (at >= 5) top[4] = { r: rows[at], rank: at + 1 };
     top.forEach(function (o) {
       var li = document.createElement('li'), k = document.createElement('i'), a = document.createElement('span'), b = document.createElement('span');
       k.textContent = o.rank; a.textContent = clean(o.r.n); b.textContent = o.r.s; li.appendChild(k); li.appendChild(a); li.appendChild(b);
-      if (isMine(o.r, mine)) li.className = 'me';
+      if (isMe(o.r)) li.className = 'me';
       ol.appendChild(li);
     });
   }
   var shared = [];
-  function record(score) {
-    var mine = lastMine = { n: who, s: score, d: Date.now(), mine: true };
-    board = merge(board, [mine]).slice(0, 10);
-    try { localStorage.setItem('nz-sleigh-board', JSON.stringify(board)); } catch (e) {}
-    showBoard(merge(shared, board), mine);
-    pull().then(function (rows) {
-      shared = merge(rows, [mine]);
-      if (state === 'over' && lastMine === mine) showBoard(shared, mine);
-      return push(shared);
+  function mineRows() { return board.map(function (r) { return { n: who, s: r.s, d: r.d, u: uid }; }); }
+  function view() { showBoard(merge(shared, mineRows())); }
+  // Read the shared list and show it. If this player's best run is missing from it, write it back.
+  function sync() {
+    return pull().then(function (rows) {
+      var want = merge(rows, mineRows()), mine = mineRows().sort(function (a, b) { return b.s - a.s; })[0];
+      var has = !mine || rows.some(function (r) { return r.u === uid && r.s >= mine.s && r.n === who; });
+      var listed = !mine || want.some(function (r) { return r.u === uid; });
+      shared = rows; if (state !== 'play') view();
+      if (!has && listed) return push(want).then(function () { shared = want; });
     }).catch(function () {});
   }
+  function record(score) {
+    board.push({ n: who, s: score, d: Date.now(), mine: true });
+    board.sort(function (a, b) { return b.s - a.s; }); board = board.slice(0, 10);
+    try { localStorage.setItem('nz-sleigh-board', JSON.stringify(board)); } catch (e) {}
+    view();
+    sync().then(function () { setTimeout(sync, 2500); });      // the second pass repairs a write lost to another player's write
+  }
+  // While the board is on screen, keep it fresh.
+  setInterval(function () { if (state !== 'play' && !document.hidden) sync(); }, 6000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && state !== 'play') sync(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) sync(); });
   var flakes = []; for (var i = 0; i < 70; i++) flakes.push({ x: Math.random(), y: Math.random(), s: 0.7 + 1.5 * Math.random(), f: 20 + 30 * Math.random(), a: 0.25 + 0.45 * Math.random() });
 
   function resize() {
@@ -351,8 +373,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) jump(); }
     if (e.code === 'Escape') location.href = el('back').href;
   });
-  resize(); reset(); el('panel').hidden = false; showBoard(board);
-  pull().then(function (rows) { shared = rows; if (state === 'ready' && rows.length) showBoard(merge(shared, board)); }).catch(function () {});
+  resize(); reset(); el('panel').hidden = false; view(); sync();
   requestAnimationFrame(frame);
   window.__game = { state: function () { return state; }, lives: function () { return lives; }, gifts: function () { return gifts; }, dist: function () { return Math.floor(scroll / (40 * k)); } };
 })();
