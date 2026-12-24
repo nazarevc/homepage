@@ -495,6 +495,88 @@
    "note": "Both figures are approximate."
   }
  ],
+ "commentary": [
+  {
+   "date": "2026-12-24",
+   "notes": [
+    {
+     "section": "overview",
+     "title": "Prices split while grid limits spread",
+     "text": "Scarcity in November showed up as one signal: every price rose. In December rents on completed H100 deals fell from $3.16 to $2.58, while the median list price stayed near $3.99. On the supply side, Sweden and the UK stopped new grid offers, and the largest US grid missed its capacity target by 16.3 GW. My reading: compute is less scarce for a buyer of older chips today, and still scarce for anyone who needs new power before 2029."
+    },
+    {
+     "section": "world",
+     "title": "No new world total, and a wider spread of risks",
+     "text": "JLL, the IEA and CBRE have published nothing newer, so the regional totals stand. What changed is the cause of delay. In November it was grid power in the US and Europe. Since then a US chip license rule has slowed South-East Asia, and a shortage of finance has stopped a campus in West Virginia. My reading: the world total can still grow fast in 2027, but fewer regions can grow without limits."
+    },
+    {
+     "section": "us",
+     "title": "More was announced, and more was stopped",
+     "text": "The live load at tracked US sites rose from 13.1 GW to 13.6 GW in a month. Meta Prometheus and two Google sites gave all of it. Three projects went the other way: OpenAI left Lordstown, Nscale paused Monarch and Rowan paused Stampede. Texas kept 93 percent of the load it audited, so the audit did not thin the queue. My reading: the queue is not the measure to watch. Watch which sites have power, a tenant and money at the same time."
+    },
+    {
+     "section": "europe",
+     "title": "Two more countries stopped new grid offers",
+     "text": "Sweden stopped decisions on large loads on 3 December, and the UK stopped second-phase offers on 18 December. Norway had already paused in November. Projects with an accepted connection keep it. My reading: this raises the value of sites in Europe that already hold power, and it leaves most new requests with no date. Unknown: when the UK will restart, and how many of its 75.8 GW of requests will survive."
+    },
+    {
+     "section": "mideast",
+     "title": "The first large Gulf site is built, and a second one slipped",
+     "text": "The first 200 MW at the Abu Dhabi campus moved from construction to commissioning on 8 December. No operator has confirmed that it runs customer work. In Saudi Arabia, Humain moved its first opening from the end of 2026 to the first quarter of 2027. My reading: the Gulf now delivers buildings, but it adds little to world supply before 2028."
+    },
+    {
+     "section": "apac",
+     "title": "Chips became the limit in South-East Asia",
+     "text": "Since 19 November advanced AI chips need a US license in Singapore, Malaysia, Thailand and Indonesia. The November edition missed this rule. Builders have since paused work in Malaysia and Thailand, and JPMorgan ties about 30 percent of the Malaysian pipeline to Chinese operators. Japan and South Korea are outside the rule, and both moved forward. My reading: some demand will move from Johor to Japan, Korea and India. Unknown: how many licenses the US will grant."
+    },
+    {
+     "section": "other",
+     "title": "Alberta tightened its rules, and Brazil cleared a second large site",
+     "text": "Alberta now asks any site of 20 MW or more to bring its own power, down from 75 MW. More than 1,400 MW of requests had been sized just under the old line. Brazil cleared a $32B site at Pecém, but it has no named tenant and no environmental permit. My reading: these regions are too small to ease the shortage in North America before 2028."
+    },
+    {
+     "section": "sites",
+     "title": "Five sites moved in a month",
+     "text": "On one file, live load rose from 15.8 GW to 16.5 GW between the two editions. Stargate UAE added 200 MW, Meta Prometheus 187 MW, Google Fort Wayne 173 MW, Google Red Oak 77 MW and Huawei Horinger 46 MW. The file expects about 1.5 GW more by 31 December, most of it in the US. My reading: that last step is a good test, because several of those dates have no margin. These are estimates from satellite images and permits."
+    },
+    {
+     "section": "filings",
+     "title": "Oracle is the only new filing, and its backlog fell",
+     "text": "Oracle reported contracted work of $638B at 30 November, down from $664B in August. Its leases not yet started fell from $288B to $263B. The total for the companies in the table is now $1.08T, from $1.10T. A fall in leases not started can mean that sites opened, and the filing text I read does not say which. My reading: one quarter does not make a trend, but the total has stopped rising."
+    },
+    {
+     "section": "prices",
+     "title": "List prices and completed deals went in opposite directions",
+     "text": "The Ornn index of completed H100 rentals fell 18 percent in a month, to $2.58. The Silicon Data index rose 3 percent, to $3.19, and RunPod raised its B200 price 13 percent. Contracts of 12 months cost more than in November. My reading: sellers still expect tight supply, but spot buyers of older chips have more choice. Ornn moves a lot from day to day, so the size of the fall is uncertain."
+    },
+    {
+     "section": "calc",
+     "title": "New prices change the result, not the method",
+     "text": "The calculator now uses the December prices. The gap between sources is wider, so the choice of source matters more than it did in November."
+    },
+    {
+     "section": "demand",
+     "title": "Revenue still grows, but not at every buyer",
+     "text": "Anthropic runs at about $81B a year, on a figure that the November edition did not have. OpenAI was reported to be flat near $50B, almost 20 percent under its own target. My reading: demand has not fallen, but its growth now rests more on one buyer than it did in November."
+    },
+    {
+     "section": "balance",
+     "title": "The balance is still short, with one softer signal",
+     "text": "Vacancy has no new reading and stays at 1.4 percent. Grid power got tighter, on the PJM result. Rents on completed deals got softer. My reading: the weight of evidence still points to a shortage in North America through 2028."
+    },
+    {
+     "section": "constraints",
+     "title": "Money joined the list of real limits",
+     "text": "In November capital was a risk on paper. In December it stopped a 2 GW campus, and CoreWeave sold $3B of shares to fund its backlog. Grid limits also grew: PJM fell 16.3 GW short, and the UK and Sweden stopped new offers. Chip licenses now limit South-East Asia. My reading: a site now needs power, permits, chips and cheap finance together, so more of them will be late."
+    },
+    {
+     "section": "gaps",
+     "title": "One gap closed, and two opened",
+     "text": "The Oracle lease figure now comes from the filing itself. Two new problems appeared. The main H100 price indexes disagree by 19 percent, and Vast.ai appears to have revised its price history. No source yet shows the rents that large tenants have signed."
+    }
+   ]
+  }
+ ],
  "events": [
   [
    "2026-12-22",
@@ -509,6 +591,20 @@
    "Deutsche Telekom and Bavaria signed a memorandum for an AI campus near Schweinfurt. A first stage is planned for 2027. The grid connection is not due until the end of 2028.",
    "boerse-global",
    "https://www.ad-hoc-news.de/boerse/news/unternehmensnachrichten/deutsche-telekom-s-schweinfurt-ai-site-grid-connection-unresolved-as-first-phase-slips-to-2027/70695704"
+  ],
+  [
+   "2026-12-18",
+   "Supply",
+   "The UK government stopped second-phase grid connection offers across Great Britain. First-phase offers stand. No restart date is set.",
+   "Eversheds Sutherland",
+   "https://www.eversheds-sutherland.com/en/united-kingdom/insights/reset-and-reform-uk-government-halts-gate-2-phase-2-connection-offers"
+  ],
+  [
+   "2026-12-18",
+   "Supply",
+   "SoftBank confirmed that it ordered work to stop at Lordstown, Ohio. OpenAI had already left the project.",
+   "Newsforce",
+   "https://newsforce247.com/softbank-orders-work-stopped-on-lordstown-data-center-project-at-the-former-gm-plant/"
   ],
   [
    "2026-12-16",
@@ -546,11 +642,25 @@
    "https://finance.yahoo.com/technology/article/ai-stocks-are-getting-hammered-data-center-delays-and-power-grid-fears-are-why-102134322.html"
   ],
   [
+   "2026-12-11",
+   "Supply",
+   "Alberta cut the size at which a data center must bring its own power from 75 MW to 20 MW.",
+   "Blakes",
+   "https://www.blakes.com/insights/alberta-electric-system-operator-clarifies-process-for-large-data-centres-ahead-of-first-byog-intake/"
+  ],
+  [
    "2026-12-10",
    "Supply",
-   "The Texas grid operator finished its data center audit. It cleared 234 of 252 projects and removed 18.",
-   "Luminix",
-   "https://www.useluminix.com/reports/industry-analysis/behind-the-meter-data-center-power"
+   "The Texas grid operator finished its data center audit. It cleared 234 of 252 projects and removed 18, with 11,237 MW.",
+   "Quartz",
+   "https://qz.com/texas-grid-disqualifies-18-ai-data-center-projects-121126"
+  ],
+  [
+   "2026-12-09",
+   "Supply",
+   "A county panel in Arizona approved a 6 GW SpaceX campus, 7 to 2. The county board must still vote.",
+   "Stock Analysis",
+   "https://stockanalysis.com/news/spacex-arizona-data-center-zoning-approval/"
   ],
   [
    "2026-12-08",
@@ -579,6 +689,27 @@
    "Sweden stopped new grid decisions for loads of 50 MW or more until 30 June 2027. About 2,750 MW of requests are affected now.",
    "Data Center Dynamics",
    "https://www.datacenterdynamics.com/en/news/swedens-grid-operator-pauses-large-load-connection-decisions-as-data-center-demand-surges/"
+  ],
+  [
+   "2026-12-02",
+   "Supply",
+   "Japan approved measures to add more than 10 GW of AI data centers by fiscal 2031, in areas with spare grid capacity.",
+   "Hakky",
+   "https://book.st-hakky.com/en/news/japan-aims-20gw-ai-data-centers-by-2035"
+  ],
+  [
+   "2026-12-02",
+   "Supply",
+   "Google announced a $17B campus in Columbia County, Georgia. It gave no size in megawatts.",
+   "The CODEW",
+   "https://www.thecodew.com/2026/12/cloud-computing-watch-december-7.html"
+  ],
+  [
+   "2026-11-28",
+   "Supply",
+   "GS started construction of a 1.2 GW site at Donghae, South Korea. Full operation is due in 2029.",
+   "AsiaAI",
+   "https://asiaai.fyi/guides/korea-compute-and-data-centers/"
   ]
  ]
 }
