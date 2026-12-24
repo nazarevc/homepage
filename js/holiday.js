@@ -1,0 +1,194 @@
+// Holiday touches for the home page, drawn on a canvas over the hero.
+//   Christmas, to 30 December 2026: light snow and a sleigh that rides the wave.
+//   New Year, 31 December 2026 and 1 January 2027: fireworks and three robots dancing on the wave.
+// Outside those dates it does nothing. Preview with ?holiday=xmas or ?holiday=newyear, hide with ?holiday=off.
+// To remove it: delete this file and its script tag in index.html.
+(function () {
+  var q = /[?&]holiday=(xmas|newyear|off)/.exec(location.search);
+  var now = new Date(), y = now.getFullYear(), m = now.getMonth(), day = now.getDate();
+  var mode = q ? q[1]
+    : y === 2026 && m === 11 && day <= 30 ? 'xmas'
+    : (y === 2026 && m === 11 && day === 31) || (y === 2027 && m === 0 && day === 1) ? 'newyear'
+    : 'off';
+  if (mode === 'off') return;
+  var hero = document.querySelector('.hero'), wave = window.nzWave;
+  if (!hero || !wave) return;
+
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none';
+  hero.insertBefore(canvas, document.getElementById('wave-canvas').nextSibling);
+  var ctx = canvas.getContext('2d'), W = 0, H = 0, t0 = performance.now(), raf = 0, seen = true;
+  var INK = '#e8ecf0', RED = '#d6453d', BG = '#05070a', BLUE = '#3b9eda', GOLD = '#e3b45a';
+
+  // Snow: each flake's place is a pure function of time, so there is no state to keep.
+  var flakes = [];
+  for (var i = 0; i < 90; i++) {
+    var r = function () { return Math.random(); };
+    flakes.push({ x: r(), y: r(), size: 0.7 + 1.6 * r(), fall: 16 + 30 * r(), sway: 8 + 18 * r(), ph: 6.283 * r(), a: 0.25 + 0.5 * r() });
+  }
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  // Height of the wave's skyline at x, in pixels, from the array wave.js fills on each frame.
+  function skyline(x) {
+    var top = wave.top; if (!top) return H * 0.6;
+    var f = Math.max(0, Math.min(1, x / W)) * (top.length - 1), k = Math.floor(f);
+    var b = top[Math.min(k + 1, top.length - 1)];
+    return top[k] + (b - top[k]) * (f - k);
+  }
+  function place(x) {
+    return { x: x, y: skyline(x), tilt: Math.max(-0.7, Math.min(0.7, Math.atan2(skyline(x + 9) - skyline(x - 9), 18))) };
+  }
+
+  function sleigh(p, u) {
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.tilt); ctx.scale(u, u);
+    ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = INK;
+    ctx.beginPath(); ctx.arc(-15, -18, 5.5, 0, 6.283); ctx.fillStyle = BG; ctx.fill(); ctx.stroke();          // sack
+    ctx.beginPath(); ctx.moveTo(-11, -9); ctx.quadraticCurveTo(-12, -21, -5, -21);                            // coat
+    ctx.quadraticCurveTo(1, -20, 2, -9); ctx.closePath(); ctx.fillStyle = RED; ctx.fill();
+    ctx.beginPath(); ctx.arc(-3.5, -24, 3.3, 0, 6.283); ctx.fillStyle = INK; ctx.fill();                      // head and beard
+    ctx.beginPath(); ctx.moveTo(-7, -25.5); ctx.quadraticCurveTo(-5, -32, -11, -31);                          // hat
+    ctx.quadraticCurveTo(-7, -28, -0.5, -26); ctx.closePath(); ctx.fillStyle = RED; ctx.fill();
+    ctx.beginPath(); ctx.arc(-11.5, -31, 1.5, 0, 6.283); ctx.fillStyle = INK; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-21, -15); ctx.lineTo(-19, -4); ctx.lineTo(15, -4);                           // body
+    ctx.quadraticCurveTo(19, -8, 17, -15); ctx.quadraticCurveTo(11, -13, 9, -9); ctx.lineTo(-10, -9);
+    ctx.quadraticCurveTo(-13, -14, -21, -15); ctx.closePath(); ctx.fillStyle = BG; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-23, 0); ctx.lineTo(18, 0); ctx.quadraticCurveTo(26, 0, 25, -8);              // runner
+    ctx.moveTo(-13, -4); ctx.lineTo(-13, 0); ctx.moveTo(9, -4); ctx.lineTo(9, 0); ctx.stroke();
+    ctx.restore();
+  }
+  function deer(p, u, step, lead) {
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.tilt); ctx.scale(u, u);
+    ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK;
+    var a = 2.2 * Math.sin(step), b = 2.2 * Math.sin(step + 3.14);
+    ctx.beginPath();
+    ctx.moveTo(-6, -9); ctx.lineTo(-7 + a, 0); ctx.moveTo(-4, -9); ctx.lineTo(-4 + b, 0);                     // legs
+    ctx.moveTo(4, -9); ctx.lineTo(4 + a, 0); ctx.moveTo(6, -9); ctx.lineTo(7 + b, 0);
+    ctx.moveTo(10.5, -20); ctx.lineTo(9, -26); ctx.moveTo(9.7, -23); ctx.lineTo(7, -25);                      // antlers
+    ctx.moveTo(11.5, -20); ctx.lineTo(13, -26); ctx.moveTo(12.3, -23); ctx.lineTo(15, -24.5);
+    ctx.moveTo(-8, -12); ctx.lineTo(-10, -14);                                                               // tail
+    ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, -11, 8, 3.6, 0, 0, 6.283);                                               // body
+    ctx.moveTo(5, -12); ctx.lineTo(9, -19); ctx.lineTo(12, -18); ctx.lineTo(8, -10); ctx.closePath();        // neck
+    ctx.fillStyle = BG; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(12, -18.5, 3.6, 2.2, 0.25, 0, 6.283); ctx.fill(); ctx.stroke();             // head
+    if (lead) { ctx.beginPath(); ctx.arc(15.6, -17.4, 1.5, 0, 6.283); ctx.fillStyle = RED; ctx.fill(); }
+    ctx.restore();
+  }
+
+  function xmas() {
+    var t = still ? 14 : (performance.now() - t0) / 1000;
+    var narrow = W < 700, u = narrow ? 0.8 : 1.15;
+    ctx.clearRect(0, 0, W, H);
+
+    // The team crosses left to right on the skyline, then waits a while before the next pass.
+    var span = W + 260 * u, pass = span / (narrow ? 22 : 34), every = pass + 14;
+    var k = ((t + 2) % every) / pass;
+    if (still) k = 0.7;
+    if (k <= 1) {
+      var x = -130 * u + span * k;
+      var s = place(x), d1 = place(x + 44 * u), d2 = place(x + 74 * u);
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(232,236,240,.55)';
+      ctx.beginPath(); ctx.moveTo(s.x + 14 * u, s.y - 12 * u);                                               // reins
+      ctx.lineTo(d1.x, d1.y - 13 * u); ctx.lineTo(d2.x, d2.y - 13 * u); ctx.stroke();
+      sleigh(s, u); deer(d1, u, t * 9, false); deer(d2, u, t * 9 + 1.4, true);
+    }
+
+    var n = narrow ? 40 : flakes.length;
+    for (var i = 0; i < n; i++) {
+      var f = flakes[i];
+      var fy = ((f.y * (H + 20) + f.fall * t) % (H + 20)) - 10;
+      var fx = f.x * W + f.sway * Math.sin(t * 0.6 + f.ph);
+      ctx.beginPath(); ctx.arc(fx, fy, f.size, 0, 6.283);
+      ctx.fillStyle = 'rgba(232,236,240,' + f.a.toFixed(2) + ')'; ctx.fill();
+    }
+  }
+
+  // New Year. Bursts are a pure function of time: each launcher repeats on its own period.
+  function rnd(n) { var v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
+  var COLORS = [INK, BLUE, GOLD, RED];
+  function burst(j, t, narrow) {
+    var period = 3.1 + 0.7 * j, tt = t + j * 1.37, n = Math.floor(tt / period), a = tt - n * period;
+    var seed = j * 53 + n * 7;
+    var cx = W * (narrow ? 0.12 + 0.76 * rnd(seed) : 0.4 + 0.56 * rnd(seed));
+    var cy = H * (narrow ? 0.1 + 0.3 * rnd(seed + 1) : 0.14 + 0.24 * rnd(seed + 1));
+    var col = COLORS[Math.floor(rnd(seed + 2) * 4)], R = (narrow ? 46 : 78) * (0.7 + 0.5 * rnd(seed + 3));
+    var rise = 0.7;
+    if (a < rise) {                                               // the rocket going up
+      var k = a / rise, y0 = skyline(cx), yy = y0 + (cy - y0) * (1 - (1 - k) * (1 - k));
+      ctx.strokeStyle = col; ctx.globalAlpha = 0.5; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx, yy + 14); ctx.lineTo(cx, yy); ctx.stroke();
+      ctx.globalAlpha = 1; return;
+    }
+    var b = (a - rise) / 1.9; if (b > 1) return;
+    var out = 1 - Math.pow(1 - b, 3), fade = b < 0.5 ? 1 : 2 * (1 - b), sparks = narrow ? 18 : 26;
+    ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 1;
+    for (var i = 0; i < sparks; i++) {
+      var ang = 6.283 * i / sparks + rnd(seed + 9) * 6, len = R * (i % 2 ? 1 : 0.62);
+      var dx = Math.cos(ang), dy = Math.sin(ang), drop = 26 * b * b;
+      var x1 = cx + dx * len * out, y1 = cy + dy * len * out + drop;
+      ctx.globalAlpha = 0.3 * fade;
+      ctx.beginPath(); ctx.moveTo(cx + dx * len * out * 0.72, cy + dy * len * out * 0.72 + drop); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.globalAlpha = 0.9 * fade;
+      ctx.beginPath(); ctx.arc(x1, y1, 1.3, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function robot(p, u, t, ph, light) {
+    var beat = t * 5.2 + ph, hop = Math.max(0, Math.sin(beat)) * 3.5, lean = 0.14 * Math.sin(beat * 0.5);
+    ctx.save(); ctx.translate(p.x, p.y - hop * u); ctx.rotate(p.tilt * 0.5 + lean); ctx.scale(u, u);
+    ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.fillStyle = BG;
+    var arm = 0.9 * Math.sin(beat), leg = 2 * Math.sin(beat);
+    ctx.beginPath();
+    ctx.moveTo(-3, -8); ctx.lineTo(-3 - leg, 0); ctx.lineTo(-5.5 - leg, 0);                                   // legs and feet
+    ctx.moveTo(3, -8); ctx.lineTo(3 + leg, 0); ctx.lineTo(5.5 + leg, 0);
+    ctx.moveTo(-6, -17); ctx.lineTo(-6 - 7 * Math.cos(arm + 0.9), -17 - 7 * Math.sin(arm + 0.9));             // arms
+    ctx.moveTo(6, -17); ctx.lineTo(6 + 7 * Math.cos(0.9 - arm), -17 - 7 * Math.sin(0.9 - arm));
+    ctx.moveTo(0, -30); ctx.lineTo(0, -34);                                                                  // antenna
+    ctx.stroke();
+    ctx.beginPath(); ctx.rect(-6, -20, 12, 12); ctx.fill(); ctx.stroke();                                    // body
+    ctx.beginPath(); ctx.rect(-5, -30, 10, 8.5); ctx.fill(); ctx.stroke();                                   // head
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(-2, -26, 1, 0, 6.283); ctx.arc(2, -26, 1, 0, 6.283); ctx.fill();                // eyes
+    ctx.fillStyle = light; ctx.beginPath(); ctx.arc(0, -35, 1.8, 0, 6.283); ctx.fill();                      // antenna light
+    ctx.beginPath(); ctx.arc(0, -14, 1.5, 0, 6.283); ctx.fill();
+    ctx.restore();
+  }
+  function newyear() {
+    var t = still ? 7.3 : (performance.now() - t0) / 1000;
+    var narrow = W < 700, u = narrow ? 0.85 : 1.2;
+    ctx.clearRect(0, 0, W, H);
+    for (var j = 0; j < (narrow ? 3 : 5); j++) burst(j, t, narrow);
+    var cx = narrow ? W * 0.5 : Math.max(W * 0.47, 480), gap = 26 * u;
+    robot(place(cx - gap), u, t, 0, GOLD); robot(place(cx), u, t, 2.1, RED); robot(place(cx + gap), u, t, 4.2, BLUE);
+    ctx.font = '500 ' + (narrow ? 15 : 19) + 'px "Playfair Display", Georgia, serif';
+    ctx.textAlign = 'center'; ctx.fillStyle = INK;
+    ctx.fillText('Happy New Year 2027', cx, skyline(cx) - (narrow ? 40 : 56));
+  }
+  function draw() {
+    if (!W || !H) return;
+    if (mode === 'newyear') newyear(); else xmas();
+  }
+
+  function loop() { draw(); raf = requestAnimationFrame(loop); }
+  function sync() {
+    cancelAnimationFrame(raf);
+    if (still) { draw(); return; }
+    if (!document.hidden && seen) loop();
+  }
+  new IntersectionObserver(function (e) { seen = e[0].isIntersecting; sync(); }).observe(hero);
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', sync);
+  resize();
+  if (still) setTimeout(draw, 400);   // once more after the wave has drawn with live swell data
+  sync();
+})();

@@ -29,6 +29,7 @@
       var chopK = band ? 0.35 : 1;
       var phase = t / swell.period;
       ctx.clearRect(0, 0, W, H);
+      if (!band && (!w.top || w.top.length !== steps + 1)) w.top = new Float32Array(steps + 1);   // skyline, read by holiday.js
       ctx.lineWidth = 1; ctx.lineJoin = 'round';
       for (var i = 0; i < lines; i++) {
         var d = i / (lines - 1);                                   // 0 far, 1 near
@@ -46,6 +47,7 @@
             0.6 * Math.sin(x * 47 - d * 17 + t * 1.3) +
             0.35 * Math.sin(x * 93 + d * 31 - t * 1.7));
           var y = base - set - chop * (0.5 + env * crest);
+          if (w.top && (!i || y < w.top[s])) w.top[s] = y;
           if (s) ctx.lineTo(x * W, y); else ctx.moveTo(0, y);
         }
         ctx.strokeStyle = 'rgba(59,158,218,' + (0.22 + 0.68 * d).toFixed(3) + ')';
@@ -73,7 +75,7 @@
   var hero = document.getElementById('wave-canvas');
   var brand = document.querySelector('.brand');
   var foot = null;
-  if (hero) make(hero, false);
+  if (hero) { make(hero, false); window.nzWave = waves[0]; }
   else if (brand) {
     var c = document.createElement('canvas');
     c.className = 'shell-wave'; c.setAttribute('aria-hidden', 'true');
