@@ -75,6 +75,27 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden && state !== 'play') sync(); });
   el('reroll').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); rename(); view(); sync(); });
 
+  // Share your score: the phone's share sheet where there is one, the clipboard elsewhere.
+  // A shared link carries the name and score, and the start screen shows them as a dare.
+  var shareBtn = el('share'), shareScore = 0;
+  function shareUrl() { return 'https://nazare.io/powder/?by=' + encodeURIComponent(who) + '&score=' + shareScore; }
+  function offerShare(sc) { shareScore = sc; shareBtn.textContent = 'Share your score'; shareBtn.hidden = false; }
+  shareBtn.addEventListener('click', function (e) {
+    e.stopPropagation(); this.blur();
+    var text = 'I scored ' + fmtShare(shareScore) + ' in Powder Run as ' + who + '. Beat it.', url = shareUrl();
+    function copied(ok) { shareBtn.textContent = ok ? 'Link copied' : url; }
+    if (navigator.share) { navigator.share({ title: 'Powder Run', text: text, url: url }).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + ' ' + url).then(function () { copied(true); }, function () { copied(false); }); else copied(false);
+  });
+  ['pointerdown', 'pointerup'].forEach(function (n) { shareBtn.addEventListener(n, function (e) { e.stopPropagation(); }); });
+  function fmtShare(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  (function () {
+    var m = /[?&]by=([^&]*)/.exec(location.search), sc = /[?&]score=(\d{1,8})(?:&|$)/.exec(location.search); if (!m || !sc) return;
+    var by = ''; try { by = decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return; }
+    by = by.replace(/[^\w .\-']/g, '').trim().slice(0, 24); if (!by) return;
+    var d = el('dare'); d.textContent = by + ' scored ' + fmtShare(+sc[1]) + '. Beat it.'; d.hidden = false;
+  })();
+
   // ================= The course =================
   var LEN = 3040, FINISH = 2900, STEP = 2, N = LEN / STEP + 1, PAR = 120;
   // [from, slope]: how steep the hill is from this point on (drop per metre).
@@ -627,7 +648,7 @@
     el('title').textContent = time < 82 ? 'Sleigh fast' : 'Run complete'; el('intro').hidden = true;
     var rows = [['Tricks and presents', fmt(score)], ['Time', mmss(time)], ['Time bonus', '+' + fmt(bonus)], ['Best combo', fmt(bestCombo)], ['Presents', giftsGot + ' of ' + gifts.length], ['Wipeouts', wipes], ['Total', fmt(total)]];
     var sh = el('sheet'); sh.textContent = ''; rows.forEach(function (r) { var d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = r[0]; b.textContent = r[1]; d.appendChild(a); d.appendChild(b); sh.appendChild(d); });
-    sh.hidden = false; el('go').textContent = 'Ride again'; el('panel').hidden = false; record(total);
+    sh.hidden = false; el('go').textContent = 'Ride again'; el('panel').hidden = false; el('dare').hidden = true; offerShare(total); record(total);
   }
   function start() {
     audio(); reset(); state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; v = 10; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? 'Lantern Village is 2.9 km down' : '', 'gold'); secI = 0;

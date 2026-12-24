@@ -60,10 +60,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 </div>
 <div class="panel" id="panel">
   <h1 id="title">Sleigh Surf</h1>
+  <p id="dare" hidden style="color:var(--gold,#f2c14e);font-weight:500"></p>
   <p id="line1">Santa took the short way home, over Praia do Norte.</p>
   <p id="line2"><b>Tap, click or press space</b> to jump. Tap again in the air for a second jump. Catch the presents. Jump the buoys.</p>
   <ol class="board" id="board" aria-label="Best runs"></ol>
   <p class="who">You are <b id="name"></b> <button type="button" id="reroll" aria-label="Pick another name">another name</button></p>
+  <p><button id="share" type="button" hidden style="pointer-events:auto;margin-top:.6em;padding:.5em 1em;border-radius:8px;border:1px solid var(--accent);background:none;color:var(--accent);font:inherit;font-size:14px;cursor:pointer">Share your score</button></p>
   <span class="go" id="go">Play</span>
   <p style="margin-top:1em;font-size:13px"><a href="/powder/" style="pointer-events:auto;color:var(--ink2)">Play Powder Run, the 3D one</a></p>
 </div>
@@ -120,6 +122,26 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   el('reroll').addEventListener('click', function (e) {
     e.stopPropagation(); this.blur(); rename(); view(); sync();
   });
+  // Share your score: the phone's share sheet where there is one, the clipboard elsewhere.
+  // A shared link carries the name and score, and the start screen shows them as a dare.
+  var shareBtn = el('share'), shareScore = 0;
+  function shareUrl() { return 'https://nazare.io/sleigh/?by=' + encodeURIComponent(who) + '&score=' + shareScore; }
+  function offerShare(sc) { shareScore = sc; shareBtn.textContent = 'Share your score'; shareBtn.hidden = false; }
+  shareBtn.addEventListener('click', function (e) {
+    e.stopPropagation(); this.blur();
+    var text = 'I scored ' + fmtShare(shareScore) + ' in Sleigh Surf as ' + who + '. Beat it.', url = shareUrl();
+    function copied(ok) { shareBtn.textContent = ok ? 'Link copied' : url; }
+    if (navigator.share) { navigator.share({ title: 'Sleigh Surf', text: text, url: url }).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + ' ' + url).then(function () { copied(true); }, function () { copied(false); }); else copied(false);
+  });
+  ['pointerdown', 'pointerup'].forEach(function (n) { shareBtn.addEventListener(n, function (e) { e.stopPropagation(); }); });
+  function fmtShare(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  (function () {
+    var m = /[?&]by=([^&]*)/.exec(location.search), sc = /[?&]score=(\d{1,8})(?:&|$)/.exec(location.search); if (!m || !sc) return;
+    var by = ''; try { by = decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return; }
+    by = by.replace(/[^\w .\-']/g, '').trim().slice(0, 24); if (!by) return;
+    var d = el('dare'); d.textContent = by + ' scored ' + fmtShare(+sc[1]) + '. Beat it.'; d.hidden = false;
+  })();
   function clean(n) { return String(n || '').replace(/[^\w .\-']/g, '').trim().slice(0, 24) || 'Santa'; }
   function isMe(r) { return r.u ? r.u === uid : false; }
   function showBoard(rows) {
@@ -223,7 +245,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
     el('title').textContent = 'Santa is in the water';
     el('line1').innerHTML = '<b>' + gifts + '</b> presents and <b>' + m + ' m</b>. Score <b>' + score + '</b>.';
     el('line2').textContent = isBest ? 'That is your best run.' : 'Your best is ' + best + '.';
-    el('go').textContent = 'Play again'; el('panel').hidden = false;
+    el('go').textContent = 'Play again'; el('panel').hidden = false; el('dare').hidden = true; offerShare(score);
     record(score);
   }
 
