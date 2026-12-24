@@ -1,5 +1,5 @@
 // Holiday touches for the home page, drawn on a canvas over the hero.
-//   Christmas, to 30 December 2026: light snow and a sleigh that rides the wave. A click on the sleigh opens /sleigh/.
+//   Christmas, to 30 December 2026: light snow and a sleigh that rides the wave. A click on the sleigh or the wave opens /sleigh/.
 //   New Year, 31 December 2026 and 1 January 2027: fireworks and three robots dancing on the wave.
 // Outside those dates it does nothing. Preview with ?holiday=xmas or ?holiday=newyear, hide with ?holiday=off.
 // To remove it: delete this file and its script tag in index.html.
@@ -183,15 +183,21 @@
   // Click or tap the sleigh to open the game. The canvas sits under the hero text, so the hit test is done by hand.
   var team = null;
   function onTeam(e, pad) {
-    if (mode !== 'xmas' || !team) return false;
+    if (!team) return false;
     var r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     return x > team.x0 - pad && x < team.x1 + pad && y > team.y0 - pad && y < team.y1 + pad;
   }
+  // The wave counts too: any point in the hero that is on or below the skyline.
+  function onWave(e) {
+    var r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    return x >= 0 && x <= W && y <= H && y >= skyline(x) - 4;
+  }
   document.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('a, button')) return;
-    if (onTeam(e, 14)) location.href = '/sleigh/';
+    if (String(window.getSelection && window.getSelection()) !== '') return;
+    if (onTeam(e, 14) || onWave(e)) location.href = '/sleigh/';
   });
-  document.addEventListener('mousemove', function (e) { hero.style.cursor = onTeam(e, 6) ? 'pointer' : ''; });
+  document.addEventListener('mousemove', function (e) { hero.style.cursor = onTeam(e, 6) || onWave(e) ? 'pointer' : ''; });
 
   function loop() { draw(); raf = requestAnimationFrame(loop); }
   function sync() {
