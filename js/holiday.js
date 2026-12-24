@@ -198,7 +198,7 @@
   function open(e) {
     if (interactive(e.target)) return;
     if (String(window.getSelection && window.getSelection()) !== '') return;
-    if (onTeam(e, 14) || onWave(e)) location.href = '/sleigh/';
+    if (onTeam(e, 14) || onWave(e)) location.href = '/sleigh/?v=4';
   }
   if (window.PointerEvent) {
     document.addEventListener('pointerdown', function (e) { down = e.isPrimary ? { x: e.clientX, y: e.clientY, t: Date.now() } : null; }, { passive: true });
