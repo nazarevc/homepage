@@ -11,6 +11,14 @@
     : (y === 2026 && m === 11 && day === 31) || (y === 2027 && m === 0 && day === 1) ? 'newyear'
     : 'off';
   if (mode === 'off') return;
+  // Links to the two holiday games, under the hero buttons. They go when this script goes.
+  (function () {
+    var actions = document.querySelector('.hero-inner .actions'); if (!actions || document.getElementById('nz-games')) return;
+    var p = document.createElement('p'); p.id = 'nz-games';
+    p.style.cssText = 'margin-top:1.1rem;font-size:14px;color:var(--ink2)';
+    p.innerHTML = 'Holiday games: <a href="/sleigh/?v=4" style="color:var(--ink);text-decoration:underline;text-underline-offset:3px">Sleigh Surf</a> and <a href="/powder/" style="color:var(--ink);text-decoration:underline;text-underline-offset:3px">Powder Run</a>';
+    actions.parentNode.insertBefore(p, actions.nextSibling);
+  })();
   var hero = document.querySelector('.hero'), wave = window.nzWave;
   if (!hero || !wave) return;
 
