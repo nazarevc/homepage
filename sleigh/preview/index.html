@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Sleigh Surf preview | Nazaré Ventures</title>
+<meta name="description" content="A small holiday game from Nazaré Ventures. Santa, two reindeer and the wave at Praia do Norte.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nazare.io/sleigh/">
+<meta property="og:site_name" content="Nazaré Ventures">
+<meta property="og:title" content="Sleigh Surf">
+<meta property="og:description" content="Santa, two reindeer and the wave at Praia do Norte. Tap to jump.">
+<meta property="og:image" content="https://nazare.io/sleigh/og.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sleigh Surf">
+<meta name="twitter:description" content="Santa, two reindeer and the wave at Praia do Norte. Tap to jump.">
+<meta name="twitter:image" content="https://nazare.io/sleigh/og.png?v=1">
+<meta name="theme-color" content="#05070a">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05070a;--surface:#0c111c;--line:#18202e;--ink:#e8ecf0;--ink2:#9aa3ae;--accent:#3b9eda}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;font-weight:400;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+.top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:max(16px,env(safe-area-inset-top)) 20px 0;z-index:2;pointer-events:none;font-size:14px;font-feature-settings:"tnum"}
+.top a{pointer-events:auto;color:var(--ink2);text-decoration:none}
+.top a:hover{color:var(--ink)}
+.hud{color:var(--ink2);text-align:right}
+.hud b{font-weight:500;color:var(--ink)}
+.lives{letter-spacing:.3em;color:#d6453d;margin-left:.8em}
+.panel{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);width:min(92vw,460px);text-align:center;z-index:2;pointer-events:none}
+.panel h1{font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:clamp(34px,7vw,52px);line-height:1.1;margin-bottom:.4em}
+.panel p{color:var(--ink2);font-size:15px;line-height:1.6;margin-bottom:.5em}
+.panel p b{color:var(--ink);font-weight:500}
+.panel .go{display:inline-block;margin-top:1em;padding:.75em 1.5em;border-radius:8px;background:var(--accent);color:#04121c;font-weight:500;font-size:15px}
+.panel[hidden]{display:none}
+.board{list-style:none;margin:1.1em auto 0;width:min(100%,300px);font-size:14px;font-feature-settings:"tnum";text-align:left;counter-reset:r}
+.board:empty{display:none}
+.board li{display:flex;justify-content:space-between;gap:1em;padding:.32em 0;border-top:1px solid var(--line);color:var(--ink2);counter-increment:r}
+.board li i{font-style:normal;width:1.4em;color:var(--ink2)}
+.board li span:first-of-type{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board li.me{color:var(--ink)}
+.board li.me span:last-child{color:var(--accent)}
+.who{margin-top:1.1em;font-size:14px;color:var(--ink2)}
+.who button{pointer-events:auto;margin-left:.5em;padding:.3em .7em;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink2);font:inherit;font-size:13px;cursor:pointer}
+.who button:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Sleigh Surf, a small game. Press space or tap to jump."></canvas>
+<div class="top">
+  <a href="https://nazare.io/" id="back">&larr; nazare.io</a>
+  <div class="hud"><b id="gifts">0</b> presents &middot; <b id="dist">0</b> m<span class="lives" id="lives"></span></div>
+</div>
+<div class="panel" id="panel">
+  <h1 id="title">Sleigh Surf</h1>
+  <p id="line1">Santa took the short way home, over Praia do Norte.</p>
+  <p id="line2"><b>Tap, click or press space</b> to jump. Tap again in the air for a second jump. Catch the presents. Jump the buoys.</p>
+  <ol class="board" id="board" aria-label="Best runs"></ol>
+  <p class="who">You are <b id="name"></b> <button type="button" id="reroll" aria-label="Pick another name">another name</button></p>
+  <span class="go" id="go">Play</span>
+</div>
+<script>
+(function () {
+  var canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+  var el = function (id) { return document.getElementById(id); };
+  var INK = '#e8ecf0', RED = '#d6453d', BG = '#05070a', GOLD = '#e3b45a', BLUE = '#3b9eda';
+  var W = 0, H = 0, k = 1, u = 1;                       // k scales the physics to the screen, u scales the sprites
+  var state = 'ready', last = 0, t = 0;
+  var scroll, speed, y, vy, grounded, air, jumps, lives, gifts, safe, items, nextItem, nextBuoy, shake, pops;
+  var best = 0; try { best = +localStorage.getItem('nz-sleigh-best') || 0; } catch (e) {}
+
+  // Scoreboard. Shared by all players through a small public text store (textdb.online): the page reads the list,
+  // adds the new run, keeps the top 20 and writes it back. It holds random names and scores only.
+  // If the store cannot be reached, the board falls back to the runs kept in this browser.
+  var STORE = 'https://textdb.online/', KEY = 'nzsleigh79847f32927e' + (/preview/.test(location.pathname) ? 'pv' : '');
+  function valid(rows) {
+    if (!Array.isArray(rows)) return [];
+    return rows.filter(function (r) { return r && typeof r.n === 'string' && r.s === Math.floor(r.s) && r.s >= 0 && r.s < 50000; })
+      .map(function (r) { return { n: clean(r.n), s: r.s, d: +r.d || 0 }; });
+  }
+  function merge(a, b) {
+    var seen = {}, out = [];
+    a.concat(b).forEach(function (r) { var id = r.n + '|' + r.s + '|' + (r.d || 0); if (!seen[id]) { seen[id] = 1; out.push(r); } });
+    return out.sort(function (x, y) { return y.s - x.s || x.d - y.d; }).slice(0, 20);
+  }
+  function pull() {
+    return fetch(STORE + KEY + '?t=' + Date.now()).then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (t) { try { return valid(JSON.parse(t || '[]')); } catch (e) { return []; } });
+  }
+  function push(rows) {
+    var lean = rows.map(function (r) { return { n: r.n, s: r.s, d: r.d }; });
+    return fetch(STORE + 'update/?key=' + KEY + '&value=' + encodeURIComponent(JSON.stringify(lean)));
+  }
+  var board = []; try { board = JSON.parse(localStorage.getItem('nz-sleigh-board')) || []; } catch (e) {}
+  // Each browser gets a random Christmas name, kept between visits.
+  var FIRST = ['Jolly', 'Frosty', 'Merry', 'Snowy', 'Cozy', 'Twinkly', 'Minty', 'Starry', 'Sparkly', 'Tipsy', 'Nippy', 'Glittery', 'Toasty', 'Sleepy', 'Speedy', 'Fearless'];
+  var SECOND = ['Reindeer', 'Elf', 'Snowflake', 'Mistletoe', 'Gingerbread', 'Sugarplum', 'Chimney', 'Stocking', 'Sleighbell', 'Nutcracker', 'Eggnog', 'Icicle', 'Pudding', 'Candy Cane', 'Snowball', 'Tinsel', 'Nutmeg', 'Penguin', 'Mince Pie', 'Yule Log'];
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  var who = ''; try { who = localStorage.getItem('nz-sleigh-name') || ''; } catch (e) {}
+  function rename() { who = pick(FIRST) + ' ' + pick(SECOND); try { localStorage.setItem('nz-sleigh-name', who); } catch (e) {} el('name').textContent = who; }
+  if (who) el('name').textContent = who; else rename();
+  el('reroll').addEventListener('click', function (e) {
+    e.stopPropagation(); this.blur(); rename();
+  });
+  var lastMine = null;
+  function clean(n) { return String(n || '').replace(/[^\w .\-']/g, '').trim().slice(0, 24) || 'Santa'; }
+  function isMine(r, mine) { return mine && r.n === mine.n && r.s === mine.s && r.d === mine.d; }
+  function showBoard(rows, mine) {
+    var ol = el('board'); ol.textContent = '';
+    var top = rows.slice(0, 5).map(function (r, i) { return { r: r, rank: i + 1 }; });
+    if (mine) { var at = -1; rows.forEach(function (r, i) { if (at < 0 && isMine(r, mine)) at = i; }); if (at >= 5) top[4] = { r: rows[at], rank: at + 1 }; }
+    top.forEach(function (o) {
+      var li = document.createElement('li'), k = document.createElement('i'), a = document.createElement('span'), b = document.createElement('span');
+      k.textContent = o.rank; a.textContent = clean(o.r.n); b.textContent = o.r.s; li.appendChild(k); li.appendChild(a); li.appendChild(b);
+      if (isMine(o.r, mine)) li.className = 'me';
+      ol.appendChild(li);
+    });
+  }
+  var shared = [];
+  function record(score) {
+    var mine = lastMine = { n: who, s: score, d: Date.now(), mine: true };
+    board = merge(board, [mine]).slice(0, 10);
+    try { localStorage.setItem('nz-sleigh-board', JSON.stringify(board)); } catch (e) {}
+    showBoard(merge(shared, board), mine);
+    pull().then(function (rows) {
+      shared = merge(rows, [mine]);
+      if (state === 'over' && lastMine === mine) showBoard(shared, mine);
+      return push(shared);
+    }).catch(function () {});
+  }
+  var flakes = []; for (var i = 0; i < 70; i++) flakes.push({ x: Math.random(), y: Math.random(), s: 0.7 + 1.5 * Math.random(), f: 20 + 30 * Math.random(), a: 0.25 + 0.45 * Math.random() });
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    k = Math.max(0.6, Math.min(1.25, H / 760)); u = W < 700 ? 0.85 : 1.1;
+  }
+
+  // The sea. World x in pixels. Rolling swell, plus one big set wave every so often.
+  var SET = 3400;
+  function sea(x) {
+    var grow = Math.min(1, x / 16000);
+    var a = (16 + 22 * grow) * k;
+    var h = a * Math.sin(x / (190 * k)) + 0.55 * a * Math.sin(x / (71 * k) + 1.3) + 0.8 * a * Math.sin(x / (430 * k) + 0.5);
+    var n = Math.round(x / (SET * k)), d = (x - n * SET * k) / (300 * k);
+    if (n > 0) h += (110 + 60 * grow) * k * Math.exp(-d * d);
+    return H * 0.7 - h;
+  }
+  var PX = function () { return W * (W < 700 ? 0.2 : 0.24); };
+
+  function reset() {
+    scroll = 0; speed = 250 * k; vy = 0; grounded = true; air = 0; jumps = 0; lives = 3; gifts = 0; safe = 0; shake = 0;
+    items = []; pops = []; nextItem = W * 1.1; nextBuoy = W * 2.2; y = sea(PX());
+    hud();
+  }
+  function hud() {
+    el('gifts').textContent = gifts; el('dist').textContent = Math.floor(scroll / (40 * k));
+    el('lives').textContent = lives > 0 ? new Array(lives + 1).join('\u2665') : '';
+  }
+  function spawn() {
+    var edge = scroll + W + 60;
+    while (nextItem < edge) {                            // an arc of presents
+      var n = 3 + Math.floor(Math.random() * 3), top = (70 + 110 * Math.random()) * k;
+      for (var i = 0; i < n; i++) {
+        var f = n > 1 ? i / (n - 1) : 0.5;
+        items.push({ x: nextItem + i * 58 * k, lift: (34 * k + top * Math.sin(3.14 * (0.15 + 0.7 * f))), gift: true, c: [GOLD, RED, BLUE][Math.floor(Math.random() * 3)], ph: Math.random() * 6 });
+      }
+      nextItem += (n * 58 + 260 + 320 * Math.random()) * k;
+    }
+    while (nextBuoy < edge) {
+      items.push({ x: nextBuoy, gift: false });
+      var gap = Math.max(520, 1100 - scroll / (60 * k));
+      nextBuoy += (gap + 500 * Math.random()) * k;
+    }
+  }
+
+  function jump() {
+    if (state !== 'play') { start(); return; }
+    if (grounded || air < 0.12) { vy = Math.min(vy, 0) - 470 * k; grounded = false; air = 1; jumps = 1; }
+    else if (jumps < 2) { vy = -400 * k; jumps = 2; }
+  }
+  function start() {
+    if (state === 'over' && t - overAt < 0.7) return;
+    reset(); state = 'play'; el('panel').hidden = true;
+  }
+  var overAt = 0;
+  function over() {
+    state = 'over'; overAt = t; safe = 0;
+    var m = Math.floor(scroll / (40 * k)), score = gifts * 10 + m;
+    var isBest = score > best; if (isBest) { best = score; try { localStorage.setItem('nz-sleigh-best', best); } catch (e) {} }
+    el('title').textContent = 'Santa is in the water';
+    el('line1').innerHTML = '<b>' + gifts + '</b> presents and <b>' + m + ' m</b>. Score <b>' + score + '</b>.';
+    el('line2').textContent = isBest ? 'That is your best run.' : 'Your best is ' + best + '.';
+    el('go').textContent = 'Play again'; el('panel').hidden = false;
+    record(score);
+  }
+
+  function step(dt) {
+    var px = PX();
+    speed = Math.min(520 * k, speed + 5.5 * k * dt);
+    scroll += speed * dt;
+    var wx = scroll + px, g = sea(wx), slope = (sea(wx + 4) - sea(wx - 4)) / 8;
+    vy += 1500 * k * dt; y += vy * dt;
+    if (y >= g) { y = g; vy = slope * speed; grounded = true; air = 0; jumps = 0; }
+    else { grounded = false; air += dt; }
+    if (safe > 0) safe -= dt;
+    if (shake > 0) shake -= dt;
+    spawn();
+    for (var i = items.length - 1; i >= 0; i--) {
+      var it = items[i], dx = it.x - wx;
+      if (dx < -px - 80) { items.splice(i, 1); continue; }
+      if (it.gift) {
+        var iy = sea(it.x) - it.lift + 4 * Math.sin(t * 3 + it.ph);
+        if (Math.abs(dx - 20 * u) < 46 * u && Math.abs(iy - (y - 16 * u)) < 30 * u) {
+          gifts++; pops.push({ x: it.x, y: iy, c: it.c, at: t }); items.splice(i, 1);
+        }
+      } else if (safe <= 0 && dx > -26 * u && dx < 60 * u && y > sea(it.x) - 30 * u - Math.abs(slope) * 10) {
+        lives--; safe = 1.6; shake = 0.35;
+        if (lives <= 0) { hud(); over(); return; }
+      }
+    }
+    hud();
+  }
+
+  function sleigh(x, yy, tilt) {
+    ctx.save(); ctx.translate(x, yy); ctx.rotate(tilt); ctx.scale(u, u);
+    ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK;
+    ctx.beginPath(); ctx.arc(-15, -18, 5.5, 0, 6.283); ctx.fillStyle = BG; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-11, -9); ctx.quadraticCurveTo(-12, -21, -5, -21); ctx.quadraticCurveTo(1, -20, 2, -9); ctx.closePath(); ctx.fillStyle = RED; ctx.fill();
+    ctx.beginPath(); ctx.arc(-3.5, -24, 3.3, 0, 6.283); ctx.fillStyle = INK; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-7, -25.5); ctx.quadraticCurveTo(-5, -32, -11, -31); ctx.quadraticCurveTo(-7, -28, -0.5, -26); ctx.closePath(); ctx.fillStyle = RED; ctx.fill();
+    ctx.beginPath(); ctx.arc(-11.5, -31, 1.5, 0, 6.283); ctx.fillStyle = INK; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-21, -15); ctx.lineTo(-19, -4); ctx.lineTo(15, -4); ctx.quadraticCurveTo(19, -8, 17, -15); ctx.quadraticCurveTo(11, -13, 9, -9); ctx.lineTo(-10, -9); ctx.quadraticCurveTo(-13, -14, -21, -15); ctx.closePath(); ctx.fillStyle = BG; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-23, 0); ctx.lineTo(18, 0); ctx.quadraticCurveTo(26, 0, 25, -8); ctx.moveTo(-13, -4); ctx.lineTo(-13, 0); ctx.moveTo(9, -4); ctx.lineTo(9, 0); ctx.stroke();
+    ctx.restore();
+  }
+  function deer(x, yy, tilt, stepPh, lead) {
+    ctx.save(); ctx.translate(x, yy); ctx.rotate(tilt); ctx.scale(u, u);
+    ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK;
+    var a = 2.6 * Math.sin(stepPh), b = 2.6 * Math.sin(stepPh + 3.14);
+    ctx.beginPath();
+    ctx.moveTo(-6, -9); ctx.lineTo(-7 + a, 0); ctx.moveTo(-4, -9); ctx.lineTo(-4 + b, 0); ctx.moveTo(4, -9); ctx.lineTo(4 + a, 0); ctx.moveTo(6, -9); ctx.lineTo(7 + b, 0);
+    ctx.moveTo(10.5, -20); ctx.lineTo(9, -26); ctx.moveTo(9.7, -23); ctx.lineTo(7, -25); ctx.moveTo(11.5, -20); ctx.lineTo(13, -26); ctx.moveTo(12.3, -23); ctx.lineTo(15, -24.5);
+    ctx.moveTo(-8, -12); ctx.lineTo(-10, -14); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, -11, 8, 3.6, 0, 0, 6.283); ctx.moveTo(5, -12); ctx.lineTo(9, -19); ctx.lineTo(12, -18); ctx.lineTo(8, -10); ctx.closePath(); ctx.fillStyle = BG; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(12, -18.5, 3.6, 2.2, 0.25, 0, 6.283); ctx.fill(); ctx.stroke();
+    if (lead) { ctx.beginPath(); ctx.arc(15.6, -17.4, 1.5, 0, 6.283); ctx.fillStyle = RED; ctx.fill(); }
+    ctx.restore();
+  }
+
+  function draw() {
+    var px = PX(), sx = shake > 0 ? (Math.random() - 0.5) * 8 : 0;
+    ctx.clearRect(0, 0, W, H);
+    ctx.save(); ctx.translate(sx, 0);
+    var stepPx = W < 700 ? 6 : 8, x, i;
+
+    // Far swell, two slower layers behind the one Santa rides.
+    for (var L = 0; L < 2; L++) {
+      var par = 0.25 + 0.25 * L, off = 4000 * (L + 1);
+      ctx.beginPath();
+      for (x = 0; x <= W + stepPx; x += stepPx) {
+        var yy = H * (0.5 + 0.08 * L) + (sea(x + scroll * par + off) - H * 0.7) * (0.35 + 0.2 * L);
+        if (x) ctx.lineTo(x, yy); else ctx.moveTo(x, yy);
+      }
+      ctx.strokeStyle = 'rgba(59,158,218,' + (0.2 + 0.12 * L) + ')'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fillStyle = BG; ctx.fill();
+    }
+    // The near water: the surface line, then lines below it that flatten with depth.
+    var rows = W < 700 ? 16 : 22;
+    for (i = 0; i < rows; i++) {
+      var d = i / (rows - 1), keep = Math.pow(1 - d, 1.6), base = H * 0.7 + (H * 0.34) * d;
+      ctx.beginPath();
+      for (x = 0; x <= W + stepPx; x += stepPx) {
+        var s = sea(x + scroll) - H * 0.7;
+        var yy2 = base + s * keep + (i ? 3 * d * Math.sin(x / 23 + i * 1.7 + t * 1.2) : 0);
+        if (x) ctx.lineTo(x, yy2); else ctx.moveTo(x, yy2);
+      }
+      ctx.strokeStyle = 'rgba(59,158,218,' + (i ? 0.75 - 0.5 * d : 1).toFixed(2) + ')'; ctx.lineWidth = i ? 1 : 1.5; ctx.stroke();
+      ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fillStyle = BG; ctx.fill();
+    }
+
+    for (i = 0; i < (items ? items.length : 0); i++) {
+      var it = items[i], ix = it.x - scroll, g = sea(it.x);
+      if (ix < -40 || ix > W + 40) continue;
+      if (it.gift) {
+        var iy = g - it.lift + 4 * Math.sin(t * 3 + it.ph), r = 7 * u;
+        ctx.fillStyle = BG; ctx.strokeStyle = it.c; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.rect(ix - r, iy - r, 2 * r, 2 * r); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ix, iy - r); ctx.lineTo(ix, iy + r); ctx.moveTo(ix - r, iy); ctx.lineTo(ix + r, iy);
+        ctx.moveTo(ix, iy - r); ctx.lineTo(ix - 4 * u, iy - r - 4 * u); ctx.moveTo(ix, iy - r); ctx.lineTo(ix + 4 * u, iy - r - 4 * u); ctx.stroke();
+      } else {
+        var tilt = 0.12 * Math.sin(t * 2 + it.x);
+        ctx.save(); ctx.translate(ix, g + 3); ctx.rotate(tilt); ctx.scale(u, u);
+        ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-5, -16); ctx.lineTo(5, -16); ctx.lineTo(8, 0); ctx.closePath(); ctx.fillStyle = RED; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(0, -26); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -28, 2.4, 0, 6.283); ctx.fillStyle = Math.sin(t * 6 + it.x) > 0 ? GOLD : BG; ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+    }
+    for (i = (pops ? pops.length : 0) - 1; i >= 0; i--) {
+      var p = pops[i], a = (t - p.at) / 0.5; if (a > 1) { pops.splice(i, 1); continue; }
+      ctx.strokeStyle = p.c; ctx.globalAlpha = 1 - a; ctx.lineWidth = 1.5;
+      for (var q = 0; q < 8; q++) { var an = q * 0.785; ctx.beginPath(); ctx.moveTo(p.x - scroll + Math.cos(an) * 8 * a * 3, p.y + Math.sin(an) * 8 * a * 3); ctx.lineTo(p.x - scroll + Math.cos(an) * (8 + 20 * a), p.y + Math.sin(an) * (8 + 20 * a)); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+    }
+
+    // The team. Each animal stands on its own bit of water, or flies level with the sleigh.
+    var wx = scroll + px, g0 = sea(wx), alt = state === 'play' ? g0 - y : 0, sy = g0 - alt;
+    if (state !== 'play') sy = g0;
+    var pos = function (dx) {
+      var X = wx + dx, G = sea(X), yy = G - alt * (alt > 2 ? 1 : 0);
+      if (alt > 2) yy = Math.min(G, sy + (G - g0) * Math.max(0, 1 - alt / (60 * k)));
+      var tl = alt > 2 ? Math.max(-0.5, Math.min(0.5, vy / (900 * k))) : Math.atan2(sea(X + 9) - sea(X - 9), 18);
+      return { x: X - scroll, y: yy, tilt: Math.max(-0.7, Math.min(0.7, tl)) };
+    };
+    if (!(safe > 0 && Math.floor(t * 12) % 2)) {
+      var s0 = pos(0), d1 = pos(44 * u), d2 = pos(74 * u);
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(232,236,240,.55)';
+      ctx.beginPath(); ctx.moveTo(s0.x + 14 * u, s0.y - 12 * u); ctx.lineTo(d1.x, d1.y - 13 * u); ctx.lineTo(d2.x, d2.y - 13 * u); ctx.stroke();
+      sleigh(s0.x, s0.y, s0.tilt); deer(d1.x, d1.y, d1.tilt, t * 14, false); deer(d2.x, d2.y, d2.tilt, t * 14 + 1.4, true);
+    }
+    ctx.restore();
+
+    for (i = 0; i < flakes.length; i++) {
+      var f = flakes[i], fy = ((f.y * (H + 20) + f.f * t) % (H + 20)) - 10, fx = ((f.x * W - t * 30 * f.s) % W + W) % W;
+      ctx.beginPath(); ctx.arc(fx, fy, f.s, 0, 6.283); ctx.fillStyle = 'rgba(232,236,240,' + f.a.toFixed(2) + ')'; ctx.fill();
+    }
+  }
+
+  function frame(now) {
+    var dt = Math.min(0.033, (now - last) / 1000 || 0); last = now; t += dt;
+    if (state === 'play') step(dt);
+    else if (state === 'ready') scroll += 120 * k * dt;
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('resize', resize);
+  canvas.addEventListener('pointerdown', function (e) { e.preventDefault(); jump(); });
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) jump(); }
+    if (e.code === 'Escape') location.href = el('back').href;
+  });
+  resize(); reset(); el('panel').hidden = false; showBoard(board);
+  pull().then(function (rows) { shared = rows; if (state === 'ready' && rows.length) showBoard(merge(shared, board)); }).catch(function () {});
+  requestAnimationFrame(frame);
+  window.__game = { state: function () { return state; }, lives: function () { return lives; }, gifts: function () { return gifts; }, dist: function () { return Math.floor(scroll / (40 * k)); } };
+})();
+</script>
+</body>
+</html>
