@@ -554,7 +554,7 @@
   function readInput() {
     if (bot) { var b = bot(); inp.sx = b.sx || 0; inp.sy = b.sy || 0; inp.jump = !!b.jump; inp.grab = !!b.grab; inp.boost = !!b.boost; return; }
     var L = keys.ArrowLeft || keys.a, Rk = keys.ArrowRight || keys.d, U = keys.ArrowUp || keys.w, D = keys.ArrowDown || keys.s;
-    inp.sx = (L ? -1 : 0) + (Rk ? 1 : 0) || pad.sx; inp.sy = (U ? -1 : 0) + (D ? 1 : 0) || pad.sy;
+    inp.sx = (L ? -1 : 0) + (Rk ? 1 : 0) || pad.sx || tilt.sx; inp.sy = (U ? -1 : 0) + (D ? 1 : 0) || pad.sy;
     inp.jump = !!keys[' '] || pad.jump; inp.grab = !!(keys.z || keys.j || keys.e) || pad.grab; inp.boost = !!(keys.Shift || keys.x || keys.k) || pad.boost;
   }
   function play(dt) {
@@ -708,7 +708,7 @@
   window.addEventListener('resize', resize);
 
   // ================= Input =================
-  function go() { if (state === 'play') return; if (state === 'done' && doneT < 3.2) return; start(); }
+  function go() { if (state === 'play') return; if (state === 'done' && doneT < 3.2) return; if (tilt.on) { tilt.zero = null; tiltAsk().then(function (ok) { if (!ok) { tilt.on = false; tiltLabel('motion access was refused'); } }); } start(); }
   el('go').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); go(); });
   window.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -737,8 +737,37 @@
   button('bJump', 'jump'); button('bGrab', 'grab'); button('bBoost', 'boost');
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   el('keys').innerHTML = coarse
-    ? '<b>Left thumb</b><span>Steer. In the air: spin and flip</span><b>Jump</b><span>Hold to wind up, let go at the lip</span><b>Grab</b><span>Hold in the air. Push the stick for other grabs</span><b>Boost</b><span>Spend the bar. Tricks fill it</span><b>Rails</b><span>Land on a candy cane to grind</span>'
+    ? '<b>Left thumb</b><span>Steer. In the air: spin and flip</span><b>Tilt</b><span>Or lean the phone to steer and spin</span><b>Jump</b><span>Hold to wind up, let go at the lip</span><b>Grab</b><span>Hold in the air. Push the stick for other grabs</span><b>Boost</b><span>Spend the bar. Tricks fill it</span><b>Rails</b><span>Land on a candy cane to grind</span>'
     : '<b>Arrows</b><span>Steer. In the air: spin and flip</span><b>Space</b><span>Hold to wind up, let go at the lip</span><b>Z</b><span>Grab. Hold an arrow for other grabs</span><b>Shift</b><span>Boost. Tricks fill the bar</span><b>Rails</b><span>Land on a candy cane to grind</span>';
+
+  // Tilt steering: lean the phone left and right. The stick still works and wins while it is held.
+  // iPhone asks for leave to read motion, and only inside a tap, so the switch and the start button both ask.
+  var tilt = { on: false, sx: 0, zero: null, seen: false };
+  try { tilt.on = localStorage.getItem('nz-powder-tilt') === '1'; } catch (e) {}
+  var tiltBtn = el('tilt'), DOE = window.DeviceOrientationEvent;
+  function tiltLabel(note) { tiltBtn.textContent = 'Tilt to steer: ' + (tilt.on ? 'on' : 'off') + (note ? ' (' + note + ')' : ''); }
+  function tiltAsk() {
+    if (!DOE) return Promise.resolve(false);
+    if (typeof DOE.requestPermission !== 'function') return Promise.resolve(true);
+    return DOE.requestPermission().then(function (r) { return r !== 'denied'; }).catch(function () { return false; });
+  }
+  function onTilt(e) {
+    if (e.gamma === null || e.beta === null) return;
+    var a = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (window.orientation || 0);
+    var lr = a === 90 ? e.beta : (a === 270 || a === -90) ? -e.beta : a === 180 ? -e.gamma : e.gamma;
+    tilt.seen = true;
+    if (!tilt.on || state !== 'play') { tilt.sx = 0; tilt.zero = null; return; }
+    if (tilt.zero === null) tilt.zero = clamp(lr, -25, 25);                // how the phone is held at the start is straight ahead
+    var d = lr - tilt.zero; tilt.sx = Math.abs(d) < 2 ? 0 : clamp((d - (d > 0 ? 2 : -2)) / 20, -1, 1);
+  }
+  if (coarse && DOE) {
+    tiltBtn.hidden = false; tiltLabel(); window.addEventListener('deviceorientation', onTilt);
+    tiltBtn.addEventListener('click', function (e) {
+      e.stopPropagation(); this.blur();
+      if (tilt.on) { tilt.on = false; tilt.sx = 0; try { localStorage.setItem('nz-powder-tilt', '0'); } catch (err) {} tiltLabel(); return; }
+      tiltAsk().then(function (ok) { tilt.on = ok; try { localStorage.setItem('nz-powder-tilt', ok ? '1' : '0'); } catch (err) {} tiltLabel(ok ? '' : 'motion access was refused'); });
+    });
+  }
 
   // ================= Go =================
   resize(); reset(); state = 'ready'; el('load').style.display = 'none'; el('panel').hidden = false; view(); sync();
@@ -748,7 +777,7 @@
   window.__game = {
     state: function () { return state; }, start: start, draw: draw, tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) tick(dt); },
     info: function () { return { x: x, s: s, y: y, v: v, vy: vy, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
-    bot: function (f) { bot = f; }, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
+    bot: function (f) { bot = f; }, tilt: tilt, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
     goto: function (q, vel) { if (vel) v = vel; s = q; x = cx(q); y = ground(x, q); vy = 0; grounded = true; rail = null; camY = y; camX = x; }
   };
 })();
