@@ -502,7 +502,7 @@
     {
      "section": "overview",
      "title": "Prices split while grid limits spread",
-     "text": "Scarcity in November showed up as one signal: every price rose. In December rents on completed H100 deals fell from $3.16 to $2.58, while the median list price stayed near $3.99. On the supply side, Sweden and the UK stopped new grid offers, and the largest US grid missed its capacity target by 16.3 GW. My reading: compute is less scarce for a buyer of older chips today, and still scarce for anyone who needs new power before 2029."
+     "text": "Scarcity in November showed up as one signal: every price rose. In December rents on completed H100 deals fell from $3.16 to $2.58, while the median list price stayed near $3.99. On the supply side, Denmark, Sweden and the UK stopped new grid offers, and the largest US grid missed its capacity target by 16.3 GW. My reading: compute is less scarce for a buyer of older chips today, and still scarce for anyone who needs new power before 2029."
     },
     {
      "section": "world",
@@ -516,8 +516,8 @@
     },
     {
      "section": "europe",
-     "title": "Two more countries stopped new grid offers",
-     "text": "Sweden stopped decisions on large loads on 3 December, and the UK stopped second-phase offers on 18 December. Norway had already paused in November. Projects with an accepted connection keep it. My reading: this raises the value of sites in Europe that already hold power, and it leaves most new requests with no date. Unknown: when the UK will restart, and how many of its 75.8 GW of requests will survive."
+     "title": "Three more countries stopped new grid offers",
+     "text": "Denmark said on 30 November that it has no room for new data centers. Sweden stopped decisions on large loads on 3 December, and the UK stopped second-phase offers on 18 December. Norway had already paused in November. Projects with an accepted connection keep it. My reading: this raises the value of sites in Europe that already hold power, and it leaves most new requests with no date. New plans now go where power is easier to get, such as the 440 MW site that DayOne announced in Portugal. Unknown: how many of the 75.8 GW of UK requests will survive."
     },
     {
      "section": "mideast",
@@ -527,12 +527,12 @@
     {
      "section": "apac",
      "title": "Chips became the limit in South-East Asia",
-     "text": "Since 19 November advanced AI chips need a US license in Singapore, Malaysia, Thailand and Indonesia. The November edition missed this rule. Builders have since paused work in Malaysia and Thailand, and JPMorgan ties about 30 percent of the Malaysian pipeline to Chinese operators. Japan and South Korea are outside the rule, and both moved forward. My reading: some demand will move from Johor to Japan, Korea and India. Unknown: how many licenses the US will grant."
+     "text": "Since 19 November advanced AI chips need a US license in Singapore, Malaysia, Thailand and Indonesia. The November edition missed this rule. Builders have reportedly paused work in Malaysia and Thailand, and JPMorgan ties about 30 percent of the Malaysian pipeline to Chinese operators. Japan and South Korea are outside the rule, and both moved forward. My reading: some demand will move from Johor to Japan, Korea and India. China kept growing: its AI computing capacity rose 146 percent in a year. Unknown: how many licenses the US will grant."
     },
     {
      "section": "other",
      "title": "Alberta tightened its rules, and Brazil cleared a second large site",
-     "text": "Alberta now asks any site of 20 MW or more to bring its own power, down from 75 MW. More than 1,400 MW of requests had been sized just under the old line. Brazil cleared a $32B site at Pecém, but it has no named tenant and no environmental permit. My reading: these regions are too small to ease the shortage in North America before 2028."
+     "text": "Alberta now asks any site of 20 MW or more to bring its own power, down from 75 MW. More than 1,400 MW of requests had been sized just under the old line. Brazil cleared a $32B site at Pecém, but it has no named tenant and no environmental permit. In Africa the new plans are 20 to 100 MW each. My reading: these regions are too small to ease the shortage in North America before 2028."
     },
     {
      "section": "sites",
@@ -567,12 +567,12 @@
     {
      "section": "constraints",
      "title": "Money joined the list of real limits",
-     "text": "In November capital was a risk on paper. In December it stopped a 2 GW campus, and CoreWeave sold $3B of shares to fund its backlog. Grid limits also grew: PJM fell 16.3 GW short, and the UK and Sweden stopped new offers. Chip licenses now limit South-East Asia. My reading: a site now needs power, permits, chips and cheap finance together, so more of them will be late."
+     "text": "In November capital was a risk on paper. In December it stopped a 2 GW campus, and CoreWeave sold $3B of shares to fund its backlog. Grid limits also grew: PJM fell 16.3 GW short, and Denmark, Sweden and the UK stopped new offers. Chip licenses now limit South-East Asia. My reading: a site now needs power, permits, chips and cheap finance together, so more of them will be late."
     },
     {
      "section": "gaps",
-     "title": "One gap closed, and two opened",
-     "text": "The Oracle lease figure now comes from the filing itself. Two new problems appeared. The main H100 price indexes disagree by 19 percent, and Vast.ai appears to have revised its price history. No source yet shows the rents that large tenants have signed."
+     "title": "Two gaps closed, and two opened",
+     "text": "The Oracle lease figure now comes from the filing itself, and the two Spanish permit totals now agree. Two new problems appeared. The main H100 price indexes disagree by 19 percent, and Vast.ai appears to have revised its price history. No source yet shows the rents that large tenants have signed."
     }
    ]
   }
@@ -595,16 +595,9 @@
   [
    "2026-12-18",
    "Supply",
-   "The UK government stopped second-phase grid connection offers across Great Britain. First-phase offers stand. No restart date is set.",
-   "Eversheds Sutherland",
-   "https://www.eversheds-sutherland.com/en/united-kingdom/insights/reset-and-reform-uk-government-halts-gate-2-phase-2-connection-offers"
-  ],
-  [
-   "2026-12-18",
-   "Supply",
-   "SoftBank confirmed that it ordered work to stop at Lordstown, Ohio. OpenAI had already left the project.",
-   "Newsforce",
-   "https://newsforce247.com/softbank-orders-work-stopped-on-lordstown-data-center-project-at-the-former-gm-plant/"
+   "The UK government stopped second-phase grid connection offers across Great Britain. First-phase offers stand. A timetable is due early in 2027.",
+   "NESO",
+   "https://www.neso.energy/industry-information/connections-reform/connections-reform-timeline"
   ],
   [
    "2026-12-16",
@@ -612,6 +605,13 @@
    "Apollo said risks are rising that the data center buildout could slow in 2027. It names credit spreads, grid limits and political opposition.",
    "Apollo",
    "https://www.apollo.com/content/dam/apolloaem/pdf/daily-spark/2026/dec/16/121626-DataCenters.pdf"
+  ],
+  [
+   "2026-12-15",
+   "Supply",
+   "SoftBank confirmed that it ordered work to stop at Lordstown, Ohio. OpenAI had already left the project.",
+   "WFMJ",
+   "https://www.wfmj.com/news/local-news/lordstown/softbank-issues-cease-and-desist-on-lordstown-data-center-project/article_29b506f2-53fc-4726-9f6d-f9f75c88c185.html"
   ],
   [
    "2026-12-15",
@@ -652,8 +652,8 @@
    "2026-12-10",
    "Supply",
    "The Texas grid operator finished its data center audit. It cleared 234 of 252 projects and removed 18, with 11,237 MW.",
-   "Quartz",
-   "https://qz.com/texas-grid-disqualifies-18-ai-data-center-projects-121126"
+   "CBRE",
+   "https://www.cbre.com/insights/reports/ercots-batch-zero-audit"
   ],
   [
    "2026-12-09",
@@ -668,6 +668,13 @@
    "Khazna said the two buildings with the first 200 MW of Stargate UAE are built. They are entering commissioning.",
    "Stargate tracker",
    "https://stargate.how/news/stargate-december-2026-tracker-update"
+  ],
+  [
+   "2026-12-07",
+   "Supply",
+   "DayOne announced a campus of up to 440 MW at Pego in Portugal, for $5.8B. It expects to open in 2029.",
+   "Bloomberg",
+   "https://www.bloomberg.com/news/articles/2026-12-07/dayone-plans-5-billion-data-center-investment-in-portugal"
   ],
   [
    "2026-12-07",
@@ -693,23 +700,30 @@
   [
    "2026-12-02",
    "Supply",
-   "Japan approved measures to add more than 10 GW of AI data centers by fiscal 2031, in areas with spare grid capacity.",
-   "Hakky",
-   "https://book.st-hakky.com/en/news/japan-aims-20gw-ai-data-centers-by-2035"
+   "Japan set out a plan to steer AI data centers to areas with spare grid capacity. It expects demand for more than 10 GW within five years.",
+   "Mynavi",
+   "https://news.mynavi.jp/techplus/article/20261203-5468962/"
   ],
   [
    "2026-12-02",
    "Supply",
    "Google announced a $17B campus in Columbia County, Georgia. It gave no size in megawatts.",
-   "The CODEW",
-   "https://www.thecodew.com/2026/12/cloud-computing-watch-december-7.html"
+   "Google",
+   "https://blog.google/innovation-and-ai/infrastructure-and-cloud/global-network/columbia-county-georgia/"
+  ],
+  [
+   "2026-11-30",
+   "Supply",
+   "The Danish grid operator said it has no capacity for new data centers until the grid grows.",
+   "Energinet",
+   "https://www.energinet.dk/om-nyheder/nyheder/2026/11/29/ingen-kapacitet-til-fordeling-i-kategori-3-og-4-alle-nye-veje-skal-afsoges-for-at-batterier-kan-tilsluttes-og-datacentre-fa-strom/"
   ],
   [
    "2026-11-28",
    "Supply",
    "GS started construction of a 1.2 GW site at Donghae, South Korea. Full operation is due in 2029.",
-   "AsiaAI",
-   "https://asiaai.fyi/guides/korea-compute-and-data-centers/"
+   "Converge Digest",
+   "https://convergedigest.com/gs-donghae-1-2-gw-ai-data-center-groundbreaking/"
   ]
  ]
 }
