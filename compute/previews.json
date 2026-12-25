@@ -65,6 +65,13 @@
 "t": "Compute rental prices soften, Neocloud stocks plunge collectively ,  is the GPU business hitting an inflection point? ,  BigGo Finance",
 "ts": 1796030734
 },
+"https://finance.yahoo.com/technology/ai/articles/softbank-puts-ai-data-center-042205341.html": {
+"d": "Investing.com-- Softbank Group has put plans to publicly list its AI data center unit SB Energy on hold, Bloomberg reported on Friday, amid increasing questions over the financing of more AI infrastructure construction in the United States.",
+"i": "https://s.yimg.com/lo/mysterio/api/150afeec82b96c8edfb05d7e98a23e7e5f1e6917dc328e2c1a7c8ecc4d4736fe/lightyear_networkapi/resizefill_w1200%3Bquality_80%3Bformat_webp/https%3A%2F%2Fs.yimg.com%2Fcv%2Fapiv2%2Fsocial%2Fimages%2Fyahoo_default_logo-1200x1200.png",
+"s": "Yahoo Finance",
+"t": "Softbank puts AI data center IPO plans on hold amid funding questions- Bloomberg",
+"ts": 1798225035
+},
 "https://fortune.com/2026/12/03/ai-debt-financing-meta-coreweave-credit-crisis-exposure/": {
 "d": "Different deals, same customer.",
 "i": "https://fortune.com/img-assets/wp-content/uploads/2026/03/Meta-Datacenter.jpg?resize=1200,600",
@@ -177,6 +184,13 @@
 },
 "https://www.bloomberg.com/news/articles/2026-12-04/coreweave-shows-markets-open-for-chip-debt-deals-if-not-itself": {
 "ts": 1797684143
+},
+"https://www.buysellram.com/blog/nvidia-gpu-rental-prices-december-2026/": {
+"d": "Nvidia GPU rental prices fell in parts of the market. See why H100 and B200 benchmarks differ and what cheaper rentals mean for new and used servers.",
+"i": "https://www.buysellram.com/wp-content/uploads/2026/12/nvidia-h100-gpu-blue-bg.jpg",
+"s": "BuySellRam",
+"t": "Are Nvidia GPU Rental Prices Really Falling? What the Latest Data Shows and What It Means for Hardware Prices",
+"ts": 1798225036
 },
 "https://www.cnbc.com/2026/12/01/spacex-coreweave-ai-financing.html": {
 "d": "SpaceX and CoreWeave are turning to special purpose vehicles and chip-backed loans as AI financing expands beyond corporate bonds.",
