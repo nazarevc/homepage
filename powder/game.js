@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 14;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 15;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -629,10 +629,12 @@
     stripe: new T.MeshLambertMaterial({ map: tex(8, 32, function (g) { g.fillStyle = '#f4f6f8'; g.fillRect(0, 0, 8, 32); g.fillStyle = '#d6453d'; for (var i = 0; i < 4; i++) g.fillRect(0, i * 8, 8, 4); }) }) }; X.stripe.emissive = new T.Color(0x3a3a3a); X.stripe.emissiveMap = X.stripe.map;
   // Holly, an elf from the workshop
   sk = skin(); var tE = sk[0], hE = sk[1];
-  lathe(tE, Q.green, [[0.262, -0.13], [0.255, -0.08], [0.2, 0.02], [0.155, 0.1], [0.13, 0.17], [0.128, 0.23], [0.145, 0.31], [0.165, 0.4], [0.16, 0.48], [0.12, 0.54], [0.06, 0.59]], 0.01, 0.82, 1);   // a tunic dress, in one smooth piece
-  part(new T.CylinderGeometry(0.262, 0.268, 0.04, 22), Q.white, 0.01, -0.135, 0, tE).scale.x = 0.82; part(new T.CylinderGeometry(0.134, 0.14, 0.045, 20), Q.red, 0.01, 0.15, 0, tE).scale.x = 0.84; part(new T.BoxGeometry(0.025, 0.06, 0.07), Q.gold, 0.123, 0.15, 0, tE);
-  P(tE, Q.green, 0.02, 0.5, 0.185, 0.062); P(tE, Q.green, 0.02, 0.5, -0.185, 0.062); C(tE, Q.white, 0.07, 0.1, 0.045, 0.02, 0.575, 0, 18); C(tE, Q.skin, 0.045, 0.05, 0.12, 0.03, 0.62, 0, 12);
-  P(tE, Q.gold, 0.125, 0.46, 0, 0.018); P(tE, Q.gold, 0.132, 0.38, 0, 0.018); P(tE, Q.gold, 0.122, 0.3, 0, 0.018);
+  lathe(tE, Q.skin, [[0.13, -0.02], [0.16, 0.05], [0.15, 0.13], [0.125, 0.2], [0.122, 0.26], [0.14, 0.33], [0.16, 0.41], [0.155, 0.48], [0.12, 0.54], [0.06, 0.59]], 0.01, 0.82, 1);   // Holly: a short festive two-piece, bare at the waist
+  P(tE, Q.green, 0.01, 0, 0, 0.14, 0.1, 0.17);
+  lathe(tE, Q.green, [[0.255, -0.1], [0.245, -0.07], [0.2, 0.03], [0.168, 0.13]], 0.01, 0.84, 1.02); part(new T.CylinderGeometry(0.256, 0.262, 0.04, 22), Q.white, 0.01, -0.105, 0, tE).scale.set(0.84, 1, 1.02);
+  part(new T.CylinderGeometry(0.168, 0.172, 0.04, 20), Q.red, 0.01, 0.13, 0, tE).scale.x = 0.84; part(new T.BoxGeometry(0.025, 0.055, 0.065), Q.gold, 0.152, 0.13, 0, tE);
+  lathe(tE, Q.green, [[0.15, 0.32], [0.17, 0.4], [0.166, 0.46], [0.158, 0.49]], 0.012, 0.86, 1.02); part(new T.CylinderGeometry(0.152, 0.148, 0.035, 20), Q.white, 0.012, 0.315, 0, tE).scale.x = 0.86; part(new T.CylinderGeometry(0.16, 0.162, 0.035, 20), Q.white, 0.012, 0.495, 0, tE).scale.x = 0.86;
+  C(tE, Q.skin, 0.045, 0.05, 0.12, 0.03, 0.62, 0, 12); C(tE, Q.red, 0.05, 0.052, 0.025, 0.03, 0.615, 0, 12); P(tE, Q.gold, 0.08, 0.6, 0, 0.018);
   P(hE, Q.skin, 0, 0, 0, 0.135, 0.15, 0.135); P(hE, X.hair, -0.03, 0.01, 0, 0.14, 0.155, 0.15); P(hE, Q.skin, 0.137, -0.012, 0, 0.018); P(hE, X.lip, 0.124, -0.066, 0, 0.02, 0.014, 0.036);
   P(hE, X.hair, -0.16, -0.04, 0, 0.07); P(hE, X.hair, -0.2, -0.16, 0, 0.06, 0.1, 0.06); P(hE, X.hair, -0.21, -0.3, 0, 0.045, 0.09, 0.045); P(hE, Q.red, -0.13, 0, 0, 0.045);
   [-1, 1].forEach(function (sd) {
@@ -667,15 +669,15 @@
   var blob = part(jointGeo, Q.snow, 0, 0.3, 0, body);            // his lower ball: it squashes when he crouches
   var RIDERS = [
     { n: 'Santa', t: tS, h: hS, k: 1.15, leg: Q.red, lr: 1, boot: Q.dark, fur: Q.white, arm: Q.red, ar: 1, cuff: Q.white, hand: Q.dark, shW: 0.21 },
-    { n: 'Holly', t: tE, h: hE, k: 1.1, leg: X.stripe, lr: 0.78, boot: Q.green, fur: Q.white, arm: Q.green, ar: 0.74, cuff: Q.white, hand: Q.red, shW: 0.19 },
+    { n: 'Holly', t: tE, h: hE, k: 1.1, leg: Q.skin, leg2: X.stripe, lr: 0.78, boot: Q.green, fur: Q.white, arm: Q.skin, arm2: Q.red, ar: 0.74, cuff: Q.white, hand: Q.red, shW: 0.19 },
     { n: 'Krampus', t: tK, h: hK, k: 1.22, leg: X.fur, lr: 1.1, boot: Q.dark, fur: X.fur2, arm: X.fur, ar: 1.12, cuff: X.fur2, hand: Q.dark, shW: 0.25 },
     { n: 'Frostwick', t: tW, h: hW, k: 1.12, leg: Q.snow, lr: 1, boot: Q.dark, fur: Q.snow, arm: Q.wood, ar: 0.36, cuff: null, hand: Q.red, shW: 0.22, blob: 1 }
   ], who = 0, RD = RIDERS[0];
   try { who = clamp(parseInt(localStorage.getItem('nz-powder-rider'), 10) || 0, 0, 3); } catch (e) {}
   function setRider(i) {
     who = i; RD = RIDERS[i]; RIDERS.forEach(function (r) { r.t.visible = r.h.visible = r === RD; }); spin.scale.setScalar(RD.k); blob.visible = !!RD.blob;
-    legs.forEach(function (L) { L.thigh.material = L.shin.material = L.knee.material = RD.leg; L.boot.material = RD.boot; L.fur.material = RD.fur; L.thigh.scale.x = L.thigh.scale.z = 0.085 * RD.lr; L.shin.scale.x = L.shin.scale.z = 0.075 * RD.lr; L.knee.scale.setScalar(0.085 * RD.lr); L.thigh.visible = L.shin.visible = L.knee.visible = L.fur.visible = L.boot.visible = !RD.blob; });
-    arms.forEach(function (A) { A.up.material = A.fore.material = RD.arm; A.cuff.visible = !!RD.cuff; if (RD.cuff) A.cuff.material = RD.cuff; A.hand.material = RD.hand; A.sho.material = RD.arm; A.sho.scale.setScalar(Math.max(0.03, 0.082 * RD.ar)); A.up.scale.x = A.up.scale.z = 0.065 * RD.ar; A.fore.scale.x = A.fore.scale.z = 0.058 * RD.ar; A.cuff.scale.setScalar(0.07 * Math.max(0.8, RD.ar)); });
+    legs.forEach(function (L) { L.thigh.material = RD.leg; L.shin.material = L.knee.material = RD.leg2 || RD.leg; L.boot.material = RD.boot; L.fur.material = RD.fur; L.thigh.scale.x = L.thigh.scale.z = 0.085 * RD.lr; L.shin.scale.x = L.shin.scale.z = 0.075 * RD.lr; L.knee.scale.setScalar(0.085 * RD.lr); L.thigh.visible = L.shin.visible = L.knee.visible = L.fur.visible = L.boot.visible = !RD.blob; });
+    arms.forEach(function (A) { A.up.material = RD.arm; A.fore.material = RD.arm2 || RD.arm; A.cuff.visible = !!RD.cuff; if (RD.cuff) A.cuff.material = RD.cuff; A.hand.material = RD.hand; A.sho.material = RD.arm; A.sho.scale.setScalar(Math.max(0.03, 0.082 * RD.ar)); A.up.scale.x = A.up.scale.z = 0.065 * RD.ar; A.fore.scale.x = A.fore.scale.z = 0.058 * RD.ar; A.cuff.scale.setScalar(0.07 * Math.max(0.8, RD.ar)); });
     try { localStorage.setItem('nz-powder-rider', String(i)); } catch (e) {}
     var bs = el('riders'); if (bs) [].forEach.call(bs.children, function (b, j) { b.className = j === i ? 'on' : ''; });
   }
