@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 26;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 27;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -114,12 +114,17 @@
   })();
 
   // ================= The course =================
-  var LEN = 3040, FINISH = 2900, STEP = 2, N = LEN / STEP + 1, PAR = 125;
+  // Two mountains. 0: Lantern Village, at night. 1: Bluebird Ridge, by day: steeper between the drops, wider, and the bends run the other way.
+  // The world is built once, so a change of mountain loads the page again.
+  var MT = 0; try { if (localStorage.getItem('nz-powder-mt') === '1') MT = 1; } catch (e) {}
+  (function (m) { if (m) MT = +m[1]; })(/[?&]mt=([01])/.exec(location.search));
+  var LEN = 3040, FINISH = 2900, STEP = 2, N = LEN / STEP + 1, PAR = MT ? 118 : 125;
   // [from, slope]: how steep the hill is from this point on (drop per metre).
   var SLOPES = [[0, 0.34], [150, 0.41], [396, 0.71], [520, 0.35], [800, 0.69], [900, 0.37], [1296, 0.76], [1410, 0.35], [1800, 0.69], [1900, 0.39], [2296, 0.78], [2420, 0.33], [2780, 0.15], [2900, -0.02], [2960, -0.12]];   // 19 to 38 degrees
   // [from, half width of the piste]
   var WIDTHS = [[0, 15], [150, 17], [520, 24], [800, 16], [900, 10], [1290, 20], [1410, 22], [1800, 16], [1900, 19], [2420, 21], [2850, 26]];
-  var SECTIONS = [[0, 'Drop In'], [520, 'Candy Cane Park'], [900, 'Icicle Canyon'], [1410, 'Reindeer Glades'], [1900, 'The Rollers'], [2420, 'Lantern Village']];
+  if (MT) { SLOPES.forEach(function (a) { if (a[0] < 2780 && a[1] < 0.5) a[1] += 0.09; }); WIDTHS.forEach(function (a) { a[1] += a[1] < 14 ? 5 : 3; }); }
+  var SECTIONS = MT ? [[0, 'Drop In'], [520, 'Sugar Bowl'], [900, 'The Narrows'], [1410, 'Larch Meadows'], [1900, 'Whoop Alley'], [2420, 'Bluebird Lodge']] : [[0, 'Drop In'], [520, 'Candy Cane Park'], [900, 'Icicle Canyon'], [1410, 'Reindeer Glades'], [1900, 'The Rollers'], [2420, 'Lantern Village']];
   function stepAt(list, s) { var v = list[0][1]; for (var i = 0; i < list.length; i++) if (s >= list[i][0]) v = list[i][1]; return v; }
   var Hs = new Float32Array(N), Cx = new Float32Array(N), Wd = new Float32Array(N), Sl = new Float32Array(N);
   (function () {
@@ -134,7 +139,7 @@
     for (i = 0; i < N; i++) {
       var s = i * STEP; Hs[i] = h; h -= Sl[i] * STEP;
       var amp = smooth((s - 120) / 200) * (1 - smooth((s - 2700) / 150));
-      Cx[i] = amp * (20 * Math.sin(s / 235) + 9 * Math.sin(s / 97 + 1.3)) + (s > 900 && s < 1290 ? 9 * Math.sin((s - 900) / 62 * Math.PI) * smooth((s - 900) / 40) * smooth((1290 - s) / 40) : 0);
+      Cx[i] = (MT ? -amp * (25 * Math.sin(s / 300 + 0.7) + 7 * Math.sin(s / 118 + 2.1)) : amp * (20 * Math.sin(s / 235) + 9 * Math.sin(s / 97 + 1.3))) + (MT ? -1 : 1) * (s > 900 && s < 1290 ? 9 * Math.sin((s - 900) / 62 * Math.PI) * smooth((s - 900) / 40) * smooth((1290 - s) / 40) : 0);
     }
   })();
   function samp(arr, s) { var f = clamp(s / STEP, 0, N - 1.001), i = f | 0; return arr[i] + (arr[i + 1] - arr[i]) * (f - i); }
@@ -247,12 +252,12 @@
   // ================= The world =================
   var canvas = el('c');
   var renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
-  var FOG = 0x10213c;
-  var scene = new T.Scene(); scene.background = new T.Color(0x050a14); scene.fog = new T.Fog(FOG, 90, 430);
+  var FOG = MT ? 0xb9d3ec : 0x10213c;
+  var scene = new T.Scene(); scene.background = new T.Color(MT ? 0x8fbbe8 : 0x050a14); scene.fog = new T.Fog(FOG, 90, 430);
   var camera = new T.PerspectiveCamera(64, 1, 0.3, 4000);
-  scene.add(new T.HemisphereLight(0xa9c4ff, 0x1c2a44, 0.46));
+  scene.add(MT ? new T.HemisphereLight(0xcfe2ff, 0x7f93b0, 0.6) : new T.HemisphereLight(0xa9c4ff, 0x1c2a44, 0.46));
   // The moon is the one hard light. It throws shadows over the ground near the rider.
-  var moonLight = new T.DirectionalLight(0xe6eeff, 0.92); scene.add(moonLight); scene.add(moonLight.target);
+  var moonLight = new T.DirectionalLight(MT ? 0xfff1d8 : 0xe6eeff, MT ? 0.78 : 0.92); scene.add(moonLight); scene.add(moonLight.target);
   var MOON = new T.Vector3(-0.56, 0.6, -0.5).normalize(), SHADOWS = !/[?&]noshadow/.test(location.search);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; moonLight.castShadow = SHADOWS;
   (function (sh) { var m = coarse ? 1024 : 2048; sh.mapSize.set(m, m); sh.camera.left = -58; sh.camera.right = 58; sh.camera.top = 58; sh.camera.bottom = -58; sh.camera.near = 20; sh.camera.far = 420; sh.bias = -0.0012; sh.normalBias = 0.35; sh.camera.updateProjectionMatrix(); })(moonLight.shadow);
@@ -267,22 +272,22 @@
   var back = new T.Group(); scene.add(back);
   var auroras = [];
   (function () {
-    var g = new T.SphereGeometry(2400, 24, 16), col = [], p = g.attributes.position, top = new T.Color(0x040812), mid = new T.Color(0x0b1830), low = new T.Color(FOG), c = new T.Color();
+    var g = new T.SphereGeometry(2400, 24, 16), col = [], p = g.attributes.position, top = new T.Color(MT ? 0x1f5fb8 : 0x040812), mid = new T.Color(MT ? 0x6fa8e2 : 0x0b1830), low = new T.Color(FOG), c = new T.Color();
     for (var i = 0; i < p.count; i++) { var t = p.getY(i) / 2400; if (t > 0.12) c.copy(mid).lerp(top, smooth((t - 0.12) / 0.6)); else c.copy(low).lerp(mid, smooth((t + 0.1) / 0.22)); col.push(c.r, c.g, c.b); }
     g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
     back.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, fog: false, depthWrite: false })));
     var sp = []; for (i = 0; i < 900; i++) { var a = Math.random() * 6.283, e = Math.random() * 1.3 + 0.08, r = 2200; sp.push(r * Math.cos(e) * Math.cos(a), r * Math.sin(e), r * Math.cos(e) * Math.sin(a)); }
     var sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(sp, 3));
-    back.add(new T.Points(sg, new T.PointsMaterial({ color: 0xd6e4ff, size: 1.7, sizeAttenuation: false, fog: false, depthWrite: false })));
-    var moon = new T.Mesh(new T.CircleGeometry(70, 40), bas(0xf3f5e8, { fog: false })); moon.position.set(-620, 900, -1900); moon.lookAt(0, 0, 0); back.add(moon);
-    var halo = new T.Mesh(new T.CircleGeometry(190, 40), bas(0x9fc0ff, { fog: false, transparent: true, opacity: 0.1, depthWrite: false })); halo.position.set(-615, 893, -1880); halo.lookAt(0, 0, 0); back.add(halo);
+    if (!MT) back.add(new T.Points(sg, new T.PointsMaterial({ color: 0xd6e4ff, size: 1.7, sizeAttenuation: false, fog: false, depthWrite: false })));
+    var moon = new T.Mesh(new T.CircleGeometry(MT ? 52 : 70, 40), bas(MT ? 0xfffdf0 : 0xf3f5e8, { fog: false })); moon.position.set(-620, 900, -1900); moon.lookAt(0, 0, 0); back.add(moon);
+    var halo = new T.Mesh(new T.CircleGeometry(190, 40), bas(MT ? 0xfff3c8 : 0x9fc0ff, { fog: false, transparent: true, opacity: MT ? 0.32 : 0.1, depthWrite: false })); halo.position.set(-615, 893, -1880); halo.lookAt(0, 0, 0); back.add(halo);
     // Aurora: three curtains of light.
     [[0x4dffb4, 1500, 0.2, 560], [0x58c8ff, 1750, -0.5, 700], [0xb07bff, 1650, 0.9, 480]].forEach(function (a, n) {
       var t = tex(256, 128, function (g, w, h) {
         for (var x = 0; x < w; x++) { var k = 0.35 + 0.65 * Math.pow(Math.abs(Math.sin(x * 0.06 + n) * Math.sin(x * 0.023 + n * 2)), 0.7); var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.55, 'rgba(255,255,255,' + 0.5 * k + ')'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x, 0, 1, h); }
       }, 1, 1); t.wrapS = T.RepeatWrapping;
       var m = new T.Mesh(new T.CylinderGeometry(a[1], a[1], a[3], 40, 1, true, Math.PI * 0.62 + a[2], Math.PI * 0.75), new T.MeshBasicMaterial({ map: t, color: a[0], transparent: true, opacity: 0.5, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false, depthWrite: false }));
-      m.position.y = 560 + n * 90; back.add(m); auroras.push(m);
+      m.position.y = 560 + n * 90; m.visible = !MT; back.add(m); auroras.push(m);
     });
     // Far ranges: jagged ridgelines, moonlit snow up high, dark forest below.
     function ridge(rad, low, high, seed, snowC, rockC, baseC) {
@@ -299,9 +304,8 @@
       var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx);
       back.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, fog: false })));
     }
-    ridge(2050, 100, 560, 7, 0x8fa9cf, 0x1a2c4c, 0x0b1830);
-    ridge(1650, 10, 330, 19, 0x53709c, 0x0f2038, 0x0a1628);
-    ridge(1250, -80, 150, 31, 0x1a2f4c, 0x0b1a2e, 0x091424);
+    if (MT) { ridge(2050, 100, 560, 43, 0xffffff, 0x8fa5c4, 0xa9c2e0); ridge(1650, 10, 330, 57, 0xf2f7ff, 0x6f87a8, 0x8ea9c8); ridge(1250, -80, 150, 71, 0xdfeaf6, 0x3f5a4e, 0x6f8a96); }
+    else { ridge(2050, 100, 560, 7, 0x8fa9cf, 0x1a2c4c, 0x0b1830); ridge(1650, 10, 330, 19, 0x53709c, 0x0f2038, 0x0a1628); ridge(1250, -80, 150, 31, 0x1a2f4c, 0x0b1a2e, 0x091424); }
   })();
 
   // Snow surface, in pieces.
@@ -1033,6 +1037,7 @@
   // ================= Events and rivals =================
   // Two events on the same mountain. Race: top to bottom against three rivals. Big Air: three tries at the three big gaps.
   var MODES = ['race', 'air', 'gifts'], mode = 'race'; try { var m0 = localStorage.getItem('nz-powder-mode'); if (MODES.indexOf(m0) >= 0) mode = m0; } catch (e) {}
+  [].forEach.call(document.querySelectorAll('#mts button'), function (b, j) { b.className = j === MT ? 'on' : ''; b.addEventListener('click', function () { if (j === MT || state === 'play') return; try { localStorage.setItem('nz-powder-mt', String(j)); } catch (e) {} location.replace(location.pathname + '?mt=' + j); }); });
   function setMode(m) {
     mode = m; try { localStorage.setItem('nz-powder-mode', m); } catch (e) {}
     var bs = el('modes'); if (bs) [].forEach.call(bs.children, function (b, j) { b.className = MODES[j] === m ? 'on' : ''; });
@@ -1051,7 +1056,8 @@
     tt.visible = hh.visible = true; hh.position.set(0.03, 0.72, 0); hh.rotation.y = 0.9; h.add(tt); h.add(hh); f.add(h); return g;
   }
   var RIV = [{ n: 'Krampus', T: 80, A: 5, L: 150, ph: 0.6, o: -3.5, mean: 0.9 }, { n: 'Frostwick', T: 86, A: 6, L: 120, ph: 2.1, o: 3.5, mean: 0.5 }, { n: 'Pip the penguin', T: 92, A: 4, L: 95, ph: 4, o: 7, mean: 0.3 }];
-  (function () { var T0 = 0, q; for (q = 8; q < FINISH; q += 2) T0 += 2 / Math.max(8, samp(Vn, q)); RIV.forEach(function (r, i) { r.pace = T0 / r.T; r.g = casts(rivalFig(i)); r.g.visible = false; scene.add(r.g); }); })();
+  (function () { var T0 = 0, q; for (q = 8; q < FINISH; q += 2) T0 += 2 / Math.max(8, samp(Vn, q)); RIV.forEach(function (r, i) { r.pace = 91.83 / r.T;                                     // 91.83: the plain ride time of the night mountain, so rivals are as much faster by day as the hill is
+    r.g = casts(rivalFig(i)); r.g.visible = false; scene.add(r.g); }); })();
   if (el('modes')) [].forEach.call(el('modes').children, function (b, j) { b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state !== 'play') setMode(MODES[j]); }); });
   setMode(mode);
   function rivalsReset() { RIV.forEach(function (r, i) { r.s = 9 + i * 2.5; r.v = 11; r.vy = 0; r.push = 0; r.pv = 0; r.down = 0; r.safe = 0; r.wind = 0; r.arm = 0; r.off0 = r.o; r.dOff = 0; r.x = cx(r.s) + r.o; r.y = ground(cx(r.s) + r.o, r.s); r.gy0 = r.y; r.done = 0; r.ahead = true; r.g.visible = mode === 'race'; }); }
@@ -1097,7 +1103,8 @@
   function place() { var p = 1; RIV.forEach(function (r) { if (r.done || r.s > s) p++; }); return p; }
   var myPlace = 0, PLACE_PTS = [0, 10000, 5000, 2000, 0];
   // Ghost: your fastest race on this phone, as a pale rider on the same clock.
-  var ghost = null, ghostRec = [], ghostNew = false, GKEY = 'nz-powder-ghost';
+  var AKEY = 'nz-powder-air-best' + (MT ? '-day' : '');
+  var ghost = null, ghostRec = [], ghostNew = false, GKEY = 'nz-powder-ghost' + (MT ? '-day' : '');
   try { ghost = JSON.parse(localStorage.getItem(GKEY) || 'null'); if (!ghost || !ghost.p || ghost.p.length < 30) ghost = null; } catch (e) { ghost = null; }
   var ghostFig = new T.Group(), ghostMat = new T.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.3, depthWrite: false });
   part(new T.BoxGeometry(0.3, 0.04, 1.3), ghostMat, 0, 0.04, 0, ghostFig); part(new T.CylinderGeometry(0.2, 0.26, 0.95, 10), ghostMat, 0.03, 0.75, 0, ghostFig).rotation.z = -0.25; part(new T.SphereGeometry(0.2, 12, 8), ghostMat, 0.16, 1.42, 0, ghostFig);
@@ -1167,13 +1174,13 @@
   function sheet() {
     var air = mode === 'air', bonus = air ? 0 : Math.max(0, Math.round((PAR - time) * 250)), total = score + bonus, rows;
     el('title').textContent = air ? 'Big Air' : myPlace === 1 ? 'You win' : time < 104 ? 'Sleigh fast' : 'Run complete'; el('intro').hidden = true;
-    if (air) { rows = ev.res.map(function (r) { return [r.n + ', ' + Math.round(r.h) + ' m high', fmt(r.p)]; }); var ab = 0; try { ab = +localStorage.getItem('nz-powder-air-best') || 0; if (total > ab) localStorage.setItem('nz-powder-air-best', String(total)); } catch (e) {} rows.push(['Your best Big Air', fmt(Math.max(ab, total))], ['Total', fmt(total)]); }
+    if (air) { rows = ev.res.map(function (r) { return [r.n + ', ' + Math.round(r.h) + ' m high', fmt(r.p)]; }); var ab = 0; try { ab = +localStorage.getItem(AKEY) || 0; if (total > ab) localStorage.setItem(AKEY, String(total)); } catch (e) {} rows.push(['Your best Big Air', fmt(Math.max(ab, total))], ['Total', fmt(total)]); }
     else rows = (myPlace ? [['Place', ord(myPlace) + ' of 4' + (PLACE_PTS[myPlace] ? ', +' + fmt(PLACE_PTS[myPlace]) : '')], ['Tricks, presents and place', fmt(score)], ['Time', mmss(time) + (ghostNew ? ', your best' : '')], ['Your best time', ghost ? mmss(ghost.t) : mmss(time)]] : [['Tricks and presents', fmt(score)], ['Time', mmss(time)]]).concat([['Time bonus', '+' + fmt(bonus)], ['Best combo', fmt(bestCombo)], ['Presents', giftsGot + ' of ' + gifts.length], ['Wipeouts', wipes], ['Total', fmt(total)]]);
     var sh = el('sheet'); sh.textContent = ''; rows.forEach(function (r) { var d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = r[0]; b.textContent = r[1]; d.appendChild(a); d.appendChild(b); sh.appendChild(d); });
     sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; el('go').textContent = 'Ride again'; el('panel').hidden = false; el('dare').hidden = true; offerShare(total); if (!air) record(total);
   }
   function start() {
-    audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [] }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? 'Lantern Village is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
+    audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [] }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
   }
   var secI = 0;
 
@@ -1264,8 +1271,8 @@
     auroras.forEach(function (m, i) { m.material.map.offset.x = clock * 0.008 * (i + 1); m.material.opacity = (santa > 0 ? 0.8 : 0.42) + 0.12 * Math.sin(clock * 0.5 + i * 2); });
     for (var i = 0; i < chunks.length; i++) { var c = chunks[i]; c.o.visible = c.b > s - 50 && c.a < s + 450; }
     yetiArm.rotation.z = Math.abs(s - YS) < 160 ? 0.5 + Math.sin(clock * 6) * 0.45 : 2.2; gold.rotation.y = clock * 1.4; gold.position.y = base(GX, GS) + 1.7 + Math.sin(clock * 2) * 0.2;
-    var st = (clock % 47) / 47; skySleigh.position.set(-1500 + st * 9 * 1900, 905 + Math.sin(st * 28) * 12, -1880); skySleigh.visible = st < 1 / 9;      // one crossing every 47 seconds
-    var sh = (clock % 13) / 0.7; star.material.opacity = sh < 1 ? Math.sin(sh * Math.PI) * 0.8 : 0; if (sh < 1) { var sn = Math.floor(clock / 13); star.position.set(-900 + (sn * 577) % 1800 - sh * 260, 1250 + (sn * 131) % 400 - sh * 140, -1700); }
+    var st = (clock % 47) / 47; skySleigh.position.set(-1500 + st * 9 * 1900, 905 + Math.sin(st * 28) * 12, -1880); skySleigh.visible = st < 1 / 9 && !MT;      // one crossing every 47 seconds
+    var sh = (clock % 13) / 0.7; star.material.opacity = sh < 1 && !MT ? Math.sin(sh * Math.PI) * 0.8 : 0; if (sh < 1) { var sn = Math.floor(clock / 13); star.position.set(-900 + (sn * 577) % 1800 - sh * 260, 1250 + (sn * 131) % 400 - sh * 140, -1700); }
     crowd.forEach(function (m, i) { if (m.visible) m.position.y = Math.abs(Math.sin(clock * 7 + i)) * 0.22; });
     for (i = 0; i < gifts.length; i++) { var g = gifts[i]; if (g.s > s - 20 && g.s < s + 420) placeGift(i, clock); } giftMesh.instanceMatrix.needsUpdate = true;
     // particles
