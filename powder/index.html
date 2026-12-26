@@ -44,6 +44,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .chain .sum{font-weight:700;font-size:26px;font-feature-settings:"tnum"}
 .chain .sum em{font-style:normal;color:var(--gold)}
 .chain.bank .sum{color:var(--gold)}
+.chain .cbar{width:120px;height:3px;margin:4px auto 0;background:rgba(255,255,255,.16);border-radius:2px;overflow:hidden}
+.chain .cbar i{display:block;height:100%;width:0;background:var(--gold)}
 .chain.lost .sum{color:#e0736c;text-decoration:line-through}
 .toast{position:fixed;left:0;right:0;top:19%;text-align:center;z-index:3;pointer-events:none;font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:clamp(26px,6vw,44px);opacity:0;transition:opacity .25s;text-shadow:0 2px 14px rgba(0,0,0,.6)}
 .toast small{display:block;font-family:Manrope,system-ui,sans-serif;font-size:15px;color:#cfe6fa;margin-top:.25em}
@@ -95,7 +97,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   <div class="hud"><b id="score">0</b><span id="time">0:00.0</span> &middot; <span id="kmh">0</span> km/h<div class="meter" id="meter"><i></i></div><div id="place" style="font-size:13px;margin-top:5px;color:#c9d3df"></div></div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="chain" id="chain"><div class="names" id="cnames"></div><div class="sum" id="csum"></div></div>
+<div class="chain" id="chain"><div class="names" id="cnames"></div><div class="sum" id="csum"></div><div class="cbar"><i id="cbar"></i></div></div>
 <div class="pads" id="pads">
   <div class="stick" id="stick"><i id="knob"></i></div>
   <button id="bBoost">Boost</button><button id="bGrab">Grab</button><button id="bJump">Jump</button>
@@ -121,6 +123,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 </div>
 <div class="load" id="load">Building the mountain</div>
 <script src="three.min.js"></script>
-<script src="game.js?v=25"></script>
+<script src="game.js?v=26"></script>
 </body>
 </html>

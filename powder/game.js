@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 25;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 26;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -871,6 +871,7 @@
     if (el('place')) el('place').textContent = state !== 'play' ? '' : mode === 'air' ? 'Jump ' + Math.min(3, ev.i + 1) + ' of 3' : mode === 'gifts' ? giftsGot + ' presents' : ord(place()) + ' of 4';
     el('prog').style.width = clamp(s / FINISH * 100, 0, 100) + '%'; el('bBoost').className = (pad.boost ? 'down ' : '') + (meter > 0.05 || santa > 0 ? 'ready' : '');
   }
+  var CHAIN_T = 2.6;
   function chainSum() { var t = 0; chain.concat(airTricks).forEach(function (c) { t += c.pts; }); return t; }
   function showChain(cls, text) {
     var all = chain.concat(airTricks), c = el('chain');
@@ -897,8 +898,10 @@
   }
   var GRABS = { '': ['Mitten Grab', 250], l: ['Tinsel Grab', 300], r: ['Mistletoe Grab', 300], u: ['Star Topper', 350], d: ['Stocking Stuffer', 350] };
   var UBERS = { '': ['Sleigh Ride', 1600], l: ['Reindeer Games', 1800], r: ['Reindeer Games', 1800], u: ['Chimney Dive', 2000], d: ['Chimney Dive', 2000] };
+  var SIGS = ['Midnight Delivery', 'Tinsel Twister', 'Birch Switch', 'Meltdown'];                  // one per rider: Grab while you hold Boost, in the air
   function endGrab() {
     if (!grab) return; grab = false;
+    if (grabKind.charAt(0) === 'G') { if (grabT >= 0.4) addTrick(airTricks, 'G', SIGS[who] || SIGS[0], 2600 + grabT * 1800); return; }
     if (grabT >= 0.25) { var uber = grabKind.charAt(0) === 'U', k = grabKind.slice(1), d = (uber ? UBERS : GRABS)[k]; addTrick(airTricks, grabKind, d[0], d[1] + grabT * (uber ? 1400 : 600)); }
   }
   function rotTricks() {                                      // spins and flips of this air, counted at the end
@@ -911,9 +914,11 @@
   function takeoff() { grounded = false; airT = 0; airH = 0; yaw = 0; pitch = 0; gap = null; for (var i = 0; i < gaps.length; i++) if (Math.abs(s - gaps[i].s) < 6) gap = gaps[i]; }
   function closeAir() {                                       // a clean end to an air: move its tricks into the chain
     endGrab(); rotTricks();
+    var kinds = {}; airTricks.forEach(function (t) { var c = t.key.charAt(0); kinds[c === 'S' ? 's' : c === 'B' || c === 'F' ? 'f' : c === 'N' || c === 'U' || c === 'G' ? 'g' : 'o'] = 1; }); var nk = (kinds.s || 0) + (kinds.f || 0) + (kinds.g || 0);
+    if (nk === 3) addTrick(airTricks, 'mix3', 'Full Stocking', 1500); else if (nk === 2) addTrick(airTricks, 'mix2', kinds.g ? 'Gift Wrapped' : 'Corkscrew', 500);
     if (airT > 2) addTrick(airTricks, 'air', 'Big Air', Math.round(airT * 180));
     if (gap && s > gap.far) addTrick(airTricks, 'gap' + gap.s, gap.name + ' Gap', 700);
-    gap = null; chain = chain.concat(airTricks); airTricks = []; chainT = 1.5; showChain();
+    gap = null; chain = chain.concat(airTricks); airTricks = []; chainT = CHAIN_T; showChain();
   }
   function land() {
     var slp = ground(x, s + 0.5) - ground(x, s - 0.5), vn = -(vy - slp * v) / Math.sqrt(1 + slp * slp), hard = clamp((vn - 5) / 11, 0, 1);   // vn: how fast he meets the snow, square on
@@ -924,6 +929,7 @@
     if (airT > 0.25) {
       var skew = Math.abs(yaw - Math.round(yaw / 180) * 180) / 58;                                   // board not yet in line with the way he travels
       sp *= 1 - 0.16 * hard * hard - 0.14 * skew; landT = Math.max(landT, 0.35 + hard * 0.65);
+      if (skew > 0.6 && chain.length) { chain.forEach(function (t) { t.pts = Math.round(t.pts / 2); }); toast('Sketchy landing', 'The chain is cut in half', 'bad'); }
       S.land(hard); shake = Math.max(shake, hard * 0.6); puff(x, y + 0.2, -s, 8 + hard * 22, 4 + hard * 4);
     }
     closeAir();
@@ -937,7 +943,7 @@
     if (rail) { var rsl = (railY(rail, s + 0.5) - railY(rail, s - 0.5)); rail = null; railLock = 0.6; sp += gain; v = sp; vy = rsl * v + pow + 0.8; vx = bendAt(x, s) * v + inp.sx * 5; takeoff(); addGrind(); crouchS = 1; S.jump(); return; }
     if (grounded || airT < 0.12) { vy += pow; if (grounded) { sp += gain; v *= kk; vx *= kk; } takeoff(); crouchS = 1; S.jump(); }
   }
-  function addGrind() { if (grindT > 0.2) addTrick(chain, 'G' + grindEntry, grindEntry === 2 ? 'Candy Cane Boardslide' : 'Candy Cane Grind', 100 + grindT * 300); grindT = 0; chainT = 1.5; }
+  function addGrind() { if (grindT > 0.2) addTrick(chain, 'G' + grindEntry, grindEntry === 2 ? 'Candy Cane Boardslide' : 'Candy Cane Grind', 100 + grindT * 300); grindT = 0; chainT = CHAIN_T; }
   function readInput() {
     if (bot) { var b = bot(); inp.sx = b.sx || 0; inp.sy = b.sy || 0; inp.jump = !!b.jump; inp.grab = !!b.grab; inp.boost = !!b.boost; return; }
     var L = keys.ArrowLeft || keys.a, Rk = keys.ArrowRight || keys.d, U = keys.ArrowUp || keys.w, D = keys.ArrowDown || keys.s;
@@ -988,7 +994,8 @@
         if (brk > 0.3) puff(x, y + 0.1, -s - 0.3, brk * 5, 2 + sp * 0.12, 0, -(2 + sp * 0.3));
       }
       if (grounded && live) for (var ri = 0; ri < rails.length; ri++) { var r0 = rails[ri]; if (s >= r0.s0 && s <= r0.s0 + 9 && Math.abs(x - railX(r0, s)) < 1.5) { rail = r0; grounded = false; grindEntry = 1; grindT = 0; airT = 0; yaw = 0; pitch = 0; S.rail(); break; } }
-      if (chain.length && !rail) { chainT -= dt; if (chainT <= 0) bank(); }
+      if (chain.length && !rail) { if (grounded) chainT -= dt; if (chainT <= 0) bank(); }
+      el('cbar').style.width = (chain.length && state === 'play' ? clamp(chainT / CHAIN_T, 0, 1) * 100 : 0) + '%';
     } else {
       // In the air nothing steers him: he flies where he was going, and gravity is the only force.
       airT += dt; latA = 0; x += vx * dt; s += v * dt; vy -= G * dt; y += vy * dt;
@@ -996,7 +1003,7 @@
       if (high && live) {
         if (Math.abs(inp.sx) > 0.2) yaw += inp.sx * (santa > 0 ? 500 : 430) * dt; else { var ty = Math.round(yaw / 180) * 180; yaw += clamp(ty - yaw, -260 * dt, 260 * dt); }
         if (Math.abs(inp.sy) > 0.45) pitch += (inp.sy > 0 ? 1 : -1) * (santa > 0 ? 440 : 390) * dt; else { var tp = Math.round(pitch / 360) * 360; if (Math.abs(pitch - tp) > 150) tp = pitch > tp ? tp + 360 : tp - 360; pitch += clamp(tp - pitch, -420 * dt, 420 * dt); }
-        if (inp.grab && !grab) { grab = true; grabT = 0; var k = Math.abs(inp.sy) > 0.5 ? (inp.sy < 0 ? 'u' : 'd') : Math.abs(inp.sx) > 0.5 ? (inp.sx < 0 ? 'l' : 'r') : ''; grabKind = (santa > 0 ? 'U' : 'N') + k; }
+        if (inp.grab && !grab) { grab = true; grabT = 0; var k = Math.abs(inp.sy) > 0.5 ? (inp.sy < 0 ? 'u' : 'd') : Math.abs(inp.sx) > 0.5 ? (inp.sx < 0 ? 'l' : 'r') : ''; grabKind = (santa > 0 ? 'U' : 'N') + k; if (inp.boost && meter >= 0.25) { meter -= 0.25; grabKind = 'G' + (who === 1 ? '' : 'u'); toast(SIGS[who] || SIGS[0], 'Signature move', 'gold'); } }
         if (grab) { if (inp.grab) grabT += dt; else endGrab(); }
       }
       // onto a rail?
@@ -1176,7 +1183,7 @@
     clock += dt;
     var gy = ground(x, s), sl = (ground(x, s + 0.6) - ground(x, s - 0.6)) / 1.2;
     rider.position.set(x, y, -s);
-    var onSnow = grounded || !!rail, playing = state === 'play' || !!rp, dcx = bendAt(x, s), k = grabKind.slice(1), uber = grab && !grounded && grabKind.charAt(0) === 'U';
+    var onSnow = grounded || !!rail, playing = state === 'play' || !!rp, dcx = bendAt(x, s), k = grabKind.slice(1), uber = grab && !grounded && grabKind.charAt(0) !== 'N';
     var leanT = grounded && playing ? clamp(Math.atan(latA / G) * 0.8, -0.62, 0.62) - brk * 0.42 : 0; leanS += (leanT - leanS) * Math.min(1, dt * 9);
     if (tumble > 0 && playing) spin.rotation.set(tumble * 13, tumble * 8, 0);
     else spin.rotation.set((onSnow ? Math.atan(sl) : Math.atan(sl) * 0.3) + pitch * Math.PI / 180,
@@ -1332,8 +1339,8 @@
   button('bJump', 'jump'); button('bGrab', 'grab'); button('bBoost', 'boost');
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   el('keys').innerHTML = coarse
-    ? '<b>Left thumb</b><span>Carve. Up to tuck, down to brake. In the air: spin and flip</span><b>Tilt</b><span>Or lean the phone to steer and spin</span><b>Jump</b><span>Hold to wind up, let go at the lip</span><b>Grab</b><span>Hold in the air. Push the stick for other grabs</span><b>Push</b><span>On the snow the Grab button shoves a rival beside you</span><b>Boost</b><span>Spend the bar. Tricks fill it</span><b>Rails</b><span>Land on a candy cane to grind</span>'
-    : '<b>Arrows</b><span>Carve. Up to tuck, down to brake. In the air: spin and flip</span><b>Space</b><span>Hold to wind up, let go at the lip</span><b>Z</b><span>In the air: grab. On the snow: push a rival beside you</span><b>Shift</b><span>Boost. Tricks fill the bar</span><b>Rails</b><span>Land on a candy cane to grind</span>';
+    ? '<b>Left thumb</b><span>Carve. Up to tuck, down to brake. In the air: spin and flip</span><b>Tilt</b><span>Or lean the phone to steer and spin</span><b>Jump</b><span>Hold to wind up, let go at the lip</span><b>Grab</b><span>Hold in the air. Push the stick for other grabs</span><b>Push</b><span>On the snow the Grab button shoves a rival beside you</span><b>Boost</b><span>Spend the bar. Tricks fill it</span><b>Signature</b><span>Hold Boost, then Grab in the air</span><b>Chain</b><span>Land the next trick before the gold bar empties. A fall loses it all</span><b>Rails</b><span>Land on a candy cane to grind</span>'
+    : '<b>Arrows</b><span>Carve. Up to tuck, down to brake. In the air: spin and flip</span><b>Space</b><span>Hold to wind up, let go at the lip</span><b>Z</b><span>In the air: grab. On the snow: push a rival beside you</span><b>Shift</b><span>Boost. Tricks fill the bar</span><b>Shift + Z</b><span>In the air: the signature move of your rider</span><b>Chain</b><span>Land the next trick before the gold bar empties. A fall loses it all</span><b>Rails</b><span>Land on a candy cane to grind</span>';
 
   // Tilt steering: lean the phone left and right. The stick still works and wins while it is held.
   // iPhone asks for leave to read motion, and only inside a tap, so the switch and the start button both ask.
