@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 12;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 13;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -794,14 +794,14 @@
   // Riding is worked out from forces: gravity down the slope, snow friction, air drag, and the grip of the edge.
   var G = 9.81, MU = 0.045, DRAG = 0.0030, DRAG_TUCK = 0.0019, GRIP = 15, HD_MAX = 1.15;
   var x, s, y, v, vx, vy, grounded, rail, steer, yaw, pitch, airT, airH, tumble, safe, meter, santa, score, time, chain, chainT, airTricks, stale, wipes, bestCombo, giftsGot, tricksDone;
-  var charge, charging, grab, grabT, grabKind, grindT, grindEntry, gap, camY, camX, fov, shake, doneT, hinted, clock = 0, lastBank = 0;
+  var railLock = 0, charge, charging, grab, grabT, grabKind, grindT, grindEntry, gap, camY, camX, fov, shake, doneT, hinted, clock = 0, lastBank = 0;
   var lastNI = -1, laneSeen = {};
   var sp, hd, latA, brk, tuck, landT, crouchS, leanS;                 // speed over the snow, heading off the fall line, side force, brake, tuck
   var inp = { sx: 0, sy: 0, jump: false, grab: false, boost: false }, keys = {}, pad = { sx: 0, sy: 0, jump: false, grab: false, boost: false }, bot = null;
   function reset() {
     x = cx(8); s = 8; y = ground(x, s); v = 0; vx = 0; vy = 0; sp = 0; hd = 0; latA = 0; brk = 0; tuck = 0; landT = 0; crouchS = 0.8; leanS = 0; grounded = true; rail = null; steer = 0; yaw = 0; pitch = 0; airT = 0; airH = 0; tumble = 0; safe = 0;
     meter = 0.25; santa = 0; score = 0; time = 0; chain = []; chainT = 0; airTricks = []; stale = {}; wipes = 0; bestCombo = 0; giftsGot = 0; tricksDone = 0;
-    charge = 0; charging = false; grab = false; grabT = 0; grabKind = ''; grindT = 0; gap = null; camY = y; camX = x; fov = 64; shake = 0; doneT = 0; hinted = {};
+    railLock = 0; charge = 0; charging = false; grab = false; grabT = 0; grabKind = ''; grindT = 0; gap = null; camY = y; camX = x; fov = 64; shake = 0; doneT = 0; hinted = {};
     gifts.forEach(function (g) { g.hit = false; }); solids.forEach(function (o) { o.hop = 0; }); lastNI = -1; laneSeen = {}; egg.got = {}; egg.pen = null; egg.men = 0; penguin.visible = false; gold.visible = true; surfLook(); trkClear(); showChain(); hud();
   }
   function toast(big, small, cls) { var t = el('toast'); t.textContent = big; if (small) { var sm = document.createElement('small'); sm.textContent = small; t.appendChild(sm); } t.className = 'toast show ' + (cls || ''); toastT = cls === 'hint' ? 3.2 : 1.6; }
@@ -873,8 +873,11 @@
   function jump() {
     if (state !== 'play' || tumble > 0) return;
     var pow = 3.1 + 2.2 * clamp(charge / 0.5, 0, 1); charge = 0; charging = false;                   // an ollie: 0.5 to 1.7 m of lift
-    if (rail) { rail = null; vy += 4.2; vx = inp.sx * 4; takeoff(); addGrind(); crouchS = 1; S.jump(); return; }
-    if (grounded || airT < 0.12) { vy += pow; takeoff(); crouchS = 1; S.jump(); }
+    var cf = (pow - 3.1) / 2.2, gain = sp < 38 ? 1.4 + 2.4 * cf : 0, kk = (sp + gain) / Math.max(sp, 1);   // an ollie is a push too: 5 to 14 km/h, more with a full wind-up
+    // Off a rail: on a steep rail he is already falling fast with it, so the pop is measured from the rail's own line.
+    // For a moment no rail can catch him, or the same rail took him straight back and the jump did nothing.
+    if (rail) { var rsl = (railY(rail, s + 0.5) - railY(rail, s - 0.5)); rail = null; railLock = 0.6; sp += gain; v = sp; vy = rsl * v + pow + 0.8; vx = bendAt(x, s) * v + inp.sx * 5; takeoff(); addGrind(); crouchS = 1; S.jump(); return; }
+    if (grounded || airT < 0.12) { vy += pow; if (grounded) { sp += gain; v *= kk; vx *= kk; } takeoff(); crouchS = 1; S.jump(); }
   }
   function addGrind() { if (grindT > 0.2) addTrick(chain, 'G' + grindEntry, grindEntry === 2 ? 'Candy Cane Boardslide' : 'Candy Cane Grind', 100 + grindT * 300); grindT = 0; chainT = 1.5; }
   function readInput() {
@@ -939,7 +942,8 @@
         if (grab) { if (inp.grab) grabT += dt; else endGrab(); }
       }
       // onto a rail?
-      if (vy < 14 && live) for (var i = 0; i < rails.length; i++) {
+      if (railLock > 0) railLock -= dt;
+      if (vy < 14 && live && railLock <= 0) for (var i = 0; i < rails.length; i++) {
         var r = rails[i]; if (s < r.s0 || s > r.s1 - 3) continue;
         var ry2 = railY(r, s), rdx = railX(r, s) - x; if (Math.abs(rdx) < 3.2 && y > ry2 - 1 && y < ry2 + 6) x += clamp(rdx, -7 * dt, 7 * dt);   // a rail pulls you in a little
         if (Math.abs(x - railX(r, s)) < 1.5 && y <= ry2 + 0.5 && y >= ry2 - 1.0 && vy * dt <= (railY(r, s + v * dt) - ry2) + 0.6) {
