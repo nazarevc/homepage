@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 9;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 10;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -433,7 +433,7 @@
   })();
   // Other obstacles.
   var ballGeo = new T.SphereGeometry(1, 14, 10), boxGeo = new T.BoxGeometry(1, 1, 1);
-  var M = { snow: lam(0xf2f6fb), dark: lam(0x1b2230), carrot: lam(0xf08a2c), red: lam(0xd6453d), green: lam(0x2f9e6b), blue: lam(0x3b9eda), gold: lam(0xf2c14e), white: lam(0xf4f6f8), skin: lam(0xe9b999), wood: lam(0x6b4a34), pine: lam(0x1d5a44), ice: new T.MeshLambertMaterial({ color: 0x9fdcff, emissive: 0x1d4c70, transparent: true, opacity: 0.9 }) };
+  var M = { snow: lam(0xf2f6fb), dark: lam(0x1b2230), carrot: lam(0xf08a2c), red: lam(0xd6453d), green: lam(0x2f9e6b), blue: lam(0x3b9eda), gold: lam(0xf2c14e), white: lam(0xf4f6f8), skin: lam(0xe9b999), rosy: lam(0xdf8f84), lens: lam(0x6fb6e6), wood: lam(0x6b4a34), pine: lam(0x1d5a44), ice: new T.MeshLambertMaterial({ color: 0x9fdcff, emissive: 0x1d4c70, transparent: true, opacity: 0.9 }) };
   function part(geo, m, x, y, z, parent) { var o = new T.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; }
   solids.forEach(function (o) {
     var g = new T.Group(); g.position.set(o.x, o.y, -o.s);
@@ -583,20 +583,40 @@
   function bone(m, r) { var o = new T.Mesh(limbGeo, m); o.scale.set(r, 1, r); body.add(o); return o; }
   function ball(m, r, sx, sy, sz) { var o = new T.Mesh(jointGeo, m); o.scale.set(r * (sx || 1), r * (sy || 1), r * (sz || 1)); body.add(o); return o; }
   var limbGeo = new T.CylinderGeometry(1, 1, 1, 10), jointGeo = new T.SphereGeometry(1, 14, 10);
-  var legs = [-1, 1].map(function (sd) { return { sd: sd, thigh: bone(M.red, 0.085), shin: bone(M.red, 0.075), knee: ball(M.red, 0.085), boot: ball(M.dark, 0.09, 1.25, 0.95, 1.1), foot: new T.Vector3(), hip: new T.Vector3(), k: new T.Vector3() }; });
+  var legs = [-1, 1].map(function (sd) { return { sd: sd, thigh: bone(M.red, 0.085), shin: bone(M.red, 0.075), knee: ball(M.red, 0.085), boot: ball(M.dark, 0.09, 1.25, 0.95, 1.1), fur: ball(M.white, 0.092, 1, 0.5, 1), foot: new T.Vector3(), hip: new T.Vector3(), k: new T.Vector3() }; });
   var arms = [-1, 1].map(function (sd) { return { sd: sd, up: bone(M.red, 0.065), fore: bone(M.red, 0.058), cuff: ball(M.white, 0.07), hand: ball(M.dark, 0.075), sh: new T.Vector3(), to: new T.Vector3(), now: new T.Vector3(0.1, 1, sd * 0.4), k: new T.Vector3() }; });
   var torso = new T.Group(); body.add(torso);
   part(jointGeo, M.red, 0, 0.02, 0, torso).scale.set(0.19, 0.17, 0.22);
-  part(jointGeo, M.red, 0.02, 0.3, 0, torso).scale.set(0.25, 0.32, 0.27);
-  part(new T.CylinderGeometry(0.245, 0.25, 0.07, 14), M.dark, 0.01, 0.16, 0, torso).scale.z = 1.07; part(new T.BoxGeometry(0.05, 0.09, 0.1), M.gold, 0.25, 0.16, 0, torso);
-  part(new T.CylinderGeometry(0.235, 0.24, 0.06, 14), M.white, 0, 0.03, 0, torso).scale.z = 1.07;
-  part(jointGeo, M.wood, -0.27, 0.36, 0.03, torso).scale.set(0.17, 0.22, 0.19);                       // the sack
-  var head = new T.Group(); head.position.set(0.03, 0.7, 0); torso.add(head);
-  part(jointGeo, M.skin, 0, 0, 0, head).scale.setScalar(0.15);
-  part(jointGeo, M.white, 0.07, -0.08, 0, head).scale.set(0.12, 0.14, 0.13);                          // beard
-  part(new T.BoxGeometry(0.06, 0.07, 0.24), M.dark, 0.13, 0.03, 0, head);                             // goggles
-  part(new T.CylinderGeometry(0.16, 0.165, 0.07, 14), M.white, 0, 0.1, 0, head);
-  part(new T.ConeGeometry(0.15, 0.36, 12), M.red, -0.04, 0.29, 0, head).rotation.z = 0.4; part(jointGeo, M.white, -0.13, 0.43, 0, head).scale.setScalar(0.06);
+  part(jointGeo, M.red, 0.03, 0.3, 0, torso).scale.set(0.265, 0.32, 0.285);                           // the belly
+  part(jointGeo, M.red, 0.01, 0.5, 0, torso).scale.set(0.2, 0.14, 0.27);                              // shoulders
+  part(jointGeo, M.white, 0.075, 0.3, 0, torso).scale.set(0.235, 0.325, 0.045);                       // fur down the front of the coat
+  part(new T.CylinderGeometry(0.262, 0.268, 0.07, 16), M.dark, 0.02, 0.17, 0, torso).scale.z = 1.07; part(new T.BoxGeometry(0.05, 0.1, 0.11), M.gold, 0.275, 0.17, 0, torso); part(new T.BoxGeometry(0.055, 0.05, 0.06), M.dark, 0.278, 0.17, 0, torso);
+  part(new T.CylinderGeometry(0.24, 0.275, 0.15, 16), M.red, 0.01, 0.06, 0, torso).scale.z = 1.07;    // the skirt of the coat
+  part(new T.CylinderGeometry(0.28, 0.285, 0.055, 16), M.white, 0.01, -0.02, 0, torso).scale.z = 1.07;
+  part(new T.CylinderGeometry(0.125, 0.15, 0.07, 14), M.white, 0.03, 0.6, 0, torso);                  // fur collar
+  part(jointGeo, M.wood, -0.28, 0.36, 0.03, torso).scale.set(0.17, 0.22, 0.19);                       // the sack
+  part(new T.CylinderGeometry(0.02, 0.02, 0.3, 6), M.wood, -0.1, 0.52, 0.03, torso).rotation.z = 1.1;
+  var head = new T.Group(); head.position.set(0.03, 0.72, 0); head.rotation.order = 'YZX'; torso.add(head);
+  part(jointGeo, M.skin, 0, 0, 0, head).scale.set(0.15, 0.16, 0.15);
+  part(jointGeo, M.white, -0.04, -0.02, 0, head).scale.set(0.14, 0.14, 0.158);                        // hair
+  [-1, 1].forEach(function (sd) {
+    part(jointGeo, M.skin, 0, 0, sd * 0.15, head).scale.set(0.03, 0.04, 0.02);                        // ears
+    part(jointGeo, M.dark, 0.135, 0.035, sd * 0.052, head).scale.set(0.016, 0.02, 0.018);             // eyes
+    part(jointGeo, M.white, 0.138, 0.072, sd * 0.055, head).scale.set(0.02, 0.014, 0.04);             // brows
+    part(jointGeo, M.rosy, 0.118, -0.02, sd * 0.078, head).scale.set(0.04, 0.036, 0.04);              // cheeks
+    var mo = part(jointGeo, M.white, 0.15, -0.062, sd * 0.045, head); mo.scale.set(0.03, 0.026, 0.058); mo.rotation.x = sd * 0.35;   // mustache
+    part(jointGeo, M.white, 0.05, -0.07, sd * 0.11, head).scale.set(0.07, 0.11, 0.055);               // beard, at the sides
+  });
+  part(jointGeo, M.rosy, 0.153, -0.012, 0, head).scale.set(0.034, 0.032, 0.034);                      // nose
+  part(jointGeo, M.white, 0.085, -0.12, 0, head).scale.set(0.085, 0.1, 0.125);                        // beard
+  part(jointGeo, M.white, 0.11, -0.21, 0, head).scale.set(0.075, 0.1, 0.095);
+  part(jointGeo, M.white, 0.125, -0.29, 0, head).scale.set(0.05, 0.07, 0.06);
+  part(new T.CylinderGeometry(0.16, 0.168, 0.075, 16), M.white, 0, 0.105, 0, head);                   // hat: fur band, a cone that flops over, a bobble
+  part(new T.CylinderGeometry(0.085, 0.155, 0.2, 14), M.red, -0.01, 0.24, 0, head).rotation.z = 0.15;
+  part(new T.ConeGeometry(0.086, 0.26, 12), M.red, -0.12, 0.36, 0, head).rotation.z = 1.25;
+  part(jointGeo, M.white, -0.25, 0.39, 0, head).scale.setScalar(0.06);
+  part(new T.CylinderGeometry(0.172, 0.172, 0.035, 16), M.dark, 0, 0.125, 0, head);                   // goggles, pushed up on the hat
+  part(new T.BoxGeometry(0.05, 0.075, 0.23), M.dark, 0.15, 0.135, 0, head); part(new T.BoxGeometry(0.02, 0.055, 0.2), M.lens, 0.172, 0.135, 0, head);
   var _u = new T.Vector3(), _p = new T.Vector3(), _e = new T.Vector3(), _m = new T.Vector3(), KNEE = new T.Vector3(1, 0.25, 0), ELBOW = new T.Vector3(-0.5, -1, 0);
   function stretch(o, a, b) { _m.subVectors(b, a); var l = _m.length() || 0.001; o.position.addVectors(a, b).multiplyScalar(0.5); o.scale.y = l; o.quaternion.setFromUnitVectors(UP, _m.multiplyScalar(1 / l)); }
   function limb(s1, s2, A, B, l1, l2, bend, K) {              // two bones from A toward B, bent to the side "bend"
@@ -606,6 +626,7 @@
     stretch(s1, A, K); stretch(s2, K, _e); return _e;
   }
   casts(rider);
+  var lookW = 0, glance = 0, nextLook = 5;                     // he looks round at the camera now and then
   // Tracks: the line the board cuts in the snow.
   var TRK = 300, trkP = new Float32Array(TRK * 6), trkGeo = new T.BufferGeometry(), trkLast = null;
   (function () { var idx = []; for (var i = 0; i < TRK - 1; i++) { var a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } trkGeo.setAttribute('position', new T.BufferAttribute(trkP, 3)); trkGeo.setIndex(idx); })();
@@ -658,7 +679,7 @@
     jump: function () { tone(220, 0.16, 'triangle', 0.18, 520); hiss(0.14, 1800, 0.12); },
     land: function (hard) { tone(120, 0.2, 'sine', 0.3 + hard * 0.2, 45); hiss(0.25, 900, 0.16 + hard * 0.1); },
     trick: function (n) { var f = 523 * Math.pow(2, Math.min(n, 12) / 12); tone(f, 0.12, 'square', 0.07); tone(f * 1.5, 0.2, 'square', 0.06, 0, AC && AC.currentTime + 0.07); },
-    bank: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.22, 'triangle', 0.14, 0, AC && AC.currentTime + i * 0.06); }); },
+    bank: function () { glance = 1.5; [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.22, 'triangle', 0.14, 0, AC && AC.currentTime + i * 0.06); }); },
     gift: function () { tone(1320, 0.09, 'sine', 0.12, 1760); },
     crash: function () { hiss(0.5, 300, 0.4, 0, null, 'lowpass'); tone(160, 0.4, 'sawtooth', 0.16, 40); },
     santa: function () { [392, 523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.3, 'square', 0.08, 0, AC && AC.currentTime + i * 0.07); }); },
@@ -900,15 +921,23 @@
     cT -= Math.max(0, landT) * 0.34; crouchS += (clamp(cT, 0.42, 1) - crouchS) * Math.min(1, dt * (cT > crouchS ? 9 : 16));
     var heel = Math.max(0, -leanS), hipY = 0.13 + 0.76 * crouchS, hipX = 0.03 - (1 - crouchS) * 0.2 - heel * 0.1 + Math.max(0, leanS) * 0.06;
     var bend = 0.12 + (1 - crouchS) * 1.25 * (1 - Math.max(0, leanS) * 1.1) + tuck * 0.35 + heel * 0.2, twist = onSnow ? 0.35 - tuck * 0.2 : 0.15;
-    torso.position.set(hipX, hipY, 0); torso.rotation.set(0, twist, -bend); head.rotation.set(0, 1.15 - twist, bend * 0.75);
+    if (playing) { glance -= dt; nextLook -= dt; if (nextLook < 0 && grounded && tumble <= 0 && !charging) { glance = 1.6; nextLook = 8 + Math.random() * 7; } }
+    _p.copy(camera.position); torso.worldToLocal(_p).sub(head.position);                              // where the camera is, as his shoulders see it
+    var lyaw = Math.atan2(-_p.z, _p.x), lpit = Math.atan2(_p.y, Math.sqrt(_p.x * _p.x + _p.z * _p.z));
+    var lwant = (playing ? (glance > 0 && tumble <= 0 && !(grab && !grounded) ? 1 : 0) : 1) * clamp((2.5 - Math.abs(lyaw)) / 0.5, 0, 1);
+    lookW += (lwant - lookW) * Math.min(1, dt * (lwant > lookW ? 7 : 5)); var lw = smooth(lookW);
+    twist = lerp(twist, clamp(lyaw * 0.35, -0.5, 0.5), lw * (playing ? 1 : 0.5));
+    torso.position.set(hipX, hipY, 0); torso.rotation.set(0, twist, -bend);
+    head.rotation.set(0, lerp(1.15 - twist, clamp(lyaw, -1.45, 1.45), lw), lerp(bend * 0.75, clamp(lpit, -0.45, 0.75), lw));
     legs.forEach(function (L) {
       if (uber) L.foot.set(0.12, hipY - 0.5, L.sd * 0.16); else L.foot.set(0, 0.11, L.sd * 0.27).applyEuler(deckG.rotation);
-      L.hip.set(hipX, hipY, L.sd * 0.1); var e = limb(L.thigh, L.shin, L.hip, L.foot, 0.44, 0.44, KNEE, L.k); L.knee.position.copy(L.k); L.boot.position.copy(e); L.boot.position.x += 0.03;
+      L.hip.set(hipX, hipY, L.sd * 0.1); var e = limb(L.thigh, L.shin, L.hip, L.foot, 0.44, 0.44, KNEE, L.k); L.knee.position.copy(L.k); L.boot.position.copy(e); L.boot.position.x += 0.03; L.fur.position.copy(e).lerp(L.k, 0.24);
     });
     arms.forEach(function (A) {
       var sd = A.sd; A.sh.set(0.02, 0.5, sd * 0.21).applyEuler(torso.rotation).add(torso.position);
       if (tumble > 0 && playing) A.to.set(0.2, hipY + 0.6 + Math.sin(clock * 20 + sd) * 0.2, sd * 0.55);
       else if (uber) A.to.set(0.05, dpy - 0.08, sd * 0.2);
+      else if (state === 'done' && sd < 0) A.to.set(0.2, hipY + 0.92, sd * 0.42 + Math.sin(clock * 8) * 0.16);   // a wave at the finish
       else if (grab && !grounded && ((k === 'l' || k === 'u') ? sd < 0 : sd > 0)) { if (k === 'l') A.to.set(0, 0.1, -0.62); else if (k === 'r') A.to.set(0, 0.1, 0.62); else if (k === 'u') A.to.set(-0.17, 0.08, -0.05); else if (k === 'd') A.to.set(0.17, 0.08, 0.42); else A.to.set(0.17, 0.08, 0.05); A.to.applyEuler(deckG.rotation); }
       else if (grab && !grounded) A.to.set(0.05, hipY + 0.75, sd * 0.5);                                // the free arm goes up, for style
       else if (tuck > 0.3 && grounded) A.to.set(0.34, hipY + 0.02, sd * 0.1);
@@ -1061,6 +1090,7 @@
   window.__game = {
     state: function () { return state; }, start: start, draw: draw, tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) tick(dt); },
     info: function () { return { lane: lastNI, pen: egg.pen ? egg.pen.s : 0, got: Object.keys(egg.got).join(','), x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
+    glance: function () { glance = 1.6; }, close: function (dx, dy, dz, fov) { camera.position.set(x + dx, y + dy, -s + dz); camera.lookAt(x, y + 1.15, -s); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } draw(); },
     bot: function (f) { bot = f; }, renderInfo: function () { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }, tilt: tilt, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, eggs: { gold: [GS, GX], yeti: [YS, YX] }, lanes: LANES, LO: LO, edge: edge, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
     goto: function (q, vel) { if (vel) { v = vel; sp = vel; } hd = 0; s = q; x = cx(q); y = ground(x, q); vx = (cx(q + 1) - cx(q - 1)) / 2 * v; vy = (ground(x, q + 0.5) - ground(x, q - 0.5)) * v; grounded = true; rail = null; camY = y; camX = x; trkClear(); }
   };
