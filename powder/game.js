@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 24;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 25;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -868,7 +868,7 @@
     el('meter').firstChild.style.width = Math.round((santa > 0 ? santa / 9 : meter) * 100) + '%'; el('meter').className = 'meter' + (santa > 0 ? ' on' : '');
     el('bGrab').textContent = mode === 'race' && (grounded || rail) ? 'Push' : 'Grab';
     if (el('again')) el('again').hidden = state !== 'play'; if (el('back')) el('back').hidden = state === 'play';
-    if (el('place')) el('place').textContent = state !== 'play' ? '' : mode === 'air' ? 'Jump ' + Math.min(3, ev.i + 1) + ' of 3' : ord(place()) + ' of 4';
+    if (el('place')) el('place').textContent = state !== 'play' ? '' : mode === 'air' ? 'Jump ' + Math.min(3, ev.i + 1) + ' of 3' : mode === 'gifts' ? giftsGot + ' presents' : ord(place()) + ' of 4';
     el('prog').style.width = clamp(s / FINISH * 100, 0, 100) + '%'; el('bBoost').className = (pad.boost ? 'down ' : '') + (meter > 0.05 || santa > 0 ? 'ready' : '');
   }
   function chainSum() { var t = 0; chain.concat(airTricks).forEach(function (c) { t += c.pts; }); return t; }
@@ -1025,11 +1025,11 @@
   var boostNow = false;
   // ================= Events and rivals =================
   // Two events on the same mountain. Race: top to bottom against three rivals. Big Air: three tries at the three big gaps.
-  var mode = 'race'; try { if (localStorage.getItem('nz-powder-mode') === 'air') mode = 'air'; } catch (e) {}
+  var MODES = ['race', 'air', 'gifts'], mode = 'race'; try { var m0 = localStorage.getItem('nz-powder-mode'); if (MODES.indexOf(m0) >= 0) mode = m0; } catch (e) {}
   function setMode(m) {
     mode = m; try { localStorage.setItem('nz-powder-mode', m); } catch (e) {}
-    var bs = el('modes'); if (bs) [].forEach.call(bs.children, function (b, j) { b.className = (j === 0) === (m === 'race') ? 'on' : ''; });
-    if (el('blurb')) el('blurb').textContent = m === 'race' ? 'Race three rivals down one mountain, 2.9 km, top to village. Chain tricks, fill the boost, beat the clock.' : 'Three jumps over the three big gaps. Height and tricks score. Land it clean or the jump counts for little.';
+    var bs = el('modes'); if (bs) [].forEach.call(bs.children, function (b, j) { b.className = MODES[j] === m ? 'on' : ''; });
+    if (el('blurb')) el('blurb').textContent = m === 'race' ? 'Race three rivals down one mountain, 2.9 km, top to village. Push them over before they push you.' : m === 'gifts' ? 'The mountain to yourself. Collect the presents, chain tricks, fill the boost, beat the clock.' : 'Three jumps over the three big gaps. Height and tricks score. Land it clean or the jump counts for little.';
     if (state !== 'play') RIV.forEach(function (r) { r.g.visible = false; });
   }
   function ord(n) { return n + (['th', 'st', 'nd', 'rd'][n > 3 ? 0 : n]); }
@@ -1045,7 +1045,7 @@
   }
   var RIV = [{ n: 'Krampus', T: 80, A: 5, L: 150, ph: 0.6, o: -3.5, mean: 0.9 }, { n: 'Frostwick', T: 86, A: 6, L: 120, ph: 2.1, o: 3.5, mean: 0.5 }, { n: 'Pip the penguin', T: 92, A: 4, L: 95, ph: 4, o: 7, mean: 0.3 }];
   (function () { var T0 = 0, q; for (q = 8; q < FINISH; q += 2) T0 += 2 / Math.max(8, samp(Vn, q)); RIV.forEach(function (r, i) { r.pace = T0 / r.T; r.g = casts(rivalFig(i)); r.g.visible = false; scene.add(r.g); }); })();
-  if (el('modes')) [].forEach.call(el('modes').children, function (b, j) { b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state !== 'play') setMode(j ? 'air' : 'race'); }); });
+  if (el('modes')) [].forEach.call(el('modes').children, function (b, j) { b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state !== 'play') setMode(MODES[j]); }); });
   setMode(mode);
   function rivalsReset() { RIV.forEach(function (r, i) { r.s = 9 + i * 2.5; r.v = 11; r.vy = 0; r.push = 0; r.pv = 0; r.down = 0; r.safe = 0; r.wind = 0; r.arm = 0; r.off0 = r.o; r.dOff = 0; r.x = cx(r.s) + r.o; r.y = ground(cx(r.s) + r.o, r.s); r.gy0 = r.y; r.done = 0; r.ahead = true; r.g.visible = mode === 'race'; }); }
   function rivalsStep(dt) {
@@ -1149,7 +1149,7 @@
     if (rail) { addGrind(); rail = null; } bank();
     myPlace = mode === 'race' ? place() : 0; if (myPlace) { score += PLACE_PTS[myPlace]; ghostSave(); } ghostFig.visible = false;
     state = 'done'; doneT = 0; S.finish(); seen = true; try { localStorage.setItem('nz-powder-seen', '1'); } catch (e) {}
-    el('pads').className = 'pads'; toast(mode === 'air' ? 'Big Air done' : myPlace === 1 ? 'You win' : 'Finish', mode === 'air' ? fmt(score) + ' points' : ord(myPlace) + ' of 4, ' + mmss(time), 'gold');
+    el('pads').className = 'pads'; toast(mode === 'air' ? 'Big Air done' : myPlace === 1 ? 'You win' : 'Finish', mode === 'air' ? fmt(score) + ' points' : (myPlace ? ord(myPlace) + ' of 4, ' : '') + mmss(time), 'gold');
   }
   function coast(dt) {                                        // after the line: slow down, fireworks, then the score sheet
     doneT += dt; v += (0 - v) * Math.min(1, dt * 1.2); sp = v; vx = 0; brk = grounded ? Math.min(1, v / 8) : 0; tuck = 0; latA = 0; hd *= 0.9; steer *= 0.9; boostNow = false;
@@ -1161,7 +1161,7 @@
     var air = mode === 'air', bonus = air ? 0 : Math.max(0, Math.round((PAR - time) * 250)), total = score + bonus, rows;
     el('title').textContent = air ? 'Big Air' : myPlace === 1 ? 'You win' : time < 104 ? 'Sleigh fast' : 'Run complete'; el('intro').hidden = true;
     if (air) { rows = ev.res.map(function (r) { return [r.n + ', ' + Math.round(r.h) + ' m high', fmt(r.p)]; }); var ab = 0; try { ab = +localStorage.getItem('nz-powder-air-best') || 0; if (total > ab) localStorage.setItem('nz-powder-air-best', String(total)); } catch (e) {} rows.push(['Your best Big Air', fmt(Math.max(ab, total))], ['Total', fmt(total)]); }
-    else rows = [['Place', ord(myPlace) + ' of 4' + (PLACE_PTS[myPlace] ? ', +' + fmt(PLACE_PTS[myPlace]) : '')], ['Tricks, presents and place', fmt(score)], ['Time', mmss(time) + (ghostNew ? ', your best' : '')], ['Your best time', ghost ? mmss(ghost.t) : mmss(time)], ['Time bonus', '+' + fmt(bonus)], ['Best combo', fmt(bestCombo)], ['Presents', giftsGot + ' of ' + gifts.length], ['Wipeouts', wipes], ['Total', fmt(total)]];
+    else rows = (myPlace ? [['Place', ord(myPlace) + ' of 4' + (PLACE_PTS[myPlace] ? ', +' + fmt(PLACE_PTS[myPlace]) : '')], ['Tricks, presents and place', fmt(score)], ['Time', mmss(time) + (ghostNew ? ', your best' : '')], ['Your best time', ghost ? mmss(ghost.t) : mmss(time)]] : [['Tricks and presents', fmt(score)], ['Time', mmss(time)]]).concat([['Time bonus', '+' + fmt(bonus)], ['Best combo', fmt(bestCombo)], ['Presents', giftsGot + ' of ' + gifts.length], ['Wipeouts', wipes], ['Total', fmt(total)]]);
     var sh = el('sheet'); sh.textContent = ''; rows.forEach(function (r) { var d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = r[0]; b.textContent = r[1]; d.appendChild(a); d.appendChild(b); sh.appendChild(d); });
     sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; el('go').textContent = 'Ride again'; el('panel').hidden = false; el('dare').hidden = true; offerShare(total); if (!air) record(total);
   }
@@ -1285,7 +1285,7 @@
       var huge = !grounded && !rail && tumble <= 0 && y - ground(x, s) > 5.5 && slowLeft > 0;
       if (grounded || rail) slowLeft = 1.4; else if (huge) slowLeft -= dt;
       slowK += ((huge ? 0.4 : 1) - slowK) * Math.min(1, dt * (huge ? 5 : 3.5));
-      var dtp = dt * slowK; play(dtp); time += dt - dtp; rivalsStep(dtp); ghostStep(); if (state === 'play' && mode === 'race') { while (secI + 1 < SECTIONS.length && s > SECTIONS[secI + 1][0]) { secI++; toast(SECTIONS[secI][1], '', 'gold'); } } }
+      var dtp = dt * slowK; play(dtp); time += dt - dtp; rivalsStep(dtp); ghostStep(); if (state === 'play' && mode !== 'air') { while (secI + 1 < SECTIONS.length && s > SECTIONS[secI + 1][0]) { secI++; toast(SECTIONS[secI][1], '', 'gold'); } } }
     else if (state === 'done') { if (rp) rpStep(dt); else { coast(dt); rivalsStep(dt); } }
     else { x = cx(8); s = 8; y = ground(x, s); steer = Math.sin(clock) * 0.2; }
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) el('toast').className = 'toast'; }
