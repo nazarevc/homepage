@@ -5,6 +5,8 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
+  var VERSION = 9;                                            // shown above the title; keep equal to the ?v= number in index.html
+  if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
