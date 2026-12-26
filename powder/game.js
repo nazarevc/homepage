@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 22;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 23;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -88,6 +88,7 @@
   setInterval(function () { if (state !== 'play' && !document.hidden) sync(); }, 6000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && state !== 'play') sync(); });
   if (el('riders')) [].forEach.call(el('riders').children, function (b, j) { b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state !== 'play') setRider(j); }); });
+  if (el('again')) el('again').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state === 'play' && time > 1) start(); });
   if (el('replay')) el('replay').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state === 'done' && !rp && rpStart(true)) el('panel').hidden = true; });
   el('reroll').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); rename(); view(); sync(); });
 
@@ -865,6 +866,7 @@
   function hud() {
     el('score').textContent = fmt(score); el('time').textContent = mmss(time); el('kmh').textContent = Math.round((grounded || rail ? sp : Math.sqrt(v * v + vx * vx)) * 3.6);
     el('meter').firstChild.style.width = Math.round((santa > 0 ? santa / 9 : meter) * 100) + '%'; el('meter').className = 'meter' + (santa > 0 ? ' on' : '');
+    if (el('again')) el('again').hidden = state !== 'play'; if (el('back')) el('back').hidden = state === 'play';
     if (el('place')) el('place').textContent = state !== 'play' ? '' : mode === 'air' ? 'Jump ' + Math.min(3, ev.i + 1) + ' of 3' : ord(place()) + ' of 4';
     el('prog').style.width = clamp(s / FINISH * 100, 0, 100) + '%'; el('bBoost').className = (pad.boost ? 'down ' : '') + (meter > 0.05 || santa > 0 ? 'ready' : '');
   }
@@ -890,7 +892,7 @@
   }
   function wipeout(msg) {
     var lost = chainSum(); chain = []; airTricks = []; showChain(lost ? 'lost' : '', lost ? fmt(lost) : ''); lastBank = clock;
-    tumble = 1.1; safe = 2.4; sp = Math.min(sp, Math.sqrt(v * v + vx * vx)) * 0.4; v *= 0.4; vx *= 0.4; hd = 0; brk = 0; yaw = 0; pitch = 0; grab = false; rail = null; charging = false; wipes++; meter = Math.max(0, meter - 0.12); shake = 0.8; S.crash(); toast(msg || 'Wipeout', '', 'bad');
+    tumble = 0.9; safe = 2.2; sp = Math.min(sp, Math.sqrt(v * v + vx * vx)) * 0.4; v *= 0.4; vx *= 0.4; hd = 0; brk = 0; yaw = 0; pitch = 0; grab = false; rail = null; charging = false; wipes++; meter = Math.max(0, meter - 0.12); shake = 0.8; S.crash(); toast(msg || 'Wipeout', '', 'bad');
   }
   var GRABS = { '': ['Mitten Grab', 250], l: ['Tinsel Grab', 300], r: ['Mistletoe Grab', 300], u: ['Star Topper', 350], d: ['Stocking Stuffer', 350] };
   var UBERS = { '': ['Sleigh Ride', 1600], l: ['Reindeer Games', 1800], r: ['Reindeer Games', 1800], u: ['Chimney Dive', 2000], d: ['Chimney Dive', 2000] };
@@ -943,7 +945,7 @@
   }
   function play(dt) {
     time += dt; readInput();
-    var live = tumble <= 0; if (tumble > 0) tumble -= dt; if (safe > 0) safe -= dt; if (santa > 0) santa -= dt; if (landT > 0) landT -= dt * 2.2;
+    var live = tumble <= 0; if (tumble > 0) { tumble -= dt; if (grounded) puff(x, y + 0.2, -s, 3, 5); } if (safe > 0) safe -= dt; if (santa > 0) santa -= dt; if (landT > 0) landT -= dt * 2.2;
     steer += ((live ? inp.sx : 0) - steer) * Math.min(1, dt * 7);
     var boosting = live && inp.boost && (meter > 0 || santa > 0); if (boosting && santa <= 0) meter = Math.max(0, meter - 0.22 * dt);
     boostNow = boosting;
@@ -1060,6 +1062,24 @@
   }
   function place() { var p = 1; RIV.forEach(function (r) { if (r.done || r.s > s) p++; }); return p; }
   var myPlace = 0, PLACE_PTS = [0, 10000, 5000, 2000, 0];
+  // Ghost: your fastest race on this phone, as a pale rider on the same clock.
+  var ghost = null, ghostRec = [], ghostNew = false, GKEY = 'nz-powder-ghost';
+  try { ghost = JSON.parse(localStorage.getItem(GKEY) || 'null'); if (!ghost || !ghost.p || ghost.p.length < 30) ghost = null; } catch (e) { ghost = null; }
+  var ghostFig = new T.Group(), ghostMat = new T.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.3, depthWrite: false });
+  part(new T.BoxGeometry(0.3, 0.04, 1.3), ghostMat, 0, 0.04, 0, ghostFig); part(new T.CylinderGeometry(0.2, 0.26, 0.95, 10), ghostMat, 0.03, 0.75, 0, ghostFig).rotation.z = -0.25; part(new T.SphereGeometry(0.2, 12, 8), ghostMat, 0.16, 1.42, 0, ghostFig);
+  ghostFig.scale.setScalar(1.15); ghostFig.visible = false; scene.add(ghostFig);
+  function ghostStep() {
+    if (mode !== 'race') { ghostFig.visible = false; return; }
+    if (state === 'play' && time >= ghostRec.length / 3 * 0.1) ghostRec.push(Math.round(x * 10), Math.round(y * 10), Math.round(s * 10));
+    if (!ghost || state !== 'play') { ghostFig.visible = false; return; }
+    var f = time / 0.1, i = Math.min(f | 0, ghost.p.length / 3 - 2), k = Math.min(1, f - i), p = ghost.p, a = i * 3;
+    if (i < 0 || a + 5 >= p.length) { ghostFig.visible = false; return; }
+    var gs = lerp(p[a + 2], p[a + 5], k) / 10; ghostFig.position.set(lerp(p[a], p[a + 3], k) / 10, lerp(p[a + 1], p[a + 4], k) / 10, -gs); ghostFig.visible = time > 1.5 && Math.abs(gs - s) < 220 && Math.abs(gs - s) > 1.5;
+  }
+  function ghostSave() { ghostNew = !ghost || time < ghost.t; if (ghostNew) { ghost = { t: time, p: ghostRec.slice() }; try { localStorage.setItem(GKEY, JSON.stringify(ghost)); } catch (e) {} } }
+  // Weather: most runs are clear, some have heavy snow, a few have fog.
+  var WX = [{ n: '', near: 90, far: 430, size: 0.22, fall: 1 }, { n: 'Heavy snow', tip: 'You see less far', near: 55, far: 280, size: 0.42, fall: 1.6 }, { n: 'Fog on the mountain', tip: 'Watch for the trees', near: 22, far: 170, size: 0.2, fall: 0.8 }], wx = 0;
+  function setWx(i) { wx = i; var w = WX[i]; scene.fog.near = w.near; scene.fog.far = w.far; flakes.m.material.size = w.size; }
   // Big Air
   var ev = { i: 0, s0: 0, h: 0, wait: 0, res: [] };
   function airPlace() {
@@ -1100,7 +1120,7 @@
     if (clipDue) cut();
     if (!grounded && !rail) { endGrab(); if (aligned()) { rotTricks(); chain = chain.concat(airTricks); } airTricks = []; }
     if (rail) { addGrind(); rail = null; } bank();
-    myPlace = mode === 'race' ? place() : 0; if (myPlace) score += PLACE_PTS[myPlace];
+    myPlace = mode === 'race' ? place() : 0; if (myPlace) { score += PLACE_PTS[myPlace]; ghostSave(); } ghostFig.visible = false;
     state = 'done'; doneT = 0; S.finish(); seen = true; try { localStorage.setItem('nz-powder-seen', '1'); } catch (e) {}
     el('pads').className = 'pads'; toast(mode === 'air' ? 'Big Air done' : myPlace === 1 ? 'You win' : 'Finish', mode === 'air' ? fmt(score) + ' points' : ord(myPlace) + ' of 4, ' + mmss(time), 'gold');
   }
@@ -1114,12 +1134,12 @@
     var air = mode === 'air', bonus = air ? 0 : Math.max(0, Math.round((PAR - time) * 250)), total = score + bonus, rows;
     el('title').textContent = air ? 'Big Air' : myPlace === 1 ? 'You win' : time < 104 ? 'Sleigh fast' : 'Run complete'; el('intro').hidden = true;
     if (air) { rows = ev.res.map(function (r) { return [r.n + ', ' + Math.round(r.h) + ' m high', fmt(r.p)]; }); var ab = 0; try { ab = +localStorage.getItem('nz-powder-air-best') || 0; if (total > ab) localStorage.setItem('nz-powder-air-best', String(total)); } catch (e) {} rows.push(['Your best Big Air', fmt(Math.max(ab, total))], ['Total', fmt(total)]); }
-    else rows = [['Place', ord(myPlace) + ' of 4' + (PLACE_PTS[myPlace] ? ', +' + fmt(PLACE_PTS[myPlace]) : '')], ['Tricks, presents and place', fmt(score)], ['Time', mmss(time)], ['Time bonus', '+' + fmt(bonus)], ['Best combo', fmt(bestCombo)], ['Presents', giftsGot + ' of ' + gifts.length], ['Wipeouts', wipes], ['Total', fmt(total)]];
+    else rows = [['Place', ord(myPlace) + ' of 4' + (PLACE_PTS[myPlace] ? ', +' + fmt(PLACE_PTS[myPlace]) : '')], ['Tricks, presents and place', fmt(score)], ['Time', mmss(time) + (ghostNew ? ', your best' : '')], ['Your best time', ghost ? mmss(ghost.t) : mmss(time)], ['Time bonus', '+' + fmt(bonus)], ['Best combo', fmt(bestCombo)], ['Presents', giftsGot + ' of ' + gifts.length], ['Wipeouts', wipes], ['Total', fmt(total)]];
     var sh = el('sheet'); sh.textContent = ''; rows.forEach(function (r) { var d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = r[0]; b.textContent = r[1]; d.appendChild(a); d.appendChild(b); sh.appendChild(d); });
     sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; el('go').textContent = 'Ride again'; el('panel').hidden = false; el('dare').hidden = true; offerShare(total); if (!air) record(total);
   }
   function start() {
-    audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [] }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? 'Lantern Village is 2.9 km down' : '', 'gold'); secI = 0; if (mode === 'air') airPlace();
+    audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [] }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? 'Lantern Village is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
   }
   var secI = 0;
 
@@ -1136,7 +1156,8 @@
       -yaw * Math.PI / 180 - (grounded ? hd + Math.atan(dcx) : Math.atan2(vx, Math.max(v, 1))) * (playing ? 1 : 0) + brk * 1.25 + (rail ? (grindEntry === 2 ? Math.PI / 2 : 0.25) : 0), -leanS);
     // the board in his hands
     var dz = 0, dy = 0, dx2 = 0, dpy = 0;
-    if (grab && !grounded) { if (uber) { dpy = 1.75; dy = clock * 14; if (k === 'u' || k === 'd') dx2 = 1.2; } else if (k === 'l') dy = 0.6; else if (k === 'r') dy = -0.6; else if (k === 'u') dx2 = -0.5; else if (k === 'd') dz = 0.5; else dx2 = 0.3; }
+    if (tumble > 0 && playing) { dx2 = tumble * 17; dy = tumble * 11; dpy = Math.sin(Math.min(1, tumble) * 3.14) * 1.1; rider.position.y += Math.abs(Math.sin(tumble * 8)) * 0.55 * Math.min(1, tumble * 1.5); }   // a real tumble: he bounces, and the board flies off his feet
+    else if (grab && !grounded) { if (uber) { dpy = 1.75; dy = clock * 14; if (k === 'u' || k === 'd') dx2 = 1.2; } else if (k === 'l') dy = 0.6; else if (k === 'r') dy = -0.6; else if (k === 'u') dx2 = -0.5; else if (k === 'd') dz = 0.5; else dx2 = 0.3; }
     deckG.rotation.set(dx2, dy, dz); deckG.position.y += (dpy - deckG.position.y) * Math.min(1, dt * 14);
     // how low he rides: 1 is standing tall
     var cT = 0.8 - Math.abs(leanS) * 0.16 - Math.min(0.1, sp * 0.003);
@@ -1236,7 +1257,7 @@
       var huge = !grounded && !rail && tumble <= 0 && y - ground(x, s) > 5.5 && slowLeft > 0;
       if (grounded || rail) slowLeft = 1.4; else if (huge) slowLeft -= dt;
       slowK += ((huge ? 0.4 : 1) - slowK) * Math.min(1, dt * (huge ? 5 : 3.5));
-      var dtp = dt * slowK; play(dtp); time += dt - dtp; rivalsStep(dtp); if (state === 'play' && mode === 'race') { while (secI + 1 < SECTIONS.length && s > SECTIONS[secI + 1][0]) { secI++; toast(SECTIONS[secI][1], '', 'gold'); } } }
+      var dtp = dt * slowK; play(dtp); time += dt - dtp; rivalsStep(dtp); ghostStep(); if (state === 'play' && mode === 'race') { while (secI + 1 < SECTIONS.length && s > SECTIONS[secI + 1][0]) { secI++; toast(SECTIONS[secI][1], '', 'gold'); } } }
     else if (state === 'done') { if (rp) rpStep(dt); else { coast(dt); rivalsStep(dt); } }
     else { x = cx(8); s = 8; y = ground(x, s); steer = Math.sin(clock) * 0.2; }
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) el('toast').className = 'toast'; }
@@ -1342,7 +1363,7 @@
     state: function () { return state; }, start: start, draw: draw, tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) tick(dt); },
     info: function () { return { lane: lastNI, pen: egg.pen ? egg.pen.s : 0, got: Object.keys(egg.got).join(','), x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
     glance: function () { glance = 1.6; }, close: function (dx, dy, dz, fov) { camera.position.set(x + dx, y + dy, -s + dz); camera.lookAt(x, y + 1.15, -s); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } draw(); },
-    rider: function (i) { setRider(i); }, mode: function (m) { setMode(m); }, riv: function () { return RIV.map(function (r) { return [r.n, Math.round(r.s), +r.v.toFixed(1), r.done ? +r.done.toFixed(1) : 0]; }); }, ev: function () { return ev; }, clips: function () { return clips.map(function (c) { return [c.f.length, Math.round(c.val), c.cap]; }); }, rp: function () { return rp ? [rp.i, rp.k, rp.n] : null; }, view: function (i) { setView(i); },
+    rider: function (i) { setRider(i); }, weather: function (i) { setWx(i); }, ghost: function () { return ghost ? [ghost.t, ghost.p.length / 3, ghostFig.visible] : null; }, mode: function (m) { setMode(m); }, riv: function () { return RIV.map(function (r) { return [r.n, Math.round(r.s), +r.v.toFixed(1), r.done ? +r.done.toFixed(1) : 0]; }); }, ev: function () { return ev; }, clips: function () { return clips.map(function (c) { return [c.f.length, Math.round(c.val), c.cap]; }); }, rp: function () { return rp ? [rp.i, rp.k, rp.n] : null; }, view: function (i) { setView(i); },
     bot: function (f) { bot = f; }, renderInfo: function () { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }, tilt: tilt, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, eggs: { gold: [GS, GX], yeti: [YS, YX] }, lanes: LANES, LO: LO, edge: edge, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
     goto: function (q, vel) { if (vel) { v = vel; sp = vel; } hd = 0; s = q; x = cx(q); y = ground(x, q); vx = (cx(q + 1) - cx(q - 1)) / 2 * v; vy = (ground(x, q + 0.5) - ground(x, q - 0.5)) * v; grounded = true; rail = null; camY = y; camX = x; trkClear(); }
   };
