@@ -6,8 +6,10 @@ from PIL import Image
 CFG = {
   'santa': dict(k=0.95, armX=(0.27, 0.12), armY=(0.12, 0.52), headY=(0.40, 0.10), headX=0.4, legY=(-0.30, 0.10), skirt=(-0.44, 0.29, 0.24, -0.04), knee=-0.57, ankle=-0.80, elbow=0.52, wrist=0.76,
                 hip=(0.13, -0.33, -0.04), kneeJ=-0.62, ankleJ=(0.12, -0.86), sh=(0.33, 0.37, -0.06), elJ=0.58, wrJ=0.80, neck=(0.45, -0.03), hair=False),
-  'holly': dict(k=0.9, armX=(0.19, 0.10), armY=(0.36, 0.60), headY=(0.56, 0.08), headX=0.3, legY=(-0.02, 0.10), skirt=(-0.20, 0.17, 0.11, 0.0), knee=-0.37, ankle=-0.80, elbow=0.44, wrist=0.74,
+  'holly_two_piece': dict(k=0.9, armX=(0.19, 0.10), armY=(0.36, 0.60), headY=(0.56, 0.08), headX=0.3, legY=(-0.02, 0.10), skirt=(-0.20, 0.17, 0.11, 0.0), knee=-0.37, ankle=-0.80, elbow=0.44, wrist=0.74,
                 hip=(0.09, -0.05, -0.01), kneeJ=-0.42, ankleJ=(0.09, -0.86), sh=(0.21, 0.47, 0.0), elJ=0.50, wrJ=0.78, neck=(0.60, -0.03), hair=True),
+  'holly': dict(k=0.9, armX=(0.19, 0.10), armY=(0.36, 0.60), headY=(0.56, 0.08), headX=0.3, legY=(-0.06, 0.12), skirt=(9, 9, 9, 0.0), knee=-0.37, ankle=-0.80, elbow=0.44, wrist=0.74,
+                hip=(0.1, -0.08, -0.01), kneeJ=-0.42, ankleJ=(0.1, -0.86), sh=(0.21, 0.47, 0.0), elJ=0.50, wrJ=0.78, neck=(0.60, -0.03), hair=True),
 }
 src, name = sys.argv[1], sys.argv[2]; c = CFG[name]; k = c['k']
 P = np.load(src + '/P.npy'); N = np.load(src + '/N.npy'); U = np.load(src + '/U.npy'); I = np.load(src + '/I.npy')

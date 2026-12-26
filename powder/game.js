@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 17;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 18;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -669,7 +669,7 @@
   var blob = part(jointGeo, Q.snow, 0, 0.3, 0, body);            // his lower ball: it squashes when he crouches
   var RIDERS = [
     { n: 'Santa', model: { file: 'santa', B: [[-0.038, 0.6102, 0], [-0.0285, 1.3512, 0], [-0.038, 0.6102, -0.1235], [-0.038, 0.3347, -0.1235], [-0.038, 0.1067, -0.114], [-0.038, 0.6102, 0.1235], [-0.038, 0.3347, 0.1235], [-0.038, 0.1067, 0.114], [-0.057, 1.2752, -0.3135], [-0.057, 1.2752, -0.551], [-0.057, 1.2752, -0.76], [-0.057, 1.2752, 0.3135], [-0.057, 1.2752, 0.551], [-0.057, 1.2752, 0.76]] }, t: tS, h: hS, k: 1.15, leg: Q.red, lr: 1, boot: Q.dark, fur: Q.white, arm: Q.red, ar: 1, cuff: Q.white, hand: Q.dark, shW: 0.21 },
-    { n: 'Holly', model: { file: 'holly', k: 1.05, B: [[-0.009, 0.855, 0], [-0.027, 1.44, 0], [-0.009, 0.855, -0.081], [-0.009, 0.522, -0.081], [-0.009, 0.126, -0.081], [-0.009, 0.855, 0.081], [-0.009, 0.522, 0.081], [-0.009, 0.126, 0.081], [0, 1.323, -0.189], [0, 1.323, -0.45], [0, 1.323, -0.702], [0, 1.323, 0.189], [0, 1.323, 0.45], [0, 1.323, 0.702]] }, t: tE, h: hE, k: 1.1, leg: Q.skin, leg2: X.stripe, lr: 0.78, boot: Q.green, fur: Q.white, arm: Q.skin, arm2: Q.red, ar: 0.74, cuff: Q.white, hand: Q.red, shW: 0.19 },
+    { n: 'Holly', model: { file: 'holly', k: 1.05, B: [[-0.009, 0.828, 0], [-0.027, 1.44, 0], [-0.009, 0.828, -0.09], [-0.009, 0.522, -0.09], [-0.009, 0.126, -0.09], [-0.009, 0.828, 0.09], [-0.009, 0.522, 0.09], [-0.009, 0.126, 0.09], [0, 1.323, -0.189], [0, 1.323, -0.45], [0, 1.323, -0.702], [0, 1.323, 0.189], [0, 1.323, 0.45], [0, 1.323, 0.702]] }, t: tE, h: hE, k: 1.1, leg: Q.skin, leg2: X.stripe, lr: 0.78, boot: Q.green, fur: Q.white, arm: Q.skin, arm2: Q.red, ar: 0.74, cuff: Q.white, hand: Q.red, shW: 0.19 },
     { n: 'Krampus', t: tK, h: hK, k: 1.22, leg: X.fur, lr: 1.1, boot: Q.dark, fur: X.fur2, arm: X.fur, ar: 1.12, cuff: X.fur2, hand: Q.dark, shW: 0.25 },
     { n: 'Frostwick', t: tW, h: hW, k: 1.12, leg: Q.snow, lr: 1, boot: Q.dark, fur: Q.snow, arm: Q.wood, ar: 0.36, cuff: null, hand: Q.red, shW: 0.22, blob: 1 }
   ], who = 0, RD = RIDERS[0], DIM0 = { l1: 0.44, l2: 0.44, hipW: 0.1, shX: 0.02, shY: 0.5, shW: 0.21, a1: 0.3, a2: 0.29, nX: 0.03, nY: 0.72, legK: 0.76 }, DM = DIM0, PICK = 2;   // PICK: how many riders the start screen offers
