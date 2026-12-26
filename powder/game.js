@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 15;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 16;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -690,6 +690,11 @@
     stretch(s1, A, K); stretch(s2, K, _e); return _e;
   }
   casts(rider); setRider(who);
+  var VIEWS = [{ n: 'Far view', z: 1.4 }, { n: 'Normal view', z: 1 }, { n: 'Close view', z: 0.55 }, { n: 'Rider\'s eye', z: 0.55, pov: 1 }], camV = 1, zoomS = 1;
+  try { camV = clamp(parseInt(localStorage.getItem('nz-powder-view'), 10), 0, 3); if (isNaN(camV)) camV = 1; } catch (e) { camV = 1; }
+  function setView(i) { camV = (i + VIEWS.length) % VIEWS.length; try { localStorage.setItem('nz-powder-view', String(camV)); } catch (e) {} if (el('view')) el('view').textContent = VIEWS[camV].n; }
+  setView(camV);
+  if (el('view')) el('view').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); setView(camV + 1); });
   var lookW = 0, glance = 0, nextLook = 5;                     // he looks round at the camera now and then
   // Tracks: the line the board cuts in the snow.
   var TRK = 300, trkP = new Float32Array(TRK * 6), trkGeo = new T.BufferGeometry(), trkLast = null;
@@ -1048,14 +1053,21 @@
       trkSet(x, -s, nx, nz, tw);
     }
     // camera
-    var tall = camera.aspect < 0.8, D = (tall ? 8.4 : 7.0) + Math.min(5, hgt * 0.35) + sp * 0.03 + (boostNow ? 1.2 : 0);
+    var VW = VIEWS[camV]; zoomS += (VW.z - zoomS) * Math.min(1, dt * 6); var pov = VW.pov && playing;
+    var tall = camera.aspect < 0.8, D = ((tall ? 8.4 : 7.0) + Math.min(5, hgt * 0.35) + sp * 0.03 + (boostNow ? 1.2 : 0)) * zoomS;
     camX += (x - (grounded ? Math.sin(hd) * 1.6 : 0) - camX) * Math.min(1, dt * 5); camY += (y - camY) * Math.min(1, dt * (grounded ? 12 : 7));
-    var csl = slopeAt(s), cyy = camY + (tall ? 3.5 : 2.9) + hgt * 0.22 + csl * D * 0.55, cz = -s + D;
+    var csl = slopeAt(s), cyy = camY + (tall ? 3.5 : 2.9) * (0.35 + 0.65 * zoomS) + hgt * 0.22 * zoomS + csl * D * 0.55, cz = -s + D;
     cyy = Math.max(cyy, ground(camX, s - D) + 1.6);
     if (state === 'ready') { var a = Math.sin(clock * 0.3) * 0.9; camera.position.set(x + Math.sin(a) * 6.5, y + 2.8, -s + Math.cos(a) * 6.5); look.set(x, y - 1.5, -s - 18); }
     else if (state === 'done') { var a2 = Math.min(1, doneT / 2.5) * 2.6; camera.position.set(x + Math.sin(a2) * 7, camY + 2.8, -s + Math.cos(a2) * 7); look.set(x, y + 1.1, -s); }
+    else if (pov) {                                           // through the rider's eyes: the board and the hill, and the world rolls when he does
+      var ey = 1.5 * RD.k * (0.55 + 0.45 * crouchS), sy0 = spin.rotation.y, fwx = -Math.sin(sy0), fwz = -Math.cos(sy0), tum = tumble > 0 ? tumble : 0;
+      camera.position.set(x + (Math.random() - 0.5) * shake * 0.5, y + ey + (Math.random() - 0.5) * shake * 0.5, -s - 0.15);
+      look.set(x + fwx * 14 + vx * 0.2, y + ey - 2.2 - csl * 14 + Math.sin(pitch * Math.PI / 180) * 10, -s + fwz * 14 - 4);
+    }
     else { camera.position.set(camX + (Math.random() - 0.5) * shake, cyy + (Math.random() - 0.5) * shake, cz); look.set(camX * 0.35 + x * 0.65 + vx * 0.25, camY + 1.2 - csl * 9 + hgt * 0.1, -s - 12); }
-    camera.lookAt(look); if (state === 'play') camera.rotation.z += -leanS * 0.07;
+    camera.lookAt(look); if (state === 'play') camera.rotation.z += -leanS * (pov ? 0.3 : 0.07) + (pov && tumble > 0 ? Math.sin(tumble * 9) * 0.5 : 0);
+    body.visible = !pov;
     shake *= Math.pow(0.02, dt);
     var tf = (tall ? 76 : 64) + clamp((sp - 14) * 0.55, 0, 13) + (boostNow ? 9 : 0); fov += (tf - fov) * Math.min(1, dt * 3); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
     back.position.copy(camera.position); var lz = Math.round((s + 26) / 2) * 2, ly = samp(Hs, lz), lx = Math.round(cx(lz) / 2) * 2; moonLight.target.position.set(lx, ly, -lz); moonLight.position.set(lx + MOON.x * 200, ly + MOON.y * 200, -lz + MOON.z * 200);
@@ -1109,6 +1121,7 @@
     if ((k === ' ' || k === 'Enter') && state !== 'play') { e.preventDefault(); go(); return; }
     if (k === ' ' || /^Arrow/.test(k)) e.preventDefault();
     if (k === 'r' && state === 'play' && time > 2) { start(); return; }
+    if (k === 'v' && !e.repeat) { setView(camV + 1); return; }
     keys[k] = true;
   });
   window.addEventListener('keyup', function (e) { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
@@ -1188,7 +1201,7 @@
     state: function () { return state; }, start: start, draw: draw, tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) tick(dt); },
     info: function () { return { lane: lastNI, pen: egg.pen ? egg.pen.s : 0, got: Object.keys(egg.got).join(','), x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
     glance: function () { glance = 1.6; }, close: function (dx, dy, dz, fov) { camera.position.set(x + dx, y + dy, -s + dz); camera.lookAt(x, y + 1.15, -s); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } draw(); },
-    rider: function (i) { setRider(i); },
+    rider: function (i) { setRider(i); }, view: function (i) { setView(i); },
     bot: function (f) { bot = f; }, renderInfo: function () { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }, tilt: tilt, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, eggs: { gold: [GS, GX], yeti: [YS, YX] }, lanes: LANES, LO: LO, edge: edge, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
     goto: function (q, vel) { if (vel) { v = vel; sp = vel; } hd = 0; s = q; x = cx(q); y = ground(x, q); vx = (cx(q + 1) - cx(q - 1)) / 2 * v; vy = (ground(x, q + 0.5) - ground(x, q - 0.5)) * v; grounded = true; rail = null; camY = y; camX = x; trkClear(); }
   };
