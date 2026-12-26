@@ -1,0 +1,10 @@
+name = "nazare-scores"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "nazare.io/api/scores/*", zone_name = "nazare.io" }]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nazare-scores"
+database_id = "fd34aa61-6347-4615-bcd8-0968a6e3115a"
