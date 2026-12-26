@@ -109,9 +109,9 @@
   })();
 
   // ================= The course =================
-  var LEN = 3040, FINISH = 2900, STEP = 2, N = LEN / STEP + 1, PAR = 130;
+  var LEN = 3040, FINISH = 2900, STEP = 2, N = LEN / STEP + 1, PAR = 125;
   // [from, slope]: how steep the hill is from this point on (drop per metre).
-  var SLOPES = [[0, 0.3], [150, 0.36], [396, 0.62], [520, 0.3], [800, 0.6], [900, 0.32], [1296, 0.66], [1410, 0.3], [1800, 0.6], [1900, 0.34], [2296, 0.68], [2420, 0.29], [2780, 0.14], [2900, -0.02], [2960, -0.12]];   // 16 to 34 degrees
+  var SLOPES = [[0, 0.34], [150, 0.41], [396, 0.71], [520, 0.35], [800, 0.69], [900, 0.37], [1296, 0.76], [1410, 0.35], [1800, 0.69], [1900, 0.39], [2296, 0.78], [2420, 0.33], [2780, 0.15], [2900, -0.02], [2960, -0.12]];   // 19 to 38 degrees
   // [from, half width of the piste]
   var WIDTHS = [[0, 15], [150, 17], [520, 24], [800, 16], [900, 10], [1290, 20], [1410, 22], [1800, 16], [1900, 19], [2420, 21], [2850, 26]];
   var SECTIONS = [[0, 'Drop In'], [520, 'Candy Cane Park'], [900, 'Icicle Canyon'], [1410, 'Reindeer Glades'], [1900, 'The Rollers'], [2420, 'Lantern Village']];
@@ -135,6 +135,18 @@
   function samp(arr, s) { var f = clamp(s / STEP, 0, N - 1.001), i = f | 0; return arr[i] + (arr[i + 1] - arr[i]) * (f - i); }
   function cx(s) { return samp(Cx, s); }
   function slopeAt(s) { return samp(Sl, s); }
+  // Side routes. Each one leaves the main piste, runs beside it behind a ridge of snow, and comes back.
+  // D: how far to the side it runs (right is +). w: its half width.
+  var LANES = [{ name: 'Frost Chute', tip: 'Fast and clean', s0: 905, s1: 1262, D: 32, w: 7 }, { name: 'Icefall', tip: 'One long rail', s0: 925, s1: 1250, D: -31, w: 6 },
+    { name: 'Sleigh Road', tip: 'Rails all the way', s0: 1425, s1: 1775, D: -44, w: 7 }, { name: 'Bobsled Run', tip: 'No rollers. Flat out', s0: 1915, s1: 2262, D: 40, w: 6.5 }];
+  function LO(i, s) { var L = LANES[i]; return s <= L.s0 || s >= L.s1 ? 0 : L.D * smooth((s - L.s0) / 125) * smooth((L.s1 - s) / 125); }
+  var NC = 0, NI = -1;                                        // set by edge(): the center of the nearest route, and which one it is (-1 is the main piste)
+  function edge(x, s) {                                       // metres outside the nearest route; under 0 is on a piste
+    var c = cx(s), d = Math.abs(x - c) - samp(Wd, s); NC = c; NI = -1;
+    for (var i = 0; i < LANES.length; i++) { var L = LANES[i]; if (s > L.s0 && s < L.s1) { var o = LO(i, s), d2 = Math.abs(x - c - o) - L.w; if (d2 < d) { d = d2; NC = c + o; NI = i; } } }
+    return d;
+  }
+  function bendAt(x, s) { edge(x, s); var b = (cx(s + 1) - cx(s - 1)) / 2; return NI < 0 ? b : b + (LO(NI, s + 1) - LO(NI, s - 1)) / 2; }   // how the route he is on bends, sideways metres per metre
   // Features. Kickers launch; rollers are smooth bumps; all are measured from the piste center line.
   var kickers = [], rollers = [], rails = [], solids = [], gifts = [], gaps = [], arcs = [], KH = 0.55;   // KH: ramps are sized for real gravity
   function kicker(s1, off, w, len, h, name) { var k = { s0: s1 - len, s1: s1, off: off, w: w, len: len, h: h * KH, name: name || '' }; kickers.push(k); return k; }
@@ -160,10 +172,10 @@
     solid('snowman', 648, -18, 1); solid('snowman', 650, 18, 1); solid('gifts', 745, 6, 1.3);
     arc(800, 0, 5);
     // Icicle Canyon: narrow, fast, weaving.
-    for (var s = 930; s < 1270; s += 34) { var side = (Math.round(s / 34) % 2 ? 1 : -1); solid(R() < 0.5 ? 'rock' : 'ice', s, side * rr(4.5, 7.5), 1.3); if (R() < 0.6) gifts.push({ s: s + 4, off: -side * 4, up: 1.1, hit: false }); }
-    kicker(1010, 0, 8, 8, 1.6); kicker(1120, 0, 8, 8, 1.8); kicker(1220, 0, 9, 9, 2); rail(1056, 1100, 0, 0, 1.2); rail(1160, 1200, 0, 0, 1.2);
+    for (var s = 1032; s < 1270; s += 34) { var side = (Math.round(s / 34) % 2 ? 1 : -1); solid(R() < 0.5 ? 'rock' : 'ice', s, side * rr(4.5, 7.5), 1.3); if (R() < 0.6) gifts.push({ s: s + 4, off: -side * 4, up: 1.1, hit: false }); }
+    kicker(1010, 0, 8, 8, 1.6); kicker(1120, 0, 8, 8, 1.8); kicker(1196, 0, 9, 9, 1.5); rail(1056, 1100, 0, 0, 1.2); rail(1160, 1200, 0, 0, 1.2);
     giftLine(1060, 5, 0, 9, 3); giftLine(1164, 4, 0, 9, 3);
-    arc(1296, 0, 7, 0.74);
+    arc(1296, 0, 7, 0.9);
     // Reindeer Glades: tree islands, a high rail line through the middle as the short way.
     [[1450, 1520, -9, 5], [1470, 1560, 11, 5], [1590, 1680, 0, 6], [1620, 1700, -16, 3.5], [1700, 1770, 12, 5], [1710, 1770, -6, 4]].forEach(function (g) {
       for (var s = g[0]; s < g[1]; s += rr(6, 10)) solid(R() < 0.8 ? 'tree' : 'rock', s, g[2] + rr(-g[3], g[3]), 1);
@@ -178,17 +190,25 @@
     rail(1946, 1990, -13, -13, 1.5); rail(2034, 2078, 13, 13, 1.5); rail(2122, 2166, -13, -13, 1.5); rail(2200, 2250, 12, 8, 1.5);
     solid('snowman', 2010, 10.5, 1); solid('gifts', 2098, -11, 1.3); solid('snowman', 2186, 11, 1);
     arc(2296, 0, 9, 0.68);
+    // The side routes. Offsets are taken from the route itself, so each thing sits on its center line.
+    function lk(i, s1, w, len, h) { kicker(s1, LO(i, s1), w, len, h); }
+    function lr(i, a, b, lift) { rail(a, b, LO(i, a), LO(i, b), lift); giftLine(a + 5, Math.floor((b - a - 6) / 10), function (n) { return LO(i, a + 5 + n * 10); }, 10, 2.4 + (lift || 0) * 0.8); }
+    function lg(i, a, b, gap) { for (var q = a; q < b; q += gap) gifts.push({ s: q, off: LO(i, q), up: 1.1, hit: false }); }
+    lg(0, 950, 1050, 11); lk(0, 1062, 7, 8, 1.7); lg(0, 1090, 1125, 11); lk(0, 1136, 7, 8, 1.9); lg(0, 1165, 1235, 11);                    // Frost Chute
+    lg(1, 965, 1020, 11); lk(1, 1030, 6, 8, 1.6); lr(1, 1042, 1150, 2.4); lg(1, 1170, 1225, 11);                                            // Icefall
+    lg(2, 1465, 1500, 10); lk(2, 1512, 7, 8, 1.8); lr(2, 1524, 1596, 2); lr(2, 1612, 1672, 2.6); lk(2, 1700, 7, 8, 2); lg(2, 1712, 1750, 10);  // Sleigh Road
+    lg(3, 1960, 2225, 9);                                                                                                                 // Bobsled Run
     // Lantern Village: rails down main street, last kickers, the finish.
     rail(2470, 2540, -8, -8, 1.8); rail(2470, 2540, 8, 8, 1.8); kicker(2520, 0, 7, 8, 2); rail(2580, 2670, 0, 0, 2.6);
     kicker(2610, -13, 8, 9, 2.2); kicker(2610, 13, 8, 9, 2.2); rail(2700, 2760, -10, -4, 1.6); rail(2700, 2760, 10, 4, 1.6); kicker(2800, 0, 60, 12, 2.6, 'Last Call');
-    giftLine(2474, 7, -8, 10, 3.3); giftLine(2474, 7, 8, 10, 3.3); giftLine(2584, 9, 0, 10, 4); arc(2800, 0, 5, 0.64);
+    giftLine(2474, 7, -8, 10, 3.3); giftLine(2474, 7, 8, 10, 3.3); giftLine(2584, 9, 0, 10, 4); arc(2800, 0, 5, 0.85);
     solid('gifts', 2560, -4, 1.3); solid('gifts', 2562, 5, 1.3); solid('snowman', 2718, 0, 1); solid('snowman', 2775, -9, 1); solid('snowman', 2775, 9, 1);
   })();
   function berm(d) { return d > 0 ? Math.min(0.07 * d * d, 4 + d * 0.9) : 0; }
   // Snow height without ramps: the piste, its banks and the rollers.
   function base(x, s) {
-    var h = samp(Hs, s) + berm(Math.abs(x - cx(s)) - samp(Wd, s));
-    for (var i = 0; i < rollers.length; i++) { var r = rollers[i]; if (s > r.s0 && s < r.s0 + r.len) { var t = (s - r.s0) / r.len; h += r.h * Math.sin(Math.PI * t) * Math.sin(Math.PI * t); } }
+    var h = samp(Hs, s) + berm(edge(x, s));
+    for (var i = 0; i < rollers.length; i++) { var r = rollers[i]; if (s > r.s0 && s < r.s0 + r.len) { var t = (s - r.s0) / r.len; h += r.h * Math.sin(Math.PI * t) * Math.sin(Math.PI * t) * smooth((samp(Wd, s) + 5 - Math.abs(x - cx(s))) / 4); } }
     return h;
   }
   function kick(x, s) {
@@ -292,14 +312,14 @@
   snowTex.wrapS = snowTex.wrapT = T.RepeatWrapping; snowTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   var snowMat = new T.MeshPhongMaterial({ map: snowTex, vertexColors: true, specular: 0x2a3a52, shininess: 26 });
   (function () {
-    var RS = 3, COLS = 34, U = 54, ROWS = 60, e = 0.6;
+    var RS = 3, COLS = 46, U = 69, ROWS = 60, e = 0.6;
     for (var s0 = 0; s0 < LEN; s0 += ROWS * RS) {
       var pos = [], nor = [], col = [], uv = [], idx = [], rows = Math.min(ROWS, Math.ceil((LEN - s0) / RS));
       for (var r = 0; r <= rows; r++) for (var c = 0; c <= COLS; c++) {
         var s = s0 + r * RS, u = -U + 2 * U * c / COLS, x = cx(s) + u, y = base(x, s);
         var gx = (base(x + e, s) - base(x - e, s)) / (2 * e), gs = (base(x, s + e) - base(x, s - e)) / (2 * e), l = Math.sqrt(gx * gx + 1 + gs * gs);
         pos.push(x, y, -s); nor.push(-gx / l, 1 / l, gs / l); uv.push(x / 7, s / 7);
-        var d = Math.abs(u) - samp(Wd, s), k = d > 0 ? Math.max(0.7, 1 - d * 0.012) : 1, n = 0.94 + 0.04 * Math.sin(x * 0.23 + s * 0.11) + 0.03 * Math.sin(x * 0.61 - s * 0.37);
+        var d = edge(x, s), k = d > 0 ? Math.max(0.7, 1 - d * 0.012) : 1, n = 0.94 + 0.04 * Math.sin(x * 0.23 + s * 0.11) + 0.03 * Math.sin(x * 0.61 - s * 0.37);
         col.push(0.86 * k * n, 0.91 * k * n, 1.0 * (0.4 + 0.6 * k) * n);
       }
       for (r = 0; r < rows; r++) for (c = 0; c < COLS; c++) { var a = r * (COLS + 1) + c, b = a + 1, d2 = a + COLS + 1, f = d2 + 1; idx.push(a, b, d2, b, f, d2); }
@@ -396,8 +416,9 @@
     for (var a = 0; a < LEN; a += 120) {
       var trees = [], back2 = [], rocks = [];
       for (var s = a; s < a + 120 && s < LEN; s += 5) for (var side = -1; side <= 1; side += 2) {
-        var w = samp(Wd, s), ds = [w + rr(3.5, 8), w + rr(9, 22), w + rr(22, 46)];
-        ds.forEach(function (d, j) { if (j === 0 && R() < 0.45) return; var x = cx(s) + side * d, ss = s + rr(-2, 2), k = rr(0.9, 1.3) + j * 0.35, y = base(x, ss);
+        var w = samp(Wd, s), ds = [w + rr(3.5, 8), w + rr(9, 22), w + rr(22, 46), w + rr(46, 62)];
+        LANES.forEach(function (L, i) { var o = LO(i, s); if (Math.abs(o) > 8) ds.push(side * o + L.w + rr(3.5, 7), side * o + L.w + rr(8, 20)); });
+        ds.forEach(function (d, j) { if (j === 0 && R() < 0.45) return; var x = cx(s) + side * d, ss = s + rr(-2, 2), k = rr(0.9, 1.3) + Math.min(j, 2) * 0.35; if (edge(x, ss) < (NI < 0 ? 3.2 : 5.5)) return; var y = base(x, ss);
           (j ? back2 : trees).push({ x: x, y: y - 0.3, z: -ss, k: k * 0.9, sy: k * rr(0.8, 1.1), ry: R() * 6, rx: rr(-0.04, 0.04) }); });
       }
       solids.forEach(function (o) {
@@ -439,8 +460,9 @@
     var poles = [], lampPosts = [], bulbs = [], glow = [];
     for (var s = 20; s < FINISH + 60; s += 12) {
       var side = Math.round(s / 12) % 2 ? 1 : -1, w = samp(Wd, s), x = cx(s) + side * (w + 0.8), y = base(x, s);
-      poles.push({ x: x, y: y + 0.6, z: -s, c: new T.Color(side > 0 ? 0xd6453d : 0x2f9e6b) });
-      if (Math.round(s / 12) % 3 === 0) { var lx = cx(s) + side * (w + 2.2), ly = base(lx, s); lampPosts.push({ x: lx, y: ly + 2.2, z: -s }); bulbs.push({ x: lx, y: ly + 4.5, z: -s }); glow.push({ x: lx, y: ly + 4.5, z: -s }); }
+      if (edge(x, s) > 0.3) poles.push({ x: x, y: y + 0.6, z: -s, c: new T.Color(side > 0 ? 0xd6453d : 0x2f9e6b) });
+      LANES.forEach(function (L, i) { if (s <= L.s0 || s >= L.s1) return; var px = cx(s) + LO(i, s) + side * (L.w + 0.8); if (edge(px, s) > 0.3) poles.push({ x: px, y: base(px, s) + 0.6, z: -s, c: new T.Color(0x3b9eda) }); });
+      if (Math.round(s / 12) % 3 === 0 && edge(cx(s) + side * (w + 2.2), s) > 1) { var lx = cx(s) + side * (w + 2.2), ly = base(lx, s); lampPosts.push({ x: lx, y: ly + 2.2, z: -s }); bulbs.push({ x: lx, y: ly + 4.5, z: -s }); glow.push({ x: lx, y: ly + 4.5, z: -s }); }
     }
     for (var a = 0; a < LEN; a += 300) {
       var f = function (o) { return -o.z >= a && -o.z < a + 300; };
@@ -457,6 +479,11 @@
       near(g, s - 420, s + 30);
     }
     SECTIONS.forEach(function (sec) { gate(sec[0] + (sec[0] ? 12 : 60), sec[1]); });
+    LANES.forEach(function (L, i) {                           // a name board over the mouth of each side route
+      var s = L.s0 + 92, c = cx(s) + LO(i, s), w = L.w + 1, g = new T.Group(), hgt = 6.5;
+      [-1, 1].forEach(function (sd) { var x = c + sd * w, p = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, hgt + 2, 8), M.dark); p.position.set(x, base(x, s) + hgt / 2, -s); g.add(p); });
+      var b = new T.Mesh(new T.PlaneGeometry(w * 2, 2.2), banner(L.name, 0, 0, '#0f2a4a', '#8fd0ff')); b.position.set(c, base(c, s) + hgt, -s); g.add(b); near(g, s - 420, s + 30);
+    });
     gate(FINISH, 'F I N I S H', '#d6453d');
     // Cabins with lit windows in the village and at the start.
     var winMat = bas(0xffd27a), roofMat = lam(0xe6eef7), wallMat = lam(0x5a3d2b);
@@ -662,13 +689,14 @@
   var G = 9.81, MU = 0.045, DRAG = 0.0030, DRAG_TUCK = 0.0019, GRIP = 15, HD_MAX = 1.15;
   var x, s, y, v, vx, vy, grounded, rail, steer, yaw, pitch, airT, airH, tumble, safe, meter, santa, score, time, chain, chainT, airTricks, stale, wipes, bestCombo, giftsGot, tricksDone;
   var charge, charging, grab, grabT, grabKind, grindT, grindEntry, gap, camY, camX, fov, shake, doneT, hinted, clock = 0, lastBank = 0;
+  var lastNI = -1, laneSeen = {};
   var sp, hd, latA, brk, tuck, landT, crouchS, leanS;                 // speed over the snow, heading off the fall line, side force, brake, tuck
   var inp = { sx: 0, sy: 0, jump: false, grab: false, boost: false }, keys = {}, pad = { sx: 0, sy: 0, jump: false, grab: false, boost: false }, bot = null;
   function reset() {
     x = cx(8); s = 8; y = ground(x, s); v = 0; vx = 0; vy = 0; sp = 0; hd = 0; latA = 0; brk = 0; tuck = 0; landT = 0; crouchS = 0.8; leanS = 0; grounded = true; rail = null; steer = 0; yaw = 0; pitch = 0; airT = 0; airH = 0; tumble = 0; safe = 0;
     meter = 0.25; santa = 0; score = 0; time = 0; chain = []; chainT = 0; airTricks = []; stale = {}; wipes = 0; bestCombo = 0; giftsGot = 0; tricksDone = 0;
     charge = 0; charging = false; grab = false; grabT = 0; grabKind = ''; grindT = 0; gap = null; camY = y; camX = x; fov = 64; shake = 0; doneT = 0; hinted = {};
-    gifts.forEach(function (g) { g.hit = false; }); solids.forEach(function (o) { o.hop = 0; }); egg.got = {}; egg.pen = null; egg.men = 0; penguin.visible = false; gold.visible = true; surfLook(); trkClear(); showChain(); hud();
+    gifts.forEach(function (g) { g.hit = false; }); solids.forEach(function (o) { o.hop = 0; }); lastNI = -1; laneSeen = {}; egg.got = {}; egg.pen = null; egg.men = 0; penguin.visible = false; gold.visible = true; surfLook(); trkClear(); showChain(); hud();
   }
   function toast(big, small, cls) { var t = el('toast'); t.textContent = big; if (small) { var sm = document.createElement('small'); sm.textContent = small; t.appendChild(sm); } t.className = 'toast show ' + (cls || ''); toastT = cls === 'hint' ? 3.2 : 1.6; }
   var toastT = 0;
@@ -726,7 +754,7 @@
   }
   function land() {
     var slp = ground(x, s + 0.5) - ground(x, s - 0.5), vn = -(vy - slp * v) / Math.sqrt(1 + slp * slp), hard = clamp((vn - 5) / 11, 0, 1);   // vn: how fast he meets the snow, square on
-    var dcx = (cx(s + 1) - cx(s - 1)) / 2, lat = vx - dcx * v;
+    var dcx = bendAt(x, s), lat = vx - dcx * v; lastNI = NI;
     grounded = true; y = ground(x, s); sp = Math.sqrt(v * v + lat * lat); hd = clamp(Math.atan2(lat, v), -HD_MAX, HD_MAX);
     if (airT > 0.25 && !aligned()) { wipeout('Wipeout'); return; }
     if (airT > 0.25) {
@@ -757,7 +785,11 @@
     boostNow = boosting;
     // jump: hold to charge, release to pop
     if (inp.jump && live) { if (!charging) { charging = true; charge = 0; } charge += dt; } else if (charging) jump();
-    var dcx = (cx(s + 1) - cx(s - 1)) / 2, high = !grounded && (airT > 0.14 || y - ground(x, s) > 0.5);
+    var dcx = bendAt(x, s), high = !grounded && (airT > 0.14 || y - ground(x, s) > 0.5);
+    if (NI !== lastNI) {                                      // he crossed onto another route: keep his true heading, and say where he is
+      if (grounded) hd = clamp(hd + (cx(s + 1) - cx(s - 1)) / 2 + (lastNI < 0 ? 0 : (LO(lastNI, s + 1) - LO(lastNI, s - 1)) / 2) - dcx, -HD_MAX, HD_MAX);
+      lastNI = NI; if (NI >= 0 && Math.abs(LO(NI, s)) > 6 && !laneSeen[NI]) { laneSeen[NI] = 1; toast(LANES[NI].name, LANES[NI].tip, 'gold'); }
+    }
     var onSnow = grounded && live;
     brk += ((onSnow && inp.sy > 0.6 ? 1 : 0) - brk) * Math.min(1, dt * 7); tuck += ((onSnow && inp.sy < -0.6 ? 1 : 0) - tuck) * Math.min(1, dt * 6);
     if (rail) {
@@ -778,7 +810,7 @@
       latA += (sp * turn - latA) * Math.min(1, dt * 10);
       var acc = G * sinA - (sp > 0.3 ? MU * G : 0) - lerp(DRAG, DRAG_TUCK, tuck) * sp * sp - 0.07 * Math.abs(sp * turn) - brk * (4.5 + 0.12 * sp) + (boosting ? 4.2 : 0);
       if (!live) acc -= 5;
-      var deep = Math.abs(x - cx(s)) - samp(Wd, s); if (deep > 1) { acc -= Math.min(9, deep * 0.9) * Math.min(1, sp / 8); hd = clamp(hd - (x > cx(s) ? 1 : -1) * Math.min(1.6, deep * 0.3) * dt, -HD_MAX, HD_MAX); }             // off the piste the snow is deep and slow
+      var deep = edge(x, s), mid = NC; if (deep > 1) { acc -= Math.min(9, deep * 0.9) * Math.min(1, sp / 8); hd = clamp(hd - (x > mid ? 1 : -1) * Math.min(1.6, deep * 0.3) * dt, -HD_MAX, HD_MAX); }             // off the piste the snow is deep and slow
       sp = Math.max(0, sp + acc * dt); if (sp < 3.5 && brk < 0.3) sp += (3.5 - sp) * Math.min(1, dt * 2.5);            // he pushes off rather than stand still
       v = sp * ch; vx = sp * (sh + dcx * ch); x += vx * dt;
       var sN = s + v * dt, gN = ground(x, sN), yF = y + vy * dt - 0.5 * G * dt * dt;
@@ -812,7 +844,7 @@
       if (!rail && !grounded && y <= gh) { if (tumble <= 0) land(); else { y = gh; grounded = true; airTricks = []; yaw = 0; pitch = 0; sp = Math.min(sp, v); hd = 0; } }
     }
     // stay on the mountain
-    var off = x - cx(s), lim = samp(Wd, s) + 15; if (Math.abs(off) > lim) { x = cx(s) + (off > 0 ? lim : -lim); vx = 0; if (grounded) { hd *= 0.5; sp *= 1 - Math.min(1, dt * 2); } }
+    var out = edge(x, s), off = x - cx(s); if (out > 15) { x += (x > NC ? -1 : 1) * (out - 15); vx = 0; if (grounded) { hd *= 0.5; sp *= 1 - Math.min(1, dt * 2); } }
     // obstacles and presents
     eggs(dt);
     if (safe <= 0) for (i = 0; i < solids.length; i++) { var o = solids[i]; if (Math.abs(o.s - s) < v * dt + o.r * 0.8 && Math.abs(o.x - x) < o.r + 0.35 && y - o.y < 2.3) { if (o.kind === 'snowman') egg.men = (egg.men || 0) + 1; wipeout(o.kind === 'snowman' ? (egg.men === 3 ? 'The snowmen will remember this' : 'Sorry, snowman') : 'Wipeout'); break; } }
@@ -835,7 +867,7 @@
   }
   function sheet() {
     var bonus = Math.max(0, Math.round((PAR - time) * 250)), total = score + bonus;
-    el('title').textContent = time < 108 ? 'Sleigh fast' : 'Run complete'; el('intro').hidden = true;
+    el('title').textContent = time < 104 ? 'Sleigh fast' : 'Run complete'; el('intro').hidden = true;
     var rows = [['Tricks and presents', fmt(score)], ['Time', mmss(time)], ['Time bonus', '+' + fmt(bonus)], ['Best combo', fmt(bestCombo)], ['Presents', giftsGot + ' of ' + gifts.length], ['Wipeouts', wipes], ['Total', fmt(total)]];
     var sh = el('sheet'); sh.textContent = ''; rows.forEach(function (r) { var d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = r[0]; b.textContent = r[1]; d.appendChild(a); d.appendChild(b); sh.appendChild(d); });
     sh.hidden = false; el('go').textContent = 'Ride again'; el('panel').hidden = false; el('dare').hidden = true; offerShare(total); record(total);
@@ -851,7 +883,7 @@
     clock += dt;
     var gy = ground(x, s), sl = (ground(x, s + 0.6) - ground(x, s - 0.6)) / 1.2;
     rider.position.set(x, y, -s);
-    var onSnow = grounded || !!rail, playing = state === 'play', dcx = (cx(s + 1) - cx(s - 1)) / 2, k = grabKind.slice(1), uber = grab && !grounded && grabKind.charAt(0) === 'U';
+    var onSnow = grounded || !!rail, playing = state === 'play', dcx = bendAt(x, s), k = grabKind.slice(1), uber = grab && !grounded && grabKind.charAt(0) === 'U';
     var leanT = grounded && playing ? clamp(Math.atan(latA / G) * 0.8, -0.62, 0.62) - brk * 0.42 : 0; leanS += (leanT - leanS) * Math.min(1, dt * 9);
     if (tumble > 0 && playing) spin.rotation.set(tumble * 13, tumble * 8, 0);
     else spin.rotation.set((onSnow ? Math.atan(sl) : Math.atan(sl) * 0.3) + pitch * Math.PI / 180,
@@ -1026,8 +1058,8 @@
   if (manual) { tick(0.016); draw(); } else requestAnimationFrame(frame);
   window.__game = {
     state: function () { return state; }, start: start, draw: draw, tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) tick(dt); },
-    info: function () { return { pen: egg.pen ? egg.pen.s : 0, got: Object.keys(egg.got).join(','), x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
-    bot: function (f) { bot = f; }, renderInfo: function () { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }, tilt: tilt, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, eggs: { gold: [GS, GX], yeti: [YS, YX] }, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
+    info: function () { return { lane: lastNI, pen: egg.pen ? egg.pen.s : 0, got: Object.keys(egg.got).join(','), x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
+    bot: function (f) { bot = f; }, renderInfo: function () { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }, tilt: tilt, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, eggs: { gold: [GS, GX], yeti: [YS, YX] }, lanes: LANES, LO: LO, edge: edge, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
     goto: function (q, vel) { if (vel) { v = vel; sp = vel; } hd = 0; s = q; x = cx(q); y = ground(x, q); vx = (cx(q + 1) - cx(q - 1)) / 2 * v; vy = (ground(x, q + 0.5) - ground(x, q - 0.5)) * v; grounded = true; rail = null; camY = y; camX = x; trkClear(); }
   };
 })();
