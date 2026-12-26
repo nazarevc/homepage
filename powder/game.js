@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 10;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 11;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -655,10 +655,32 @@
   function setMute() { el('mute').textContent = muted ? 'Sound off' : 'Sound on'; if (out) out.gain.value = muted ? 0 : 0.9; }
   setMute();
   el('mute').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); muted = !muted; try { localStorage.setItem('nz-powder-mute', muted ? '1' : '0'); } catch (err) {} audio(); setMute(); });
+  // iPhone: the ring switch on silent mutes page sound unless the page says it plays media. Newer iOS takes
+  // navigator.audioSession; older iOS needs a silent sound element kept playing. Both must start inside a tap.
+  var hush = null;
+  function loud() {
+    try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (e) {}
+    if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return;
+    try {
+      if (!hush) {
+        var n = 4000, bts = new Uint8Array(44 + n), dv = new DataView(bts.buffer), w = function (o, t) { for (var i = 0; i < t.length; i++) bts[o + i] = t.charCodeAt(i); };
+        w(0, 'RIFF'); dv.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true); w(36, 'data'); dv.setUint32(40, n, true);
+        for (var i = 44; i < 44 + n; i++) bts[i] = 128;
+        hush = document.createElement('audio'); hush.src = URL.createObjectURL(new Blob([bts], { type: 'audio/wav' })); hush.loop = true; hush.setAttribute('playsinline', ''); hush.preload = 'auto';
+      }
+      if (muted || document.hidden) hush.pause(); else if (hush.paused) { var pr = hush.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    } catch (e) {}
+  }
+  function wake() { if (AC && AC.state !== 'running') { try { var pr = AC.resume(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} } }
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (n) { document.addEventListener(n, function () { if (AC) { loud(); wake(); } }, true); });   // iOS stops the sound after a call or a tab switch; any tap brings it back
+  document.addEventListener('visibilitychange', function () { if (hush && document.hidden) hush.pause(); });
   function audio() {
-    if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+    loud();
+    if (AC) { wake(); return; }
     var Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
     try { AC = new Ctx(); } catch (e) { AC = null; return; }
+    wake();
+    try { var b0 = AC.createBuffer(1, 1, 22050), s0 = AC.createBufferSource(); s0.buffer = b0; s0.connect(AC.destination); s0.start(0); } catch (e) {}
     out = AC.createGain(); out.connect(AC.destination); setMute();
     var len = AC.sampleRate * 2, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0); for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; sfx.noise = buf;
     function loop(type, freq, q) { var src = AC.createBufferSource(); src.buffer = buf; src.loop = true; var f = AC.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q || 1; var g = AC.createGain(); g.gain.value = 0; src.connect(f); f.connect(g); g.connect(out); src.start(); return { f: f, g: g }; }
