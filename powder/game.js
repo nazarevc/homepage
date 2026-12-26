@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 20;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 21;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -733,7 +733,7 @@
   }
   RIDERS.forEach(function (r) { if (r.model) loadModel(r); });
   casts(rider); setRider(who);
-  var airZ = 0;
+  var airZ = 0, slowK = 1, slowLeft = 1.4;
   var VIEWS = [{ n: 'Far view', z: 1.4 }, { n: 'Normal view', z: 1 }, { n: 'Close view', z: 0.36 }, { n: 'Rider\'s eye', z: 0.55, pov: 1 }], camV = 1, zoomS = 1;
   try { camV = clamp(parseInt(localStorage.getItem('nz-powder-view'), 10), 0, 3); if (isNaN(camV)) camV = 1; } catch (e) { camV = 1; }
   function setView(i) { camV = (i + VIEWS.length) % VIEWS.length; try { localStorage.setItem('nz-powder-view', String(camV)); } catch (e) {} if (el('view')) el('view').textContent = VIEWS[camV].n; }
@@ -853,7 +853,7 @@
   function reset() {
     x = cx(8); s = 8; y = ground(x, s); v = 0; vx = 0; vy = 0; sp = 0; hd = 0; latA = 0; brk = 0; tuck = 0; landT = 0; crouchS = 0.8; leanS = 0; grounded = true; rail = null; steer = 0; yaw = 0; pitch = 0; airT = 0; airH = 0; tumble = 0; safe = 0;
     meter = 0.25; santa = 0; score = 0; time = 0; chain = []; chainT = 0; airTricks = []; stale = {}; wipes = 0; bestCombo = 0; giftsGot = 0; tricksDone = 0;
-    tape = []; clips = []; clipDue = null; rp = null; rpSeen = false; airZ = 0;
+    tape = []; clips = []; clipDue = null; rp = null; rpSeen = false; airZ = 0; slowK = 1; slowLeft = 1.4;
     railLock = 0; charge = 0; charging = false; grab = false; grabT = 0; grabKind = ''; grindT = 0; gap = null; camY = y; camX = x; fov = 64; shake = 0; doneT = 0; hinted = {};
     gifts.forEach(function (g) { g.hit = false; }); solids.forEach(function (o) { o.hop = 0; }); lastNI = -1; laneSeen = {}; egg.got = {}; egg.pen = null; egg.men = 0; penguin.visible = false; gold.visible = true; surfLook(); trkClear(); showChain(); hud();
   }
@@ -1125,7 +1125,7 @@
     }
     // camera
     var VW = VIEWS[camV]; zoomS += (VW.z - zoomS) * Math.min(1, dt * 6); var pov = VW.pov && playing && !rp;
-    var bigAir = playing && !rp && !grounded && !rail && tumble <= 0 && (hgt > 2.2 || airT > 0.55) ? 1 : 0; airZ += (bigAir - airZ) * Math.min(1, dt * (bigAir ? 3.5 : 5));   // a big jump: the camera comes in on the rider
+    var bigAir = 0; airZ += (bigAir - airZ) * Math.min(1, dt * 5);   // the camera zoom on big jumps is off (Steven, 26 Dec 2026: too close); huge jumps get slow motion in tick()
     var tall = camera.aspect < 0.8, D = ((tall ? 8.4 : 7.0) + Math.min(5, hgt * 0.35) * (1 - airZ) + sp * 0.03 + (boostNow ? 1.2 : 0)) * zoomS * (1 - 0.5 * airZ);
     camX += (x - (grounded ? Math.sin(hd) * 1.6 : 0) - camX) * Math.min(1, dt * 5); camY += (y - camY) * Math.min(1, dt * (grounded ? 12 : 7));
     var csl = slopeAt(s), cyy = camY + (tall ? 3.5 : 2.9) * (0.35 + 0.65 * zoomS) + hgt * 0.22 * zoomS + csl * D * 0.55, cz = -s + D;
@@ -1173,7 +1173,12 @@
   }
   var hudT = 0;
   function tick(dt) {
-    if (state === 'play') { play(dt); if (state === 'play') { while (secI + 1 < SECTIONS.length && s > SECTIONS[secI + 1][0]) { secI++; toast(SECTIONS[secI][1], '', 'gold'); } } }
+    if (state === 'play') {
+      // A huge jump runs in slow motion for a moment at the top. The run clock keeps real time, so it costs nothing and gains nothing.
+      var huge = !grounded && !rail && tumble <= 0 && y - ground(x, s) > 5.5 && slowLeft > 0;
+      if (grounded || rail) slowLeft = 1.4; else if (huge) slowLeft -= dt;
+      slowK += ((huge ? 0.4 : 1) - slowK) * Math.min(1, dt * (huge ? 5 : 3.5));
+      var dtp = dt * slowK; play(dtp); time += dt - dtp; if (state === 'play') { while (secI + 1 < SECTIONS.length && s > SECTIONS[secI + 1][0]) { secI++; toast(SECTIONS[secI][1], '', 'gold'); } } }
     else if (state === 'done') { if (rp) rpStep(dt); else coast(dt); }
     else { x = cx(8); s = 8; y = ground(x, s); steer = Math.sin(clock) * 0.2; }
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) el('toast').className = 'toast'; }
