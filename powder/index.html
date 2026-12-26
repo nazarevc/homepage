@@ -68,6 +68,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .board li span:first-of-type{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board li.me{color:var(--ink)}
 .board li.me span:last-child{color:var(--accent)}
+.riders{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:.7em 0 .2em}
+.riders button{padding:.45em .8em;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink2);font:inherit;font-size:14px;cursor:pointer}
+.riders button.on{border-color:var(--gold);color:var(--gold)}
 .who{margin-top:.9em;font-size:14px;color:var(--ink2)}
 .who button{margin-left:.5em;padding:.3em .7em;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink2);font:inherit;font-size:13px;cursor:pointer}
 .pads{position:fixed;inset:0;z-index:4;display:none;pointer-events:none}
@@ -101,10 +104,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   <h1 id="title">Powder Run</h1>
   <p id="dare" hidden style="color:var(--gold,#f2c14e);font-weight:500"></p>
   <div id="intro">
-    <p>Santa took the board out. One mountain, 2.9 km, top to village. Chain tricks, fill the boost, beat the clock.</p>
+    <p>Pick a rider. One mountain, 2.9 km, top to village. Chain tricks, fill the boost, beat the clock.</p>
     <div class="keys" id="keys"></div>
   </div>
   <div class="sheet" id="sheet" hidden></div>
+  <div class="riders" id="riders"><button type="button">Santa</button><button type="button">Holly the elf</button><button type="button">Krampus</button><button type="button">Frostwick</button></div>
   <p class="who">You ride as <b id="name"></b><button id="reroll" type="button">Another name</button></p>
   <ol class="board" id="board"></ol>
   <p><button id="share" type="button" hidden style="pointer-events:auto;margin-top:.6em;padding:.5em 1em;border-radius:8px;border:1px solid var(--accent);background:none;color:var(--accent);font:inherit;font-size:14px;cursor:pointer">Share your score</button></p>
@@ -114,6 +118,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 </div>
 <div class="load" id="load">Building the mountain</div>
 <script src="three.min.js"></script>
-<script src="game.js?v=11"></script>
+<script src="game.js?v=12"></script>
 </body>
 </html>
