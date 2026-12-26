@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 19;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 20;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -1241,20 +1241,21 @@
     // and flips sign when the phone is held near upright, which pulled the rider to one side.
     var RAD = Math.PI / 180, gxp = Math.asin(clamp(Math.sin(e.gamma * RAD) * Math.cos(e.beta * RAD), -1, 1)) / RAD, gyp = Math.asin(clamp(Math.sin(e.beta * RAD), -1, 1)) / RAD;
     var lr = a === 90 ? gyp : (a === 270 || a === -90) ? -gyp : a === 180 ? -gxp : gxp;
-    tilt.seen = true;
+    tilt.seen = true; tilt.ev = (tilt.ev || 0) + 1;
     if (!tilt.on || state !== 'play') { tilt.sx = 0; tilt.zero = null; tilt.n = 0; return; }
     if (tilt.zero === null) { tilt.zero = lr; tilt.n = 1; }
     else if (tilt.n < 20) { tilt.n++; tilt.zero += (lr - tilt.zero) / tilt.n; }          // straight ahead is how the phone is held over the first moments, not at one instant
     var d = lr - tilt.zero;
-    if (tilt.n >= 20 && Math.abs(d) < 7) tilt.zero += d * 0.004;                          // a slow re-center takes out the creep of the hands
-    tilt.sx = tilt.n < 20 || Math.abs(d) < 3 ? 0 : clamp((d - (d > 0 ? 3 : -3)) / 20, -1, 1);
+    if (tilt.n >= 20 && Math.abs(d) < 2) tilt.zero += d * 0.002;                          // a slow re-center, only while the phone is held level: it must never cancel a lean
+    tilt.sx = tilt.n < 8 || Math.abs(d) < 2 ? 0 : clamp((d - (d > 0 ? 2 : -2)) / 15, -1, 1);
   }
   if (coarse && DOE) {
     tiltBtn.hidden = false; tiltLabel(); window.addEventListener('deviceorientation', onTilt);
     tiltBtn.addEventListener('click', function (e) {
       e.stopPropagation(); this.blur();
       if (tilt.on) { tilt.on = false; tilt.sx = 0; try { localStorage.setItem('nz-powder-tilt', '0'); } catch (err) {} tiltLabel(); return; }
-      tiltAsk().then(function (ok) { tilt.on = ok; try { localStorage.setItem('nz-powder-tilt', ok ? '1' : '0'); } catch (err) {} tiltLabel(ok ? '' : 'motion access was refused'); });
+      tiltAsk().then(function (ok) { tilt.on = ok; try { localStorage.setItem('nz-powder-tilt', ok ? '1' : '0'); } catch (err) {} tiltLabel(ok ? '' : 'motion access was refused');
+        if (ok) { var e0 = tilt.ev || 0; setTimeout(function () { if (tilt.on) tiltLabel((tilt.ev || 0) > e0 ? 'sensor works' : 'no sensor data'); }, 1200); } });
     });
   }
 
