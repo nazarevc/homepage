@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 16;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 17;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -589,8 +589,8 @@
   function rm(c, k) { var m = lam(c); m.emissive = new T.Color(c).multiplyScalar(k === undefined ? 0.24 : k); return m; }
   var Q = { red: rm(0xd6453d), white: rm(0xf4f6f8, 0.3), dark: rm(0x1b2230, 0.1), gold: rm(0xf2c14e), skin: rm(0xf0c3a4, 0.3), wood: rm(0x6b4a34), rosy: rm(0xe59a8c, 0.3), lens: rm(0x6fb6e6), green: rm(0x2f9e6b), snow: rm(0xf2f6fb, 0.3), carrot: rm(0xf08a2c, 0.3) };
   function lathe(par, m, pts, x, sx, sz) { var o = part(new T.LatheGeometry(pts.map(function (q) { return new T.Vector2(q[0], q[1]); }), 22), m, x || 0, 0, 0, par); o.scale.set(sx || 1, 1, sz || 1); return o; }
-  var legs = [-1, 1].map(function (sd) { return { sd: sd, thigh: bone(Q.red, 0.085, thighGeo), shin: bone(Q.red, 0.075, shinGeo), knee: ball(Q.red, 0.085), boot: ball(Q.dark, 0.09, 1.25, 0.95, 1.1), fur: ball(Q.white, 0.092, 1, 0.5, 1), foot: new T.Vector3(), hip: new T.Vector3(), k: new T.Vector3() }; });
-  var arms = [-1, 1].map(function (sd) { return { sd: sd, up: bone(Q.red, 0.065, upGeo), fore: bone(Q.red, 0.058, foreGeo), cuff: ball(Q.white, 0.07), sho: ball(Q.red, 0.08), hand: ball(Q.dark, 0.075), sh: new T.Vector3(), to: new T.Vector3(), now: new T.Vector3(0.1, 1, sd * 0.4), k: new T.Vector3() }; });
+  var legs = [-1, 1].map(function (sd) { return { sd: sd, thigh: bone(Q.red, 0.085, thighGeo), shin: bone(Q.red, 0.075, shinGeo), knee: ball(Q.red, 0.085), boot: ball(Q.dark, 0.09, 1.25, 0.95, 1.1), fur: ball(Q.white, 0.092, 1, 0.5, 1), foot: new T.Vector3(), hip: new T.Vector3(), k: new T.Vector3(), e: new T.Vector3() }; });
+  var arms = [-1, 1].map(function (sd) { return { sd: sd, up: bone(Q.red, 0.065, upGeo), fore: bone(Q.red, 0.058, foreGeo), cuff: ball(Q.white, 0.07), sho: ball(Q.red, 0.08), hand: ball(Q.dark, 0.075), sh: new T.Vector3(), to: new T.Vector3(), now: new T.Vector3(0.1, 1, sd * 0.4), k: new T.Vector3(), e: new T.Vector3() }; });
   var torso = new T.Group(); body.add(torso);
   var head = new T.Group(); head.position.set(0.03, 0.72, 0); head.rotation.order = 'YZX'; torso.add(head);
   function skin() { var t = new T.Group(), h = new T.Group(); torso.add(t); head.add(h); return [t, h]; }
@@ -668,16 +668,19 @@
   C(hW, Q.dark, 0.175, 0.175, 0.022, 0, 0.13, 0, 16); C(hW, Q.dark, 0.11, 0.118, 0.2, 0, 0.24, 0, 16); C(hW, Q.red, 0.121, 0.122, 0.045, 0, 0.165, 0, 16);
   var blob = part(jointGeo, Q.snow, 0, 0.3, 0, body);            // his lower ball: it squashes when he crouches
   var RIDERS = [
-    { n: 'Santa', t: tS, h: hS, k: 1.15, leg: Q.red, lr: 1, boot: Q.dark, fur: Q.white, arm: Q.red, ar: 1, cuff: Q.white, hand: Q.dark, shW: 0.21 },
-    { n: 'Holly', t: tE, h: hE, k: 1.1, leg: Q.skin, leg2: X.stripe, lr: 0.78, boot: Q.green, fur: Q.white, arm: Q.skin, arm2: Q.red, ar: 0.74, cuff: Q.white, hand: Q.red, shW: 0.19 },
+    { n: 'Santa', model: { file: 'santa', B: [[-0.038, 0.6102, 0], [-0.0285, 1.3512, 0], [-0.038, 0.6102, -0.1235], [-0.038, 0.3347, -0.1235], [-0.038, 0.1067, -0.114], [-0.038, 0.6102, 0.1235], [-0.038, 0.3347, 0.1235], [-0.038, 0.1067, 0.114], [-0.057, 1.2752, -0.3135], [-0.057, 1.2752, -0.551], [-0.057, 1.2752, -0.76], [-0.057, 1.2752, 0.3135], [-0.057, 1.2752, 0.551], [-0.057, 1.2752, 0.76]] }, t: tS, h: hS, k: 1.15, leg: Q.red, lr: 1, boot: Q.dark, fur: Q.white, arm: Q.red, ar: 1, cuff: Q.white, hand: Q.dark, shW: 0.21 },
+    { n: 'Holly', model: { file: 'holly', k: 1.05, B: [[-0.009, 0.855, 0], [-0.027, 1.44, 0], [-0.009, 0.855, -0.081], [-0.009, 0.522, -0.081], [-0.009, 0.126, -0.081], [-0.009, 0.855, 0.081], [-0.009, 0.522, 0.081], [-0.009, 0.126, 0.081], [0, 1.323, -0.189], [0, 1.323, -0.45], [0, 1.323, -0.702], [0, 1.323, 0.189], [0, 1.323, 0.45], [0, 1.323, 0.702]] }, t: tE, h: hE, k: 1.1, leg: Q.skin, leg2: X.stripe, lr: 0.78, boot: Q.green, fur: Q.white, arm: Q.skin, arm2: Q.red, ar: 0.74, cuff: Q.white, hand: Q.red, shW: 0.19 },
     { n: 'Krampus', t: tK, h: hK, k: 1.22, leg: X.fur, lr: 1.1, boot: Q.dark, fur: X.fur2, arm: X.fur, ar: 1.12, cuff: X.fur2, hand: Q.dark, shW: 0.25 },
     { n: 'Frostwick', t: tW, h: hW, k: 1.12, leg: Q.snow, lr: 1, boot: Q.dark, fur: Q.snow, arm: Q.wood, ar: 0.36, cuff: null, hand: Q.red, shW: 0.22, blob: 1 }
-  ], who = 0, RD = RIDERS[0];
-  try { who = clamp(parseInt(localStorage.getItem('nz-powder-rider'), 10) || 0, 0, 3); } catch (e) {}
+  ], who = 0, RD = RIDERS[0], DIM0 = { l1: 0.44, l2: 0.44, hipW: 0.1, shX: 0.02, shY: 0.5, shW: 0.21, a1: 0.3, a2: 0.29, nX: 0.03, nY: 0.72, legK: 0.76 }, DM = DIM0, PICK = 2;   // PICK: how many riders the start screen offers
+  try { who = clamp(parseInt(localStorage.getItem('nz-powder-rider'), 10) || 0, 0, PICK - 1); } catch (e) {}
   function setRider(i) {
-    who = i; RD = RIDERS[i]; RIDERS.forEach(function (r) { r.t.visible = r.h.visible = r === RD; }); spin.scale.setScalar(RD.k); blob.visible = !!RD.blob;
+    who = i; RD = RIDERS[i]; var md = !!RD.mesh; RIDERS.forEach(function (r) { r.t.visible = r.h.visible = r === RD && !md; if (r.mesh) r.mesh.visible = r === RD; });
+    DM = md ? RD.dim : DIM0; if (!md) DM.shW = RD.shW; head.position.set(DM.nX, DM.nY, 0); spin.scale.setScalar(md && RD.model.k || RD.k); blob.visible = !!RD.blob;
     legs.forEach(function (L) { L.thigh.material = RD.leg; L.shin.material = L.knee.material = RD.leg2 || RD.leg; L.boot.material = RD.boot; L.fur.material = RD.fur; L.thigh.scale.x = L.thigh.scale.z = 0.085 * RD.lr; L.shin.scale.x = L.shin.scale.z = 0.075 * RD.lr; L.knee.scale.setScalar(0.085 * RD.lr); L.thigh.visible = L.shin.visible = L.knee.visible = L.fur.visible = L.boot.visible = !RD.blob; });
     arms.forEach(function (A) { A.up.material = RD.arm; A.fore.material = RD.arm2 || RD.arm; A.cuff.visible = !!RD.cuff; if (RD.cuff) A.cuff.material = RD.cuff; A.hand.material = RD.hand; A.sho.material = RD.arm; A.sho.scale.setScalar(Math.max(0.03, 0.082 * RD.ar)); A.up.scale.x = A.up.scale.z = 0.065 * RD.ar; A.fore.scale.x = A.fore.scale.z = 0.058 * RD.ar; A.cuff.scale.setScalar(0.07 * Math.max(0.8, RD.ar)); });
+    if (md) { legs.forEach(function (L) { L.thigh.visible = L.shin.visible = L.knee.visible = L.fur.visible = L.boot.visible = false; }); blob.visible = false; }
+    arms.forEach(function (A) { A.up.visible = A.fore.visible = A.hand.visible = A.sho.visible = !md; if (md) A.cuff.visible = false; });
     try { localStorage.setItem('nz-powder-rider', String(i)); } catch (e) {}
     var bs = el('riders'); if (bs) [].forEach.call(bs.children, function (b, j) { b.className = j === i ? 'on' : ''; });
   }
@@ -689,6 +692,45 @@
     _p.copy(bend).addScaledVector(_u, -bend.dot(_u)).normalize(); K.copy(A).addScaledVector(_u, a).addScaledVector(_p, h); _e.copy(A).addScaledVector(_u, d);
     stretch(s1, A, K); stretch(s2, K, _e); return _e;
   }
+  // A modeled rider: one skinned mesh, made from a 3D file, bound to the same joints the built riders use.
+  // riders/<name>.bin holds positions, normals, uvs, four joint numbers and weights per point, then the triangles.
+  var DOWN = new T.Vector3(0, -1, 0), ONE = new T.Vector3(1, 1, 1), _q = new T.Quaternion(), _d = new T.Vector3(), _s = new T.Vector3();
+  function loadModel(r) {
+    var m = r.model, B = m.B;
+    Promise.all([
+      fetch('riders/' + m.file + '.bin?v=' + VERSION).then(function (x) { if (!x.ok) throw new Error('no model'); return x.arrayBuffer(); }),
+      new Promise(function (ok, no) { new T.TextureLoader().load('riders/' + m.file + '.jpg?v=' + VERSION, ok, undefined, no); })
+    ]).then(function (a) {
+      var buf = a[0], dv = new DataView(buf), n = dv.getUint32(0, true), ni = dv.getUint32(4, true), o = 8, g = new T.BufferGeometry(), i;
+      g.setAttribute('position', new T.BufferAttribute(new Float32Array(buf, o, n * 3), 3)); o += n * 12;
+      var n4 = new Int8Array(buf, o, n * 4), n3 = new Int8Array(n * 3); for (i = 0; i < n; i++) { n3[i * 3] = n4[i * 4]; n3[i * 3 + 1] = n4[i * 4 + 1]; n3[i * 3 + 2] = n4[i * 4 + 2]; } o += n * 4;
+      g.setAttribute('normal', new T.BufferAttribute(n3, 3, true));
+      g.setAttribute('uv', new T.BufferAttribute(new Uint16Array(buf, o, n * 2), 2, true)); o += n * 4;
+      g.setAttribute('skinIndex', new T.BufferAttribute(new Uint16Array(new Uint8Array(buf, o, n * 4)), 4)); o += n * 4;
+      g.setAttribute('skinWeight', new T.BufferAttribute(new Float32Array(new Uint8Array(buf, o, n * 4)).map(function (v) { return v / 255; }), 4)); o += n * 4;
+      g.setIndex(new T.BufferAttribute(new Uint16Array(buf, o, ni), 1));
+      var tx = a[1]; tx.flipY = false; tx.anisotropy = 4;
+      var mat = new T.MeshLambertMaterial({ map: tx, skinning: true, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.3 });
+      var bones = B.map(function () { var b = new T.Bone(); b.matrixAutoUpdate = false; body.add(b); return b; }), inv = B.map(function (p) { return new T.Matrix4().makeTranslation(-p[0], -p[1], -p[2]); });
+      var mesh = new T.SkinnedMesh(g, mat); body.add(mesh); mesh.bind(new T.Skeleton(bones, inv), new T.Matrix4()); mesh.frustumCulled = false; mesh.castShadow = true; mesh.visible = false;
+      var l1 = B[2][1] - B[3][1], l2 = B[3][1] - B[4][1];
+      r.dim = { l1: l1, l2: l2, hipW: Math.abs(B[2][2]), shX: B[8][0] - B[0][0], shY: B[8][1] - B[0][1], shW: Math.abs(B[8][2]), a1: Math.abs(B[9][2] - B[8][2]), a2: Math.abs(B[10][2] - B[9][2]), nX: B[1][0] - B[0][0], nY: B[1][1] - B[0][1], legK: (l1 + l2) * 0.864 };
+      r.mesh = mesh; r.bones = bones; if (RD === r) setRider(who);
+    }).catch(function () {});                                  // no file, or an old phone: the built rider stays
+  }
+  function setBone(b, at, q) { b.matrix.compose(at, q, ONE); b.matrixWorldNeedsUpdate = true; }
+  function aim(from, to, rest) { _d.subVectors(to, from); var l = _d.length(); if (l < 1e-5) return _q.identity(); return _q.setFromUnitVectors(rest, _d.multiplyScalar(1 / l)); }
+  function rig(r) {
+    var b = r.bones, i;
+    setBone(b[0], torso.position, torso.quaternion);
+    _s.copy(head.position).applyQuaternion(torso.quaternion).add(torso.position); _q.multiplyQuaternions(torso.quaternion, head.quaternion); setBone(b[1], _s, _q);
+    for (i = 0; i < 2; i++) {
+      var L = legs[i], A = arms[i], o = 2 + i * 3, o2 = 8 + i * 3; _s.set(0, 0, A.sd);
+      setBone(b[o], L.hip, aim(L.hip, L.k, DOWN)); setBone(b[o + 1], L.k, aim(L.k, L.e, DOWN)); setBone(b[o + 2], L.e, deckG.quaternion);
+      var rest = _s.clone(); setBone(b[o2], A.sh, aim(A.sh, A.k, rest)); aim(A.k, A.e, rest); setBone(b[o2 + 1], A.k, _q); setBone(b[o2 + 2], A.e, _q);
+    }
+  }
+  RIDERS.forEach(function (r) { if (r.model) loadModel(r); });
   casts(rider); setRider(who);
   var VIEWS = [{ n: 'Far view', z: 1.4 }, { n: 'Normal view', z: 1 }, { n: 'Close view', z: 0.55 }, { n: 'Rider\'s eye', z: 0.55, pov: 1 }], camV = 1, zoomS = 1;
   try { camV = clamp(parseInt(localStorage.getItem('nz-powder-view'), 10), 0, 3); if (isNaN(camV)) camV = 1; } catch (e) { camV = 1; }
@@ -1014,7 +1056,7 @@
     var cT = 0.8 - Math.abs(leanS) * 0.16 - Math.min(0.1, sp * 0.003);
     if (!playing) cT = state === 'done' ? 0.9 : 0.84; else if (tumble > 0) cT = 0.6; else if (charging) cT = 0.52; else if (!onSnow) cT = grab ? 0.5 : 0.66; else if (tuck > 0.3) cT = 0.5;
     cT -= Math.max(0, landT) * 0.34; crouchS += (clamp(cT, 0.42, 1) - crouchS) * Math.min(1, dt * (cT > crouchS ? 9 : 16));
-    var heel = Math.max(0, -leanS), hipY = 0.13 + 0.76 * crouchS, hipX = 0.03 - (1 - crouchS) * 0.2 - heel * 0.1 + Math.max(0, leanS) * 0.06;
+    var heel = Math.max(0, -leanS), hipY = 0.13 + DM.legK * crouchS, hipX = 0.03 - (1 - crouchS) * 0.2 - heel * 0.1 + Math.max(0, leanS) * 0.06;
     var bend = 0.12 + (1 - crouchS) * 1.25 * (1 - Math.max(0, leanS) * 1.1) + tuck * 0.35 + heel * 0.2, twist = onSnow ? 0.35 - tuck * 0.2 : 0.15;
     if (playing) { glance -= dt; nextLook -= dt; if (nextLook < 0 && grounded && tumble <= 0 && !charging) { glance = 1.6; nextLook = 8 + Math.random() * 7; } }
     _p.copy(camera.position); torso.worldToLocal(_p).sub(head.position);                              // where the camera is, as his shoulders see it
@@ -1027,10 +1069,10 @@
     if (RD.blob) { blob.position.set(hipX * 0.7, (hipY + 0.14) / 2, 0); blob.scale.set(0.3, (hipY + 0.02) / 2, 0.31); }
     legs.forEach(function (L) {
       if (uber) L.foot.set(0.12, hipY - 0.5, L.sd * 0.16); else L.foot.set(0, 0.11, L.sd * 0.27).applyEuler(deckG.rotation);
-      L.hip.set(hipX, hipY, L.sd * 0.1); var e = limb(L.thigh, L.shin, L.hip, L.foot, 0.44, 0.44, KNEE, L.k); L.knee.position.copy(L.k); L.boot.position.copy(e); L.boot.position.x += 0.03; L.fur.position.copy(e).lerp(L.k, 0.24);
+      L.hip.set(hipX, hipY, L.sd * DM.hipW); var e = limb(L.thigh, L.shin, L.hip, L.foot, DM.l1, DM.l2, KNEE, L.k); L.e.copy(e); L.knee.position.copy(L.k); L.boot.position.copy(e); L.boot.position.x += 0.03; L.fur.position.copy(e).lerp(L.k, 0.24);
     });
     arms.forEach(function (A) {
-      var sd = A.sd; A.sh.set(0.02, 0.5, sd * RD.shW).applyEuler(torso.rotation).add(torso.position); A.sho.position.copy(A.sh);
+      var sd = A.sd; A.sh.set(DM.shX, DM.shY, sd * DM.shW).applyEuler(torso.rotation).add(torso.position); A.sho.position.copy(A.sh);
       if (tumble > 0 && playing) A.to.set(0.2, hipY + 0.6 + Math.sin(clock * 20 + sd) * 0.2, sd * 0.55);
       else if (uber) A.to.set(0.05, dpy - 0.08, sd * 0.2);
       else if (state === 'done' && sd < 0) A.to.set(0.2, hipY + 0.92, sd * 0.42 + Math.sin(clock * 8) * 0.16);   // a wave at the finish
@@ -1040,8 +1082,9 @@
       else if (!onSnow) A.to.set(0.16, hipY + 0.3 + Math.sin(clock * 9 + sd) * 0.04, sd * 0.56);
       else A.to.set(0.2 + leanS * 0.14 + brk * 0.1, hipY + 0.13 - sd * 0.05 - Math.abs(leanS) * (leanS * sd > 0 ? 0.05 : 0.3) + brk * 0.2, sd * (0.5 - tuck * 0.2));
       A.now.lerp(A.to, Math.min(1, dt * 12));
-      var e = limb(A.up, A.fore, A.sh, A.now, 0.3, 0.29, ELBOW, A.k); A.hand.position.copy(e); A.cuff.position.copy(e).lerp(A.k, 0.25);
+      var e = limb(A.up, A.fore, A.sh, A.now, DM.a1, DM.a2, ELBOW, A.k); A.e.copy(e); A.hand.position.copy(e); A.cuff.position.copy(e).lerp(A.k, 0.25);
     });
+    if (RD.mesh) rig(RD);
     rider.visible = !(safe > 0 && safe <= 2 && tumble <= 0 && Math.floor(safe * 12) % 2);
     var hgt = Math.max(0, y - gy), k2 = Math.max(0.25, 1 - hgt * 0.06); shadow.position.set(x, gy + 0.06, -s); shadow.scale.set(k2 * 0.6, k2 * 1.05, 1); shadow.material.opacity = (moonLight.castShadow ? 0.14 : 0.42) * k2; shadow.rotation.set(-Math.PI / 2 + Math.atan(sl), 0, spin.rotation.y, 'YXZ');
     trail.visible = boostNow || santa > 0; if (trail.visible) { trail.position.set(x, y + 0.5, -s + 4); trail.rotation.set(-Math.PI / 2 + Math.atan(sl), 0, 0); trail.material.color.setHex(santa > 0 ? 0xffd77a : 0x8fd0ff); trail.scale.x = 1 + Math.sin(clock * 30) * 0.2; }
