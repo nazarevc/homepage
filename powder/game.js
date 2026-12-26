@@ -68,7 +68,11 @@
       var listed = !mine || want.some(function (r) { return r.u === uid; });
       shared = rows; if (state !== 'play') view();
       if ((!has && listed) || lost) return push(want).then(function () { shared = want; });
-    }).catch(function () {});
+    }).catch(function () {
+      // The live store did not answer here. Show the copy saved on nazare.io, so the list is not empty.
+      if (shared.length) return;
+      return fetch('/scores/snapshot.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { shared = valid(j.powder); if (state !== 'play') view(); }).catch(function () {});
+    });
   }
   function record(s) {
     board.push({ s: s, d: Date.now() }); board.sort(function (a, b) { return b.s - a.s; }); board = board.slice(0, 10);

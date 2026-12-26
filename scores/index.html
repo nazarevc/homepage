@@ -55,6 +55,7 @@ li.me span:last-child{color:var(--accent)} li.me span:first-of-type::after{conte
     <section id="powder"><h2>Powder Run</h2><p class="sub">Santa, a snowboard and 2.9 km of mountain</p><ol id="b-powder"></ol><a class="play" href="/powder/">Play Powder Run</a></section>
   </div>
   <p class="foot"><span id="when">Loading the tables</span><button id="copy" type="button">Copy link to this page</button></p>
+  <p class="foot" id="diag" style="margin-top:.6rem;word-break:break-word"></p>
 </main>
 <script>
 (function () {
@@ -85,13 +86,22 @@ li.me span:last-child{color:var(--accent)} li.me span:first-of-type::after{conte
     });
   }
   function load() {
-    var done = 0, bad = 0;
+    var done = 0, bad = 0, why = '', snapAt = 0;
     GAMES.forEach(function (g) {
       var kept = []; try { kept = valid(JSON.parse(localStorage.getItem(g[2]) || '[]'), g[3]); } catch (e) {}
       fetch(STORE + g[1] + '?t=' + Date.now()).then(function (r) { return r.ok ? r.text() : Promise.reject(); })
-        .then(function (t) { show(g[0], merge(valid(JSON.parse(t || '[]'), g[3]), kept)); }, function () { bad++; show(g[0], merge([], kept)); })
-        .then(function () { if (++done === GAMES.length) el('when').textContent = bad ? 'The score store did not answer. Showing what this browser last saw.' : 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '. The tables refresh every 15 seconds.'; });
+        .then(function (t) { show(g[0], merge(valid(JSON.parse(t || '[]'), g[3]), kept)); }, function (e) { bad++; why = e && e.message ? e.message : 'no answer'; return fetch('/scores/snapshot.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { snapAt = j.at; show(g[0], merge(valid(j[g[0]], g[3]), kept)); }).catch(function () { show(g[0], merge([], kept)); }); })
+        .then(function () { if (++done === GAMES.length) if (bad) diagnose(why); el('when').textContent = bad ? 'The live score store did not answer on this device. ' + (snapAt ? 'These are the tables as saved on ' + new Date(snapAt).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '.' : 'Showing what this browser last saw.') : 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '. The tables refresh every 15 seconds.'; });
     });
+  }
+  // If the read fails, work out how and print it on the page, so the reason can be read off the screen.
+  var told = false;
+  function probe(label, url, opt) { return fetch(url, opt).then(function (r) { return label + ' ' + (r.type === 'opaque' ? 'reached' : r.status); }, function (e) { return label + ' failed (' + (e && e.message) + ')'; }); }
+  function diagnose(why) {
+    if (told) return; told = true;
+    var k = GAMES[0][1];
+    Promise.all([probe('read', STORE + k + '?t=' + Date.now()), probe('plain', STORE + k + '?n=' + Date.now(), { mode: 'no-cors' }), probe('site', STORE, { mode: 'no-cors' })])
+      .then(function (r) { el('diag').textContent = 'Check code: ' + why + ' / ' + r.join(' / ') + ' / online ' + navigator.onLine; });
   }
   load(); setInterval(function () { if (!document.hidden) load(); }, 15000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
