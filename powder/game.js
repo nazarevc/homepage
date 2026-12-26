@@ -225,8 +225,13 @@
   var FOG = 0x10213c;
   var scene = new T.Scene(); scene.background = new T.Color(0x050a14); scene.fog = new T.Fog(FOG, 90, 430);
   var camera = new T.PerspectiveCamera(64, 1, 0.3, 4000);
-  scene.add(new T.HemisphereLight(0xb4ceff, 0x22324e, 0.66));
-  var moonLight = new T.DirectionalLight(0xdfeaff, 0.5); scene.add(moonLight); scene.add(moonLight.target);
+  scene.add(new T.HemisphereLight(0xa9c4ff, 0x1c2a44, 0.46));
+  // The moon is the one hard light. It throws shadows over the ground near the rider.
+  var moonLight = new T.DirectionalLight(0xe6eeff, 0.92); scene.add(moonLight); scene.add(moonLight.target);
+  var MOON = new T.Vector3(-0.56, 0.6, -0.5).normalize(), SHADOWS = !/[?&]noshadow/.test(location.search);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; moonLight.castShadow = SHADOWS;
+  (function (sh) { var m = coarse ? 1024 : 2048; sh.mapSize.set(m, m); sh.camera.left = -58; sh.camera.right = 58; sh.camera.top = 58; sh.camera.bottom = -58; sh.camera.near = 20; sh.camera.far = 420; sh.bias = -0.0012; sh.normalBias = 0.35; sh.camera.updateProjectionMatrix(); })(moonLight.shadow);
+  function casts(o) { o.traverse(function (c) { if (c.isMesh && !c.material.transparent && c.material.type !== 'MeshBasicMaterial') c.castShadow = true; }); return o; }
   function lam(c, o) { o = o || {}; o.color = c; return new T.MeshLambertMaterial(o); }
   function bas(c, o) { o = o || {}; o.color = c; return new T.MeshBasicMaterial(o); }
   function tex(w, h, draw, rx, ry) { var c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); var t = new T.CanvasTexture(c); if (rx) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); } t.anisotropy = 4; return t; }
@@ -275,13 +280,17 @@
   })();
 
   // Snow surface, in pieces.
-  var snowTex = tex(256, 256, function (g) {
-    g.fillStyle = '#e9f0f8'; g.fillRect(0, 0, 256, 256);
-    for (var i = 0; i < 64; i++) { g.fillStyle = i % 2 ? 'rgba(150,175,210,0.16)' : 'rgba(255,255,255,0.3)'; g.fillRect(i * 4, 0, 2, 256); }      // corduroy
-    for (i = 0; i < 160; i++) { g.fillStyle = 'rgba(110,140,185,' + (0.04 + Math.random() * 0.1) + ')'; g.beginPath(); g.ellipse(Math.random() * 256, Math.random() * 256, 3 + Math.random() * 8, 8 + Math.random() * 30, 0, 0, 7); g.fill(); }
+  var snowTex = tex(256, 256, function (g, w, h) {
+    var im = g.createImageData(w, h), d = im.data, q = rng(11);
+    for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
+      var cord = 0.5 + 0.5 * Math.sin(xx / w * 6.2832 * 20), soft = Math.sin(xx / w * 6.2832 * 2 + Math.sin(yy / h * 6.2832) * 1.3) * Math.sin(yy / h * 6.2832 * 3 + 1), n = q();
+      var v = 232 + cord * 6 + soft * 5 + (n - 0.5) * 14 + (n > 0.985 ? 22 : 0), o = (yy * w + xx) * 4;
+      d[o] = clamp(v - 6, 0, 255); d[o + 1] = clamp(v - 1, 0, 255); d[o + 2] = clamp(v + 6, 0, 255); d[o + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
   }, 1, 1);
   snowTex.wrapS = snowTex.wrapT = T.RepeatWrapping; snowTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  var snowMat = new T.MeshLambertMaterial({ map: snowTex, vertexColors: true });
+  var snowMat = new T.MeshPhongMaterial({ map: snowTex, vertexColors: true, specular: 0x2a3a52, shininess: 26 });
   (function () {
     var RS = 3, COLS = 34, U = 54, ROWS = 60, e = 0.6;
     for (var s0 = 0; s0 < LEN; s0 += ROWS * RS) {
@@ -289,32 +298,35 @@
       for (var r = 0; r <= rows; r++) for (var c = 0; c <= COLS; c++) {
         var s = s0 + r * RS, u = -U + 2 * U * c / COLS, x = cx(s) + u, y = base(x, s);
         var gx = (base(x + e, s) - base(x - e, s)) / (2 * e), gs = (base(x, s + e) - base(x, s - e)) / (2 * e), l = Math.sqrt(gx * gx + 1 + gs * gs);
-        pos.push(x, y, -s); nor.push(-gx / l, 1 / l, gs / l); uv.push(x / 9, s / 9);
-        var d = Math.abs(u) - samp(Wd, s), k = d > 0 ? Math.max(0.62, 1 - d * 0.02) : 1, n = 0.95 + 0.05 * Math.sin(x * 0.7 + s * 0.31);
+        pos.push(x, y, -s); nor.push(-gx / l, 1 / l, gs / l); uv.push(x / 7, s / 7);
+        var d = Math.abs(u) - samp(Wd, s), k = d > 0 ? Math.max(0.7, 1 - d * 0.012) : 1, n = 0.94 + 0.04 * Math.sin(x * 0.23 + s * 0.11) + 0.03 * Math.sin(x * 0.61 - s * 0.37);
         col.push(0.86 * k * n, 0.91 * k * n, 1.0 * (0.4 + 0.6 * k) * n);
       }
       for (r = 0; r < rows; r++) for (c = 0; c < COLS; c++) { var a = r * (COLS + 1) + c, b = a + 1, d2 = a + COLS + 1, f = d2 + 1; idx.push(a, b, d2, b, f, d2); }
       var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
       g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-      var m = new T.Mesh(g, snowMat); m.frustumCulled = false; near(m, s0, s0 + rows * RS);
+      var m = new T.Mesh(g, snowMat); m.frustumCulled = false; m.receiveShadow = true; near(m, s0, s0 + rows * RS);
     }
   })();
 
   // Ramps: blue ice with chevrons, so they read at speed.
-  var rampMat = new T.MeshLambertMaterial({ map: tex(64, 64, function (g) { g.fillStyle = '#5aa6ea'; g.fillRect(0, 0, 64, 64); g.strokeStyle = '#eaf5ff'; g.lineWidth = 7; g.beginPath(); g.moveTo(6, 50); g.lineTo(32, 22); g.lineTo(58, 50); g.stroke(); }, 1, 1), emissive: 0x0c2a4a });
-  rampMat.map.wrapS = rampMat.map.wrapT = T.RepeatWrapping;
-  var lipMat = lam(0x2b5f95, { side: T.DoubleSide });
+  var rampMat = new T.MeshPhongMaterial({ specular: 0x2a3a52, shininess: 26, map: tex(128, 128, function (g) {
+    g.fillStyle = '#dfe8f4'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#2f7fd0'; g.fillRect(0, 0, 128, 7); g.fillRect(0, 0, 5, 128); g.fillRect(123, 0, 5, 128);                // dye on the lip and down both sides
+    g.fillStyle = 'rgba(47,127,208,0.75)'; for (var i = 0; i < 4; i++) g.fillRect(61, 26 + i * 26, 6, 14);                   // and a dashed center line
+  }) });
+  var lipMat = lam(0xb9c8dc, { side: T.DoubleSide });
   kickers.forEach(function (k) {
     var w = Math.min(k.w, 2 * stepAt(WIDTHS, k.s1) + 8), cols = Math.max(4, Math.round(w / 2.5)), rows = Math.max(5, Math.round(k.len / 1.6)), pos = [], uv = [], idx = [], lp = [], li = [];
     for (var r = 0; r <= rows; r++) for (var c = 0; c <= cols; c++) {
       var s = k.s0 + k.len * r / rows - (r === rows ? 0.001 : 0), x = cx(s) + k.off - w / 2 + w * c / cols;
-      pos.push(x, ground(x, s) + 0.05, -s); uv.push((c / cols) * Math.max(1, Math.round(w / 3)), (r / rows) * Math.max(1, Math.round(k.len / 3)));
+      pos.push(x, ground(x, s) + 0.05, -s); uv.push(c / cols, r / rows);
       if (r === rows) { lp.push(x, ground(x, s) + 0.05, -s, x, base(x, s + 0.3) - 0.3, -s - 0.3); }
     }
     for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) { var a = r * (cols + 1) + c, b = a + 1, d = a + cols + 1, f = d + 1; idx.push(a, b, d, b, f, d); }
     for (c = 0; c < cols; c++) { var q = c * 2; li.push(q, q + 1, q + 2, q + 2, q + 1, q + 3); }
     var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-    var m = new T.Mesh(g, rampMat); m.frustumCulled = false; near(m, k.s0 - 2, k.s1 + 2);
+    var m = new T.Mesh(g, rampMat); m.frustumCulled = false; m.receiveShadow = true; near(m, k.s0 - 2, k.s1 + 2);
     var g2 = new T.BufferGeometry(); g2.setAttribute('position', new T.Float32BufferAttribute(lp, 3)); g2.setIndex(li); g2.computeVertexNormals();
     var m2 = new T.Mesh(g2, lipMat); m2.frustumCulled = false; near(m2, k.s0 - 2, k.s1 + 2);
   });
@@ -329,7 +341,7 @@
       if (i % 2 === 0) { var gy = base(x, s), p = new T.Mesh(postGeo, postMat); p.scale.y = Math.max(0.3, y - gy); p.position.set(x, (y + gy) / 2 - 0.1, -s); grp.add(p); } }
     var t = caneTex.clone(); t.needsUpdate = true; t.repeat.set((r.s1 - r.s0) / 1.2, 1);
     var tube = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), n * 3, 0.15, 7, false), new T.MeshLambertMaterial({ map: t, emissive: 0x331512 })); tube.frustumCulled = false; grp.add(tube);
-    near(grp, r.s0 - 4, r.s1 + 4);
+    near(casts(grp), r.s0 - 4, r.s1 + 4);
   });
 
   // Trees, in batches. Trees inside the piste are also obstacles.
@@ -338,7 +350,7 @@
     if (!list.length) return null;
     var m = new T.InstancedMesh(geo, mat, list.length);
     list.forEach(function (o, i) { dummy.position.set(o.x, o.y, o.z); dummy.rotation.set(o.rx || 0, o.ry || 0, 0); dummy.scale.set(o.sx || o.k || 1, o.sy || o.k || 1, o.sz || o.k || 1); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); if (colors) m.setColorAt(i, o.c); });
-    m.frustumCulled = false; return near(m, a, b);
+    m.frustumCulled = false; if (geo === treeGeo || geo === rockGeo) { m.castShadow = true; m.receiveShadow = geo === rockGeo; } return near(m, a, b);
   }
   function fuse(parts) {                                      // parts: [geometry, color, y]; one shape with a color on each corner
     var pos = [], nor = [], col = [], c = new T.Color();
@@ -346,27 +358,54 @@
       for (var i = 0; i < P.count; i++) { pos.push(P.getX(i), P.getY(i) + p[2], P.getZ(i)); nor.push(Nn.getX(i), Nn.getY(i), Nn.getZ(i)); col.push(c.r, c.g, c.b); } });
     var o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); o.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); o.setAttribute('color', new T.Float32BufferAttribute(col, 3)); return o;
   }
-  // A fir, base at 0, about 6.4 high: trunk, three sagging tiers, snow lying on each.
-  var treeGeo = fuse([[new T.CylinderGeometry(0.16, 0.24, 1.6, 5, 1, true), 0x3a2a20, 0.8],
-    [new T.ConeGeometry(1.75, 2.6, 7, 1, true), 0x143f31, 2.2], [new T.ConeGeometry(1.2, 1.5, 7, 1, true), 0xcfdcec, 2.95],
-    [new T.ConeGeometry(1.35, 2.3, 7, 1, true), 0x18493a, 3.7], [new T.ConeGeometry(0.9, 1.35, 7, 1, true), 0xd8e4f2, 4.35],
-    [new T.ConeGeometry(0.92, 2.1, 7, 1, true), 0x1c5241, 5.15], [new T.ConeGeometry(0.55, 1.2, 7, 1, true), 0xe2ecf7, 5.75]]);
-  var rockGeo = new T.DodecahedronGeometry(1, 0);
-  var pineMat = new T.MeshLambertMaterial({ vertexColors: true }), rockMat = lam(0x4b586e);
+  // A fir, base at 0, about 6.6 high: a trunk and five drooping tiers. Snow lies on the top of each tier and thins toward the tips.
+  function fir(SEG, tiers, under) {
+    var pos = [], nor = [], col = [], q = rng(5), snow = [0.86, 0.91, 0.98], dark = [0.05, 0.17, 0.13], mid = [0.09, 0.27, 0.2];
+    function v(r, a, y, nx, ny, c) { pos.push(Math.cos(a) * r, y, Math.sin(a) * r); var l = Math.sqrt(nx * nx + ny * ny) || 1; nor.push(Math.cos(a) * nx / l, ny / l, Math.sin(a) * nx / l); col.push(c[0], c[1], c[2]); }
+    function mix(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+    function ring(r0, y0, c0, r1, y1, c1, jit) {              // a band between two rings; jit is the uneven tips
+      var nx = y0 - y1, ny = r1 - r0, per = Array.isArray(c1[0]); function cc(i) { return per ? c1[i % SEG] : c1; }
+      for (var i = 0; i < SEG; i++) {
+        var a0 = i / SEG * 6.2832, a1 = (i + 1) / SEG * 6.2832, j0 = jit ? jit[i] : 1, j1 = jit ? jit[(i + 1) % SEG] : 1;
+        v(r0, a0, y0, nx, ny, c0); v(r1 * j1, a1, y1 - (j1 - 1) * 0.5, nx, ny, cc(i + 1)); v(r1 * j0, a0, y1 - (j0 - 1) * 0.5, nx, ny, cc(i));
+        v(r0, a0, y0, nx, ny, c0); v(r0, a1, y0, nx, ny, c0); v(r1 * j1, a1, y1 - (j1 - 1) * 0.5, nx, ny, cc(i + 1));
+      }
+    }
+    ring(0.15, 1.7, [0.2, 0.14, 0.1], 0.24, 0, [0.16, 0.11, 0.08]);
+    tiers.forEach(function (tr, n) {
+      var jit = [], tips = [], r = tr[0], y0 = tr[1], y1 = tr[2];
+      for (var i = 0; i < SEG; i++) { jit.push(0.82 + q() * 0.36); tips.push(mix(mix(dark, mid, q()), snow, q() * 0.45)); }
+      var sn = snow, edge = mix(snow, mid, 0.1 + n * 0.04);
+      ring(0.04, y1, sn, r * 0.5, y1 - (y1 - y0) * 0.55, edge);                                         // the snow cap
+      ring(r * 0.5, y1 - (y1 - y0) * 0.55, edge, r, y0, tips, jit);                                      // down to the green tips
+      if (n < under) ring(r * 0.2, y0 + 0.25, dark, r, y0, tips, jit);                                   // the dark underside, where it can be seen
+    });
+    var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); return g;
+  }
+  var treeGeo = fir(7, [[1.85, 1.0, 2.9], [1.55, 2.0, 3.8], [1.22, 3.0, 4.7], [0.9, 4.0, 5.6], [0.55, 5.0, 6.6]], 2);
+  var treeFar = fir(6, [[1.8, 1.0, 3.3], [1.3, 2.6, 5.0], [0.75, 4.3, 6.6]], 0);        // the rows further back: fewer corners
+  var rockGeo = (function () {
+    var g = new T.IcosahedronGeometry(1, 1).toNonIndexed(), P = g.attributes.position, q = rng(9), seen = {}, col = [];
+    for (var i = 0; i < P.count; i++) { var key = P.getX(i).toFixed(2) + P.getY(i).toFixed(2) + P.getZ(i).toFixed(2), k = seen[key] || (seen[key] = 0.78 + q() * 0.4); P.setXYZ(i, P.getX(i) * k, P.getY(i) * k, P.getZ(i) * k); }
+    g.computeVertexNormals(); var Nn = g.attributes.normal;
+    for (i = 0; i < P.count; i++) { var up = smooth((Nn.getY(i) - 0.35) / 0.3), sh = 0.8 + q() * 0.25; col.push(lerp(0.25 * sh, 0.88, up), lerp(0.28 * sh, 0.92, up), lerp(0.34 * sh, 0.98, up)); }
+    g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); return g;
+  })();
+  var pineMat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), rockMat = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true });
   (function () {
-    for (var a = 0; a < LEN; a += 240) {
-      var trees = [], rocks = [];
-      for (var s = a; s < a + 240 && s < LEN; s += 5) for (var side = -1; side <= 1; side += 2) {
+    for (var a = 0; a < LEN; a += 120) {
+      var trees = [], back2 = [], rocks = [];
+      for (var s = a; s < a + 120 && s < LEN; s += 5) for (var side = -1; side <= 1; side += 2) {
         var w = samp(Wd, s), ds = [w + rr(3.5, 8), w + rr(9, 22), w + rr(22, 46)];
         ds.forEach(function (d, j) { if (j === 0 && R() < 0.45) return; var x = cx(s) + side * d, ss = s + rr(-2, 2), k = rr(0.9, 1.3) + j * 0.35, y = base(x, ss);
-          trees.push({ x: x, y: y - 0.3, z: -ss, k: k * 0.9, sy: k * rr(0.8, 1.1), ry: R() * 6, rx: rr(-0.04, 0.04) }); });
+          (j ? back2 : trees).push({ x: x, y: y - 0.3, z: -ss, k: k * 0.9, sy: k * rr(0.8, 1.1), ry: R() * 6, rx: rr(-0.04, 0.04) }); });
       }
       solids.forEach(function (o) {
-        if (o.s < a || o.s >= a + 240) return;
+        if (o.s < a || o.s >= a + 120) return;
         if (o.kind === 'tree') { trees.push({ x: o.x, y: o.y - 0.2, z: -o.s, k: 0.9 }); o.r = 1.0; }
         if (o.kind === 'rock') { rocks.push({ x: o.x, y: o.y + 0.5, z: -o.s, sx: o.r * 1.2, sy: o.r * 0.85, sz: o.r, ry: R() * 6 }); }
       });
-      batch(treeGeo, pineMat, trees, a - 60, a + 300); batch(rockGeo, rockMat, rocks, a - 60, a + 300);
+      batch(treeGeo, pineMat, trees, a - 30, a + 150); batch(treeFar, pineMat, back2, a - 30, a + 150); batch(rockGeo, rockMat, rocks, a - 30, a + 150);
     }
   })();
   // Other obstacles.
@@ -385,7 +424,7 @@
     } else if (o.kind === 'ice') {
       part(new T.ConeGeometry(0.75, 3.0, 5), M.ice, 0, 1.5, 0, g); part(new T.ConeGeometry(0.45, 1.9, 5), M.ice, 0.7, 0.95, 0.3, g).rotation.z = -0.3; o.r = 1.1;
     } else return;
-    near(g, o.s - 80, o.s + 420);
+    near(casts(g), o.s - 80, o.s + 420);
   });
   // Presents to collect.
   var giftTex = tex(64, 64, function (g) { g.fillStyle = '#b9b9b9'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#fff'; g.fillRect(26, 0, 12, 64); g.fillRect(0, 26, 64, 12); });
@@ -426,7 +465,7 @@
       part(new T.BoxGeometry(7, 4.4, 6), wallMat, 0, 2.2, 0, g); var roof = part(new T.ConeGeometry(6.2, 3.4, 4), roofMat, 0, 6, 0, g); roof.rotation.y = Math.PI / 4;
       part(new T.BoxGeometry(1.2, 1.2, 0.1), winMat, -1.8, 2.5, 3.03, g); part(new T.BoxGeometry(1.2, 1.2, 0.1), winMat, 1.8, 2.5, 3.03, g); part(new T.BoxGeometry(0.1, 1.2, 1.2), winMat, -3.53 * -side, 2.5, 0, g);
       part(new T.BoxGeometry(0.9, 2.2, 0.9), wallMat, 2, 7.2, -1, g);
-      near(g, s - 420, s + 60);
+      near(casts(g), s - 420, s + 60);
     }
     cabin(40, -1, 9); cabin(70, 1, 11);
     for (s = 2440; s < 2900; s += 46) { cabin(s, 1, rr(7, 10)); cabin(s + 20, -1, rr(7, 10)); if (R() < 0.6) cabin(s + 10, R() < 0.5 ? 1 : -1, rr(22, 30)); }
@@ -458,9 +497,10 @@
   part(new T.CylinderGeometry(0.15, 0.15, 0.035, 14), M.blue, 0, 0.045, -0.66, deckG).rotation.x = 0.2; part(new T.CylinderGeometry(0.15, 0.15, 0.035, 14), M.blue, 0, 0.045, 0.66, deckG).rotation.x = -0.2;
   part(new T.BoxGeometry(0.27, 0.06, 0.15), M.dark, 0, 0.07, -0.27, deckG); part(new T.BoxGeometry(0.27, 0.06, 0.15), M.dark, 0, 0.07, 0.27, deckG);
   // He faces +x (the toe edge); the nose of the board is -z, down the hill.
-  var limbGeo = new T.CylinderGeometry(1, 1, 1, 7), jointGeo = new T.SphereGeometry(1, 8, 6), UP = new T.Vector3(0, 1, 0);
+  var UP = new T.Vector3(0, 1, 0);
   function bone(m, r) { var o = new T.Mesh(limbGeo, m); o.scale.set(r, 1, r); body.add(o); return o; }
   function ball(m, r, sx, sy, sz) { var o = new T.Mesh(jointGeo, m); o.scale.set(r * (sx || 1), r * (sy || 1), r * (sz || 1)); body.add(o); return o; }
+  var limbGeo = new T.CylinderGeometry(1, 1, 1, 10), jointGeo = new T.SphereGeometry(1, 14, 10);
   var legs = [-1, 1].map(function (sd) { return { sd: sd, thigh: bone(M.red, 0.085), shin: bone(M.red, 0.075), knee: ball(M.red, 0.085), boot: ball(M.dark, 0.09, 1.25, 0.95, 1.1), foot: new T.Vector3(), hip: new T.Vector3(), k: new T.Vector3() }; });
   var arms = [-1, 1].map(function (sd) { return { sd: sd, up: bone(M.red, 0.065), fore: bone(M.red, 0.058), cuff: ball(M.white, 0.07), hand: ball(M.dark, 0.075), sh: new T.Vector3(), to: new T.Vector3(), now: new T.Vector3(0.1, 1, sd * 0.4), k: new T.Vector3() }; });
   var torso = new T.Group(); body.add(torso);
@@ -483,6 +523,7 @@
     _p.copy(bend).addScaledVector(_u, -bend.dot(_u)).normalize(); K.copy(A).addScaledVector(_u, a).addScaledVector(_p, h); _e.copy(A).addScaledVector(_u, d);
     stretch(s1, A, K); stretch(s2, K, _e); return _e;
   }
+  casts(rider);
   // Tracks: the line the board cuts in the snow.
   var TRK = 300, trkP = new Float32Array(TRK * 6), trkGeo = new T.BufferGeometry(), trkLast = null;
   (function () { var idx = []; for (var i = 0; i < TRK - 1; i++) { var a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } trkGeo.setAttribute('position', new T.BufferAttribute(trkP, 3)); trkGeo.setIndex(idx); })();
@@ -492,7 +533,7 @@
     trkP[o] = ax; trkP[o + 1] = ground(ax, -az) + 0.07; trkP[o + 2] = az; trkP[o + 3] = bx; trkP[o + 4] = ground(bx, -bz) + 0.07; trkP[o + 5] = bz; trkGeo.attributes.position.needsUpdate = true;
   }
   function trkStep() { trkP.copyWithin(0, 6); }
-  function trkClear() { for (var i = 0; i < TRK * 6; i += 3) { trkP[i] = x; trkP[i + 1] = -9999; trkP[i + 2] = -s; } trkLast = null; trkGeo.attributes.position.needsUpdate = true; }
+  function trkClear() { var gy = ground(x, s) - 0.5; for (var i = 0; i < TRK * 6; i += 3) { trkP[i] = x; trkP[i + 1] = gy; trkP[i + 2] = -s; } trkLast = null; trkGeo.attributes.position.needsUpdate = true; }
   var shadow = new T.Mesh(new T.CircleGeometry(1, 20), bas(0x061020, { transparent: true, opacity: 0.4, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
   var trail = new T.Mesh(new T.PlaneGeometry(0.9, 7), new T.MeshBasicMaterial({ map: tex(8, 64, function (g) { var gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 64); }), color: 0x8fd0ff, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
   scene.add(trail);
@@ -789,7 +830,7 @@
       var e = limb(A.up, A.fore, A.sh, A.now, 0.3, 0.29, ELBOW, A.k); A.hand.position.copy(e); A.cuff.position.copy(e).lerp(A.k, 0.25);
     });
     rider.visible = !(safe > 0 && safe <= 2 && tumble <= 0 && Math.floor(safe * 12) % 2);
-    var hgt = Math.max(0, y - gy), k2 = Math.max(0.25, 1 - hgt * 0.06); shadow.position.set(x, gy + 0.06, -s); shadow.scale.set(k2 * 0.6, k2 * 1.05, 1); shadow.material.opacity = 0.42 * k2; shadow.rotation.set(-Math.PI / 2 + Math.atan(sl), 0, spin.rotation.y, 'YXZ');
+    var hgt = Math.max(0, y - gy), k2 = Math.max(0.25, 1 - hgt * 0.06); shadow.position.set(x, gy + 0.06, -s); shadow.scale.set(k2 * 0.6, k2 * 1.05, 1); shadow.material.opacity = (moonLight.castShadow ? 0.14 : 0.42) * k2; shadow.rotation.set(-Math.PI / 2 + Math.atan(sl), 0, spin.rotation.y, 'YXZ');
     trail.visible = boostNow || santa > 0; if (trail.visible) { trail.position.set(x, y + 0.5, -s + 4); trail.rotation.set(-Math.PI / 2 + Math.atan(sl), 0, 0); trail.material.color.setHex(santa > 0 ? 0xffd77a : 0x8fd0ff); trail.scale.x = 1 + Math.sin(clock * 30) * 0.2; }
     // the track in the snow: thin on a clean edge, wide in a skid, gone in the air
     if (playing) {
@@ -809,7 +850,7 @@
     camera.lookAt(look); if (state === 'play') camera.rotation.z += -leanS * 0.07;
     shake *= Math.pow(0.02, dt);
     var tf = (tall ? 76 : 64) + clamp((sp - 14) * 0.55, 0, 13) + (boostNow ? 9 : 0); fov += (tf - fov) * Math.min(1, dt * 3); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
-    back.position.copy(camera.position); moonLight.position.set(x - 60, y + 120, -s - 80); moonLight.target.position.set(x, y, -s);
+    back.position.copy(camera.position); var lz = Math.round((s + 26) / 2) * 2, ly = samp(Hs, lz), lx = Math.round(cx(lz) / 2) * 2; moonLight.target.position.set(lx, ly, -lz); moonLight.position.set(lx + MOON.x * 200, ly + MOON.y * 200, -lz + MOON.z * 200);
     auroras.forEach(function (m, i) { m.material.map.offset.x = clock * 0.008 * (i + 1); m.material.opacity = (santa > 0 ? 0.8 : 0.42) + 0.12 * Math.sin(clock * 0.5 + i * 2); });
     for (var i = 0; i < chunks.length; i++) { var c = chunks[i]; c.o.visible = c.b > s - 50 && c.a < s + 450; }
     crowd.forEach(function (m, i) { if (m.visible) m.position.y = Math.abs(Math.sin(clock * 7 + i)) * 0.22; });
@@ -913,12 +954,16 @@
   // ================= Go =================
   resize(); reset(); state = 'ready'; el('load').style.display = 'none'; el('panel').hidden = false; view(); sync();
   var manual = /[?&]manual/.test(location.search), last = 0;
-  function frame(now) { var dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; tick(dt); draw(); requestAnimationFrame(frame); }
+  var slowN = 0, slowT = 0;
+  function frame(now) {
+    var raw = (now - last) / 1000 || 0.016, dt = Math.min(0.05, raw); last = now; tick(dt); draw(); requestAnimationFrame(frame);
+    if (moonLight.castShadow && state === 'play' && raw < 0.2) { slowT += raw; if (++slowN === 150) { if (slowT / slowN > 1 / 40) moonLight.castShadow = false; slowN = 0; slowT = 0; } }   // under 40 frames a second: ride without shadows
+  }
   if (manual) { tick(0.016); draw(); } else requestAnimationFrame(frame);
   window.__game = {
     state: function () { return state; }, start: start, draw: draw, tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) tick(dt); },
     info: function () { return { x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
-    bot: function (f) { bot = f; }, tilt: tilt, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
-    goto: function (q, vel) { if (vel) { v = vel; sp = vel; } hd = 0; s = q; x = cx(q); y = ground(x, q); vx = (cx(q + 1) - cx(q - 1)) / 2 * v; vy = (ground(x, q + 0.5) - ground(x, q - 0.5)) * v; grounded = true; rail = null; camY = y; camX = x; }
+    bot: function (f) { bot = f; }, renderInfo: function () { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }, tilt: tilt, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
+    goto: function (q, vel) { if (vel) { v = vel; sp = vel; } hd = 0; s = q; x = cx(q); y = ground(x, q); vx = (cx(q + 1) - cx(q - 1)) / 2 * v; vy = (ground(x, q + 0.5) - ground(x, q - 0.5)) * v; grounded = true; rail = null; camY = y; camX = x; trkClear(); }
   };
 })();
