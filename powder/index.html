@@ -31,7 +31,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .prog{position:fixed;left:0;top:0;height:3px;width:0;background:var(--accent);z-index:3}
 .top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));z-index:3;pointer-events:none;font-size:14px;font-feature-settings:"tnum"}
 .top a,.top button{pointer-events:auto;color:var(--ink2);text-decoration:none;background:none;border:0;font:inherit;cursor:pointer}
-.top .l{display:flex;gap:12px;white-space:nowrap}
+.top .l{display:flex;gap:10px;white-space:nowrap;font-size:13px;min-width:0}
+.top .hud{flex:none}
 .hud{text-align:right;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .hud b{display:block;font-weight:700;font-size:24px;line-height:1.1}
 .hud span{color:#c9d3df}
@@ -90,8 +91,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <canvas id="c" aria-label="Powder Run, a snowboard game."></canvas>
 <div class="prog" id="prog"></div>
 <div class="top">
-  <div class="l"><a href="https://nazare.io/" id="back">&larr; nazare.io</a><button id="mute" type="button">Sound on</button><button id="view" type="button">Normal view</button></div>
-  <div class="hud"><b id="score">0</b><span id="time">0:00.0</span> &middot; <span id="kmh">0</span> km/h<div class="meter" id="meter"><i></i></div></div>
+  <div class="l"><a href="https://nazare.io/" id="back">&larr; nazare.io</a><button id="mute" type="button">Sound on</button><button id="view" type="button">Cam: normal</button></div>
+  <div class="hud"><b id="score">0</b><span id="time">0:00.0</span> &middot; <span id="kmh">0</span> km/h<div class="meter" id="meter"><i></i></div><div id="place" style="font-size:13px;margin-top:5px;color:#c9d3df"></div></div>
 </div>
 <div class="toast" id="toast"></div>
 <div class="chain" id="chain"><div class="names" id="cnames"></div><div class="sum" id="csum"></div></div>
@@ -104,10 +105,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   <h1 id="title">Powder Run</h1>
   <p id="dare" hidden style="color:var(--gold,#f2c14e);font-weight:500"></p>
   <div id="intro">
-    <p>Pick a rider. One mountain, 2.9 km, top to village. Chain tricks, fill the boost, beat the clock.</p>
+    <p id="blurb">Race three rivals down one mountain, 2.9 km, top to village. Chain tricks, fill the boost, beat the clock.</p>
     <div class="keys" id="keys"></div>
   </div>
   <div class="sheet" id="sheet" hidden></div>
+  <div class="riders" id="modes"><button type="button">Race</button><button type="button">Big Air</button></div>
   <div class="riders" id="riders"><button type="button">Santa</button><button type="button">Holly the elf</button></div>
   <p class="who">You ride as <b id="name"></b><button id="reroll" type="button">Another name</button></p>
   <ol class="board" id="board"></ol>
@@ -119,6 +121,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 </div>
 <div class="load" id="load">Building the mountain</div>
 <script src="three.min.js"></script>
-<script src="game.js?v=21"></script>
+<script src="game.js?v=22"></script>
 </body>
 </html>
