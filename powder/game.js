@@ -109,7 +109,7 @@
   })();
 
   // ================= The course =================
-  var LEN = 3040, FINISH = 2900, STEP = 2, N = LEN / STEP + 1, PAR = 120;
+  var LEN = 3040, FINISH = 2900, STEP = 2, N = LEN / STEP + 1, PAR = 150;
   // [from, slope]: how steep the hill is from this point on (drop per metre).
   var SLOPES = [[0, 0.17], [150, 0.25], [396, 0.44], [520, 0.2], [800, 0.42], [900, 0.22], [1296, 0.48], [1410, 0.2], [1800, 0.42], [1900, 0.24], [2296, 0.5], [2420, 0.2], [2780, 0.1], [2900, -0.02], [2960, -0.12]];
   // [from, half width of the piste]
@@ -136,8 +136,9 @@
   function cx(s) { return samp(Cx, s); }
   function slopeAt(s) { return samp(Sl, s); }
   // Features. Kickers launch; rollers are smooth bumps; all are measured from the piste center line.
-  var kickers = [], rollers = [], rails = [], solids = [], gifts = [], gaps = [];
-  function kicker(s1, off, w, len, h, name) { var k = { s0: s1 - len, s1: s1, off: off, w: w, len: len, h: h, name: name || '' }; kickers.push(k); return k; }
+  var kickers = [], rollers = [], rails = [], solids = [], gifts = [], gaps = [], arcs = [], KH = 0.55;   // KH: ramps are sized for real gravity
+  function kicker(s1, off, w, len, h, name) { var k = { s0: s1 - len, s1: s1, off: off, w: w, len: len, h: h * KH, name: name || '' }; kickers.push(k); return k; }
+  function arc(s1, off, n, f) { arcs.push({ s1: s1, off: off, n: n, f: f || 0.93 }); }   // presents along the flight from a ramp; placed below, once the snow is known
   function rail(s0, s1, off0, off1, lift) { rails.push({ s0: s0, s1: s1, off0: off0, off1: off1, lift: lift || 0 }); }
   function giftLine(s0, n, off, gapS, up) { for (var i = 0; i < n; i++) gifts.push({ s: s0 + i * gapS, off: typeof off === 'function' ? off(i) : off, up: typeof up === 'function' ? up(i) : (up || 1.1), hit: false }); }
   function solid(kind, s, off, r) { solids.push({ kind: kind, s: s, off: off, r: r || 1, x: 0, y: 0 }); }
@@ -148,21 +149,21 @@
     kicker(800, 0, 60, 12, 2.4, 'Park Exit'); kicker(1800, 0, 60, 12, 2.6, 'Glade Drop');
     // Drop In: a warm up.
     kicker(190, -6, 9, 8, 1.5); kicker(270, 7, 9, 8, 1.7); kicker(330, -2, 10, 9, 1.9);
-    giftLine(196, 3, -6, 6, function (i) { return 3.2 - (i - 1) * (i - 1) * 0.8; }); giftLine(276, 3, 7, 6, function (i) { return 3.4 - (i - 1) * (i - 1) * 0.8; });
+    arc(190, -6, 3); arc(270, 7, 3);
     solid('rock', 232, 4, 1.3); solid('snowman', 300, -9, 1); solid('rock', 352, 9, 1.2); solid('tree', 245, -11, 1); solid('tree', 310, 12, 1);
-    giftLine(404, 6, 0, 8, function (i) { return 7.5 - (i - 2.5) * (i - 2.5) * 0.7; });
+    arc(396, 0, 6);
     // Candy Cane Park: rails and kickers side by side.
     rail(560, 618, -14, -14); rail(566, 640, 0, 0, 1.6); rail(560, 610, 14, 12);
     kicker(596, -7, 7, 8, 1.8); kicker(600, 7, 7, 8, 1.8);
     rail(668, 740, -9, -5, 2); rail(676, 730, 10, 10); kicker(700, 0, 9, 9, 2.1); kicker(760, -15, 8, 8, 1.8); kicker(764, 15, 8, 8, 1.8);
     giftLine(570, 8, 0, 9, 3.2); giftLine(672, 7, function (i) { return -9 + i * 0.57; }, 10, 3.4); giftLine(566, 5, -14, 10, 2.6); giftLine(680, 5, 10, 10, 2.6);
-    solid('snowman', 648, -18, 1); solid('snowman', 650, 18, 1); solid('gifts', 745, 3, 1.3);
-    giftLine(808, 5, 0, 8, function (i) { return 6 - (i - 2) * (i - 2) * 0.8; });
+    solid('snowman', 648, -18, 1); solid('snowman', 650, 18, 1); solid('gifts', 745, 6, 1.3);
+    arc(800, 0, 5);
     // Icicle Canyon: narrow, fast, weaving.
     for (var s = 930; s < 1270; s += 34) { var side = (Math.round(s / 34) % 2 ? 1 : -1); solid(R() < 0.5 ? 'rock' : 'ice', s, side * rr(4.5, 7.5), 1.3); if (R() < 0.6) gifts.push({ s: s + 4, off: -side * 4, up: 1.1, hit: false }); }
     kicker(1010, 0, 8, 8, 1.6); kicker(1120, 0, 8, 8, 1.8); kicker(1220, 0, 9, 9, 2); rail(1056, 1100, 0, 0, 1.2); rail(1160, 1200, 0, 0, 1.2);
     giftLine(1060, 5, 0, 9, 3); giftLine(1164, 4, 0, 9, 3);
-    giftLine(1306, 7, 0, 9, function (i) { return 9.5 - (i - 3) * (i - 3) * 0.75; });
+    arc(1296, 0, 7, 0.74);
     // Reindeer Glades: tree islands, a high rail line through the middle as the short way.
     [[1450, 1520, -9, 5], [1470, 1560, 11, 5], [1590, 1680, 0, 6], [1620, 1700, -16, 3.5], [1700, 1770, 12, 5], [1710, 1770, -6, 4]].forEach(function (g) {
       for (var s = g[0]; s < g[1]; s += rr(6, 10)) solid(R() < 0.8 ? 'tree' : 'rock', s, g[2] + rr(-g[3], g[3]), 1);
@@ -171,17 +172,17 @@
     giftLine(1454, 8, 1, 10, 3.9); giftLine(1604, 9, 0, 10, 4.6);
     kicker(1500, -17, 7, 8, 1.8); kicker(1560, 18, 7, 8, 1.8); kicker(1660, 16, 7, 8, 2); kicker(1740, 3, 7, 8, 2);
     giftLine(1480, 4, -17, 9, 1.1); giftLine(1640, 4, 16, 9, 1.1);
-    giftLine(1808, 5, 0, 8, function (i) { return 6.4 - (i - 2) * (i - 2) * 0.8; });
+    arc(1800, 0, 5);
     // The Rollers: rhythm. Pump, pop, chain.
-    for (s = 1930; s < 2240; s += 44) { rollers.push({ s0: s, len: 26, h: 2.3 }); giftLine(s + 16, 3, (Math.round(s / 44) % 3 - 1) * 7, 6, function (i) { return 3.4 - (i - 1) * (i - 1); }); }
+    for (s = 1930; s < 2240; s += 44) { rollers.push({ s0: s, len: 26, h: 2.3 }); giftLine(s + 16, 3, (Math.round(s / 44) % 3 - 1) * 7, 6, function (i) { return 2.3 - (i - 1) * (i - 1) * 0.7; }); }
     rail(1946, 1990, -13, -13, 1.5); rail(2034, 2078, 13, 13, 1.5); rail(2122, 2166, -13, -13, 1.5); rail(2200, 2250, 12, 8, 1.5);
-    solid('snowman', 2010, 0, 1); solid('gifts', 2098, -3, 1.3); solid('snowman', 2186, 4, 1);
-    giftLine(2308, 9, 0, 9, function (i) { return 12.5 - (i - 4) * (i - 4) * 0.7; });
+    solid('snowman', 2010, 10.5, 1); solid('gifts', 2098, -11, 1.3); solid('snowman', 2186, 11, 1);
+    arc(2296, 0, 9, 0.68);
     // Lantern Village: rails down main street, last kickers, the finish.
     rail(2470, 2540, -8, -8, 1.8); rail(2470, 2540, 8, 8, 1.8); kicker(2520, 0, 7, 8, 2); rail(2580, 2670, 0, 0, 2.6);
     kicker(2610, -13, 8, 9, 2.2); kicker(2610, 13, 8, 9, 2.2); rail(2700, 2760, -10, -4, 1.6); rail(2700, 2760, 10, 4, 1.6); kicker(2800, 0, 60, 12, 2.6, 'Last Call');
-    giftLine(2474, 7, -8, 10, 3.3); giftLine(2474, 7, 8, 10, 3.3); giftLine(2584, 9, 0, 10, 4); giftLine(2808, 5, 0, 8, function (i) { return 5.5 - (i - 2) * (i - 2) * 0.8; });
-    solid('gifts', 2560, -4, 1.3); solid('gifts', 2562, 5, 1.3); solid('snowman', 2690, 0, 1); solid('snowman', 2775, -9, 1); solid('snowman', 2775, 9, 1);
+    giftLine(2474, 7, -8, 10, 3.3); giftLine(2474, 7, 8, 10, 3.3); giftLine(2584, 9, 0, 10, 4); arc(2800, 0, 5, 0.64);
+    solid('gifts', 2560, -4, 1.3); solid('gifts', 2562, 5, 1.3); solid('snowman', 2718, 0, 1); solid('snowman', 2775, -9, 1); solid('snowman', 2775, 9, 1);
   })();
   function berm(d) { return d > 0 ? Math.min(0.07 * d * d, 4 + d * 0.9) : 0; }
   // Snow height without ramps: the piste, its banks and the rollers.
@@ -206,7 +207,17 @@
   function railX(r, s) { return lerp(r.x0, r.x1, (s - r.s0) / (r.s1 - r.s0)); }
   function railY(r, s) { var t = (s - r.s0) / (r.s1 - r.s0), x = railX(r, s); return Math.max(base(x, s) + 0.1 + 0.9 * smooth((s - r.s0) / 9), lerp(r.y0, r.y1, t) + r.lift * Math.sin(Math.PI * t)); }   // the first metres rise from the snow, so you can ride straight on
   solids.forEach(function (o) { o.x = cx(o.s) + o.off; o.y = base(o.x, o.s); });
-  gifts.forEach(function (g) { g.x = cx(g.s) + g.off; g.y = base(g.x, g.s) + g.up; });
+  // The speed a rider has at each point if he just rides: the same forces as in play(), down the center line.
+  var Vn = new Float32Array(N);
+  (function () { var u = 5; for (var i = 0; i < N; i++) { Vn[i] = u; var sl = Sl[i], a = 9.81 * sl / Math.sqrt(1 + sl * sl) - 0.045 * 9.81 - 0.0030 * u * u; u = Math.max(4, u + a * STEP / u); } })();
+  arcs.forEach(function (a) {                                 // fly it once, with a middling pop, and hang the presents on that line
+    var u = samp(Vn, a.s1) * a.f, x = cx(a.s1) + a.off, s = a.s1 - 0.01, y = ground(x, s), vy = (y - ground(x, s - 0.5)) / 0.5 * u + 2.6, pts = [], dt = 0.02;
+    for (var i = 0; i < 400; i++) { s += u * dt; vy -= 9.81 * dt; y += vy * dt; if (y < base(x, s) + 0.3 && i > 5) break; pts.push([s, y]); }
+    for (i = 0; i < a.n; i++) { var q = pts[Math.round((i + 0.7) / (a.n + 0.4) * (pts.length - 1))]; gifts.push({ s: q[0], off: x - cx(q[0]), ay: q[1] - 0.6, hit: false }); }
+    a.len = s - a.s1;
+  });
+  gaps.forEach(function (g) { arcs.forEach(function (a) { if (a.s1 === g.s && a.off === 0) g.far = g.s + a.len * 0.94; }); });   // a gap is cleared by a flight a little short of that one
+  gifts.forEach(function (g) { g.x = cx(g.s) + g.off; g.y = g.ay !== undefined ? g.ay : base(g.x, g.s) + g.up; });
 
   // ================= The world =================
   var canvas = el('c');
@@ -243,12 +254,24 @@
       var m = new T.Mesh(new T.CylinderGeometry(a[1], a[1], a[3], 40, 1, true, Math.PI * 0.62 + a[2], Math.PI * 0.75), new T.MeshBasicMaterial({ map: t, color: a[0], transparent: true, opacity: 0.5, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false, depthWrite: false }));
       m.position.y = 560 + n * 90; back.add(m); auroras.push(m);
     });
-    var far = bas(0x0c1a30, { fog: false }), cap = bas(0x5f7fa8, { fog: false });
-    for (i = 0; i < 26; i++) {
-      var ang = i / 26 * 6.283 + Math.random() * 0.1, h = 380 + Math.random() * 520, rad = 1500 + Math.random() * 300, w = 320 + Math.random() * 260;
-      var m = new T.Mesh(new T.ConeGeometry(w, h, 5), far); m.position.set(Math.cos(ang) * rad, h / 2 - 420, Math.sin(ang) * rad); m.rotation.y = Math.random() * 3; back.add(m);
-      var c2 = new T.Mesh(new T.ConeGeometry(w * 0.34, h * 0.3, 5), cap); c2.position.set(m.position.x, h * 0.85 - 415, m.position.z); c2.rotation.y = m.rotation.y; back.add(c2);
+    // Far ranges: jagged ridgelines, moonlit snow up high, dark forest below.
+    function ridge(rad, low, high, seed, snowC, rockC, baseC) {
+      var n = 220, pos = [], col = [], idx = [], q = rng(seed), ph = [q() * 9, q() * 9, q() * 9, q() * 9], sc = new T.Color(snowC), rc = new T.Color(rockC), bc = new T.Color(baseC), c = new T.Color();
+      for (var i = 0; i <= n; i++) {
+        var u = i / n * 6.2832, k = i % n / n * 6.2832;
+        var h = 0.5 * (1 - Math.abs(Math.sin(k * 3.5 + ph[0]))) + 0.3 * (1 - Math.abs(Math.sin(k * 8.5 + ph[1]))) + 0.14 * (1 - Math.abs(Math.sin(k * 21 + ph[2]))) + 0.06 * (1 - Math.abs(Math.sin(k * 47 + ph[3])));
+        var top = low + (high - low) * h * h * 1.25, lit = 0.72 + 0.28 * Math.sin(k * 21 + ph[2] + 1.2), x = Math.cos(u) * rad, z = Math.sin(u) * rad;
+        var mid = low * 0.35 + top * 0.5;
+        pos.push(x, -460, z, x, mid, z, x, top, z);
+        c.copy(bc); col.push(c.r, c.g, c.b); c.copy(rc).multiplyScalar(lit); col.push(c.r, c.g, c.b); c.copy(rc).lerp(sc, smooth((top - low) / (high - low) * 1.5)).multiplyScalar(lit); col.push(c.r, c.g, c.b);
+        if (i < n) { var a = i * 3; idx.push(a, a + 3, a + 1, a + 1, a + 3, a + 4, a + 1, a + 4, a + 2, a + 2, a + 4, a + 5); }
+      }
+      var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+      back.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, fog: false })));
     }
+    ridge(2050, 100, 560, 7, 0x8fa9cf, 0x1a2c4c, 0x0b1830);
+    ridge(1650, 10, 330, 19, 0x53709c, 0x0f2038, 0x0a1628);
+    ridge(1250, -80, 150, 31, 0x1a2f4c, 0x0b1a2e, 0x091424);
   })();
 
   // Snow surface, in pieces.
@@ -317,27 +340,38 @@
     list.forEach(function (o, i) { dummy.position.set(o.x, o.y, o.z); dummy.rotation.set(o.rx || 0, o.ry || 0, 0); dummy.scale.set(o.sx || o.k || 1, o.sy || o.k || 1, o.sz || o.k || 1); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); if (colors) m.setColorAt(i, o.c); });
     m.frustumCulled = false; return near(m, a, b);
   }
-  var treeGeo = new T.ConeGeometry(1.6, 5.4, 7), capGeo = new T.ConeGeometry(1.0, 2.5, 7), rockGeo = new T.DodecahedronGeometry(1, 0);
-  var pineMat = lam(0x1d5a44), capMat = lam(0xdde8f4), rockMat = lam(0x4b586e);
+  function fuse(parts) {                                      // parts: [geometry, color, y]; one shape with a color on each corner
+    var pos = [], nor = [], col = [], c = new T.Color();
+    parts.forEach(function (p) { var g = p[0].toNonIndexed(), P = g.attributes.position, Nn = g.attributes.normal; c.set(p[1]);
+      for (var i = 0; i < P.count; i++) { pos.push(P.getX(i), P.getY(i) + p[2], P.getZ(i)); nor.push(Nn.getX(i), Nn.getY(i), Nn.getZ(i)); col.push(c.r, c.g, c.b); } });
+    var o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); o.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); o.setAttribute('color', new T.Float32BufferAttribute(col, 3)); return o;
+  }
+  // A fir, base at 0, about 6.4 high: trunk, three sagging tiers, snow lying on each.
+  var treeGeo = fuse([[new T.CylinderGeometry(0.16, 0.24, 1.6, 5, 1, true), 0x3a2a20, 0.8],
+    [new T.ConeGeometry(1.75, 2.6, 7, 1, true), 0x143f31, 2.2], [new T.ConeGeometry(1.2, 1.5, 7, 1, true), 0xcfdcec, 2.95],
+    [new T.ConeGeometry(1.35, 2.3, 7, 1, true), 0x18493a, 3.7], [new T.ConeGeometry(0.9, 1.35, 7, 1, true), 0xd8e4f2, 4.35],
+    [new T.ConeGeometry(0.92, 2.1, 7, 1, true), 0x1c5241, 5.15], [new T.ConeGeometry(0.55, 1.2, 7, 1, true), 0xe2ecf7, 5.75]]);
+  var rockGeo = new T.DodecahedronGeometry(1, 0);
+  var pineMat = new T.MeshLambertMaterial({ vertexColors: true }), rockMat = lam(0x4b586e);
   (function () {
     for (var a = 0; a < LEN; a += 240) {
-      var trees = [], caps = [], rocks = [];
+      var trees = [], rocks = [];
       for (var s = a; s < a + 240 && s < LEN; s += 5) for (var side = -1; side <= 1; side += 2) {
         var w = samp(Wd, s), ds = [w + rr(3.5, 8), w + rr(9, 22), w + rr(22, 46)];
         ds.forEach(function (d, j) { if (j === 0 && R() < 0.45) return; var x = cx(s) + side * d, ss = s + rr(-2, 2), k = rr(0.9, 1.3) + j * 0.35, y = base(x, ss);
-          trees.push({ x: x, y: y + 3.1 * k, z: -ss, k: k, ry: R() * 6 }); caps.push({ x: x, y: y + 5.0 * k, z: -ss, k: k, ry: R() * 6 }); });
+          trees.push({ x: x, y: y - 0.3, z: -ss, k: k * 0.9, sy: k * rr(0.8, 1.1), ry: R() * 6, rx: rr(-0.04, 0.04) }); });
       }
       solids.forEach(function (o) {
         if (o.s < a || o.s >= a + 240) return;
-        if (o.kind === 'tree') { var k = 1; trees.push({ x: o.x, y: o.y + 3.1, z: -o.s, k: k }); caps.push({ x: o.x, y: o.y + 5.0, z: -o.s, k: k }); o.r = 1.0; }
+        if (o.kind === 'tree') { trees.push({ x: o.x, y: o.y - 0.2, z: -o.s, k: 0.9 }); o.r = 1.0; }
         if (o.kind === 'rock') { rocks.push({ x: o.x, y: o.y + 0.5, z: -o.s, sx: o.r * 1.2, sy: o.r * 0.85, sz: o.r, ry: R() * 6 }); }
       });
-      batch(treeGeo, pineMat, trees, a - 60, a + 300); batch(capGeo, capMat, caps, a - 60, a + 300); batch(rockGeo, rockMat, rocks, a - 60, a + 300);
+      batch(treeGeo, pineMat, trees, a - 60, a + 300); batch(rockGeo, rockMat, rocks, a - 60, a + 300);
     }
   })();
   // Other obstacles.
   var ballGeo = new T.SphereGeometry(1, 14, 10), boxGeo = new T.BoxGeometry(1, 1, 1);
-  var M = { snow: lam(0xf2f6fb), dark: lam(0x1b2230), carrot: lam(0xf08a2c), red: lam(0xd6453d), green: lam(0x2f9e6b), blue: lam(0x3b9eda), gold: lam(0xf2c14e), white: lam(0xf4f6f8), skin: lam(0xe9b999), wood: lam(0x6b4a34), ice: new T.MeshLambertMaterial({ color: 0x9fdcff, emissive: 0x1d4c70, transparent: true, opacity: 0.9 }) };
+  var M = { snow: lam(0xf2f6fb), dark: lam(0x1b2230), carrot: lam(0xf08a2c), red: lam(0xd6453d), green: lam(0x2f9e6b), blue: lam(0x3b9eda), gold: lam(0xf2c14e), white: lam(0xf4f6f8), skin: lam(0xe9b999), wood: lam(0x6b4a34), pine: lam(0x1d5a44), ice: new T.MeshLambertMaterial({ color: 0x9fdcff, emissive: 0x1d4c70, transparent: true, opacity: 0.9 }) };
   function part(geo, m, x, y, z, parent) { var o = new T.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; }
   solids.forEach(function (o) {
     var g = new T.Group(); g.position.set(o.x, o.y, -o.s);
@@ -407,7 +441,7 @@
     });
     // The village tree at the finish.
     var tg = new T.Group(), tx = cx(FINISH + 70), ty = base(tx, FINISH + 70); tg.position.set(tx, ty, -(FINISH + 70));
-    [[7, 9, 5], [5.4, 8, 10.5], [3.8, 7, 15.5], [2.2, 5, 19.5]].forEach(function (c) { part(new T.ConeGeometry(c[0], c[1], 10), pineMat, 0, c[2], 0, tg); });
+    [[7, 9, 5], [5.4, 8, 10.5], [3.8, 7, 15.5], [2.2, 5, 19.5]].forEach(function (c) { part(new T.ConeGeometry(c[0], c[1], 10), M.pine, 0, c[2], 0, tg); });
     part(new T.OctahedronGeometry(1.1), bas(0xffe27a), 0, 23, 0, tg);
     var lp = [], lc = [], cc = [new T.Color(0xff5a4f), new T.Color(0xffd166), new T.Color(0x5ad1ff), new T.Color(0x7dffb0)];
     for (var i = 0; i < 160; i++) { var hh = 1.5 + R() * 19, rad = 7.2 * (1 - hh / 22) + 0.3, an = R() * 6.283; lp.push(Math.cos(an) * rad, hh, Math.sin(an) * rad); var c3 = cc[i % 4]; lc.push(c3.r, c3.g, c3.b); }
@@ -415,26 +449,50 @@
     tg.add(new T.Points(lg, new T.PointsMaterial({ size: 0.55, vertexColors: true, fog: false }))); near(tg, FINISH - 500, LEN + 100);
   })();
 
-  // The rider: Santa on a snowboard.
+  // The rider: Santa on a snowboard. He is built from joints, so knees and arms bend with the ride.
   var rider = new T.Group(), spin = new T.Group(), body = new T.Group(), deckG = new T.Group(); scene.add(rider); rider.add(spin); spin.add(body); spin.add(deckG);
-  spin.rotation.order = 'YXZ';
+  spin.rotation.order = 'YXZ'; spin.scale.setScalar(1.15);
   var deckTex = tex(32, 128, function (g) { g.fillStyle = '#3b9eda'; g.fillRect(0, 0, 32, 128); g.fillStyle = '#f2c14e'; g.fillRect(13, 0, 6, 128); g.fillStyle = '#fff'; g.fillRect(0, 58, 32, 12); });
   var deckMat = new T.MeshLambertMaterial({ map: deckTex });
-  part(new T.BoxGeometry(0.48, 0.07, 1.9), deckMat, 0, 0.05, 0, deckG);
-  part(new T.CylinderGeometry(0.24, 0.24, 0.07, 14), M.blue, 0, 0.05, -0.95, deckG); part(new T.CylinderGeometry(0.24, 0.24, 0.07, 14), M.blue, 0, 0.05, 0.95, deckG);
-  part(new T.BoxGeometry(0.24, 0.5, 0.26), M.dark, 0, 0.36, -0.38, body); part(new T.BoxGeometry(0.24, 0.5, 0.26), M.dark, 0, 0.36, 0.38, body);
-  part(new T.BoxGeometry(0.52, 0.18, 0.95), M.white, 0, 0.66, 0, body);
-  part(new T.SphereGeometry(0.46, 16, 12), M.red, 0, 1.08, 0, body).scale.set(1, 1.1, 1);
-  part(new T.CylinderGeometry(0.47, 0.47, 0.12, 16), M.dark, 0, 0.94, 0, body); part(new T.BoxGeometry(0.16, 0.16, 0.16), M.gold, 0.45, 0.94, 0, body);
-  var armL = part(new T.BoxGeometry(0.17, 0.17, 0.64), M.red, 0, 1.24, -0.62, body), armR = part(new T.BoxGeometry(0.17, 0.17, 0.64), M.red, 0, 1.24, 0.62, body);
-  var handL = part(new T.SphereGeometry(0.12, 8, 8), M.white, 0, 1.24, -0.98, body), handR = part(new T.SphereGeometry(0.12, 8, 8), M.white, 0, 1.24, 0.98, body);
-  part(new T.SphereGeometry(0.26, 14, 12), M.skin, 0, 1.74, 0, body);
-  part(new T.SphereGeometry(0.23, 12, 10), M.white, 0.1, 1.61, 0, body).scale.set(1, 1.15, 1);
-  part(new T.BoxGeometry(0.1, 0.12, 0.4), M.dark, 0.23, 1.8, 0, body);                     // goggles
-  part(new T.CylinderGeometry(0.28, 0.28, 0.1, 14), M.white, 0, 1.9, 0, body);
-  var hat = part(new T.ConeGeometry(0.26, 0.6, 12), M.red, -0.07, 2.22, 0, body); hat.rotation.z = 0.4; part(new T.SphereGeometry(0.1, 8, 8), M.white, -0.24, 2.47, 0, body);
-  var sack = part(new T.SphereGeometry(0.3, 10, 8), M.wood, -0.42, 1.25, 0, body); sack.scale.set(1, 1.2, 1);
-  body.rotation.y = -Math.PI / 2 + 0.45;
+  part(new T.BoxGeometry(0.3, 0.035, 1.3), deckMat, 0, 0.03, 0, deckG);
+  part(new T.CylinderGeometry(0.15, 0.15, 0.035, 14), M.blue, 0, 0.045, -0.66, deckG).rotation.x = 0.2; part(new T.CylinderGeometry(0.15, 0.15, 0.035, 14), M.blue, 0, 0.045, 0.66, deckG).rotation.x = -0.2;
+  part(new T.BoxGeometry(0.27, 0.06, 0.15), M.dark, 0, 0.07, -0.27, deckG); part(new T.BoxGeometry(0.27, 0.06, 0.15), M.dark, 0, 0.07, 0.27, deckG);
+  // He faces +x (the toe edge); the nose of the board is -z, down the hill.
+  var limbGeo = new T.CylinderGeometry(1, 1, 1, 7), jointGeo = new T.SphereGeometry(1, 8, 6), UP = new T.Vector3(0, 1, 0);
+  function bone(m, r) { var o = new T.Mesh(limbGeo, m); o.scale.set(r, 1, r); body.add(o); return o; }
+  function ball(m, r, sx, sy, sz) { var o = new T.Mesh(jointGeo, m); o.scale.set(r * (sx || 1), r * (sy || 1), r * (sz || 1)); body.add(o); return o; }
+  var legs = [-1, 1].map(function (sd) { return { sd: sd, thigh: bone(M.red, 0.085), shin: bone(M.red, 0.075), knee: ball(M.red, 0.085), boot: ball(M.dark, 0.09, 1.25, 0.95, 1.1), foot: new T.Vector3(), hip: new T.Vector3(), k: new T.Vector3() }; });
+  var arms = [-1, 1].map(function (sd) { return { sd: sd, up: bone(M.red, 0.065), fore: bone(M.red, 0.058), cuff: ball(M.white, 0.07), hand: ball(M.dark, 0.075), sh: new T.Vector3(), to: new T.Vector3(), now: new T.Vector3(0.1, 1, sd * 0.4), k: new T.Vector3() }; });
+  var torso = new T.Group(); body.add(torso);
+  part(jointGeo, M.red, 0, 0.02, 0, torso).scale.set(0.19, 0.17, 0.22);
+  part(jointGeo, M.red, 0.02, 0.3, 0, torso).scale.set(0.25, 0.32, 0.27);
+  part(new T.CylinderGeometry(0.245, 0.25, 0.07, 14), M.dark, 0.01, 0.16, 0, torso).scale.z = 1.07; part(new T.BoxGeometry(0.05, 0.09, 0.1), M.gold, 0.25, 0.16, 0, torso);
+  part(new T.CylinderGeometry(0.235, 0.24, 0.06, 14), M.white, 0, 0.03, 0, torso).scale.z = 1.07;
+  part(jointGeo, M.wood, -0.27, 0.36, 0.03, torso).scale.set(0.17, 0.22, 0.19);                       // the sack
+  var head = new T.Group(); head.position.set(0.03, 0.7, 0); torso.add(head);
+  part(jointGeo, M.skin, 0, 0, 0, head).scale.setScalar(0.15);
+  part(jointGeo, M.white, 0.07, -0.08, 0, head).scale.set(0.12, 0.14, 0.13);                          // beard
+  part(new T.BoxGeometry(0.06, 0.07, 0.24), M.dark, 0.13, 0.03, 0, head);                             // goggles
+  part(new T.CylinderGeometry(0.16, 0.165, 0.07, 14), M.white, 0, 0.1, 0, head);
+  part(new T.ConeGeometry(0.15, 0.36, 12), M.red, -0.04, 0.29, 0, head).rotation.z = 0.4; part(jointGeo, M.white, -0.13, 0.43, 0, head).scale.setScalar(0.06);
+  var _u = new T.Vector3(), _p = new T.Vector3(), _e = new T.Vector3(), _m = new T.Vector3(), KNEE = new T.Vector3(1, 0.25, 0), ELBOW = new T.Vector3(-0.5, -1, 0);
+  function stretch(o, a, b) { _m.subVectors(b, a); var l = _m.length() || 0.001; o.position.addVectors(a, b).multiplyScalar(0.5); o.scale.y = l; o.quaternion.setFromUnitVectors(UP, _m.multiplyScalar(1 / l)); }
+  function limb(s1, s2, A, B, l1, l2, bend, K) {              // two bones from A toward B, bent to the side "bend"
+    _u.subVectors(B, A); var d = Math.max(0.05, _u.length()), m = l1 + l2 - 0.004; _u.multiplyScalar(1 / d); if (d > m) d = m;
+    var a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+    _p.copy(bend).addScaledVector(_u, -bend.dot(_u)).normalize(); K.copy(A).addScaledVector(_u, a).addScaledVector(_p, h); _e.copy(A).addScaledVector(_u, d);
+    stretch(s1, A, K); stretch(s2, K, _e); return _e;
+  }
+  // Tracks: the line the board cuts in the snow.
+  var TRK = 300, trkP = new Float32Array(TRK * 6), trkGeo = new T.BufferGeometry(), trkLast = null;
+  (function () { var idx = []; for (var i = 0; i < TRK - 1; i++) { var a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } trkGeo.setAttribute('position', new T.BufferAttribute(trkP, 3)); trkGeo.setIndex(idx); })();
+  var trkMesh = new T.Mesh(trkGeo, new T.MeshBasicMaterial({ color: 0x7f97bd, transparent: true, opacity: 0.45, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); trkMesh.frustumCulled = false; scene.add(trkMesh);
+  function trkSet(px, pz, nx, nz, w) {                        // the newest point: two corners, w apart, across the line of travel
+    var o = (TRK - 1) * 6, ax = px - nx * w, az = pz - nz * w, bx = px + nx * w, bz = pz + nz * w;
+    trkP[o] = ax; trkP[o + 1] = ground(ax, -az) + 0.07; trkP[o + 2] = az; trkP[o + 3] = bx; trkP[o + 4] = ground(bx, -bz) + 0.07; trkP[o + 5] = bz; trkGeo.attributes.position.needsUpdate = true;
+  }
+  function trkStep() { trkP.copyWithin(0, 6); }
+  function trkClear() { for (var i = 0; i < TRK * 6; i += 3) { trkP[i] = x; trkP[i + 1] = -9999; trkP[i + 2] = -s; } trkLast = null; trkGeo.attributes.position.needsUpdate = true; }
   var shadow = new T.Mesh(new T.CircleGeometry(1, 20), bas(0x061020, { transparent: true, opacity: 0.4, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
   var trail = new T.Mesh(new T.PlaneGeometry(0.9, 7), new T.MeshBasicMaterial({ map: tex(8, 64, function (g) { var gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 64); }), color: 0x8fd0ff, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
   scene.add(trail);
@@ -442,9 +500,9 @@
   var dotTex = tex(32, 32, function (g) { var gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); });
   function points(n, size, color, add) { var p = new Float32Array(n * 3), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); var m = new T.Points(g, new T.PointsMaterial({ color: color, size: size, map: dotTex, transparent: true, opacity: 0.9, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending })); m.frustumCulled = false; scene.add(m); return { p: p, g: g, m: m, n: n }; }
   var flakes = points(500, 0.22, 0xffffff); for (var i = 0; i < flakes.n; i++) { flakes.p[i * 3] = (Math.random() - 0.5) * 70; flakes.p[i * 3 + 1] = Math.random() * 26 - 6; flakes.p[i * 3 + 2] = -Math.random() * 90 + 6; }
-  var spray = points(140, 0.4, 0xffffff), sprayV = new Float32Array(140 * 4), sprayI = 0;
+  var spray = points(320, 0.36, 0xffffff), sprayV = new Float32Array(320 * 4), sprayI = 0;
   var fire = points(360, 2.6, 0xffd98a, true), fireV = new Float32Array(360 * 4), fireI = 0; fire.m.material.fog = false; fire.m.material.vertexColors = false;
-  function puff(x, y, z, n, pow) { for (var i = 0; i < n; i++) { var j = sprayI = (sprayI + 1) % spray.n; spray.p[j * 3] = x; spray.p[j * 3 + 1] = y; spray.p[j * 3 + 2] = z; sprayV[j * 4] = (Math.random() - 0.5) * pow; sprayV[j * 4 + 1] = Math.random() * pow * 0.7; sprayV[j * 4 + 2] = (Math.random() - 0.2) * pow; sprayV[j * 4 + 3] = 0.5 + Math.random() * 0.4; } }
+  function puff(x, y, z, n, pow, bx, bz) { n = Math.floor(n + Math.random()); for (var i = 0; i < n; i++) { var j = sprayI = (sprayI + 1) % spray.n; spray.p[j * 3] = x + (Math.random() - 0.5) * 0.5; spray.p[j * 3 + 1] = y; spray.p[j * 3 + 2] = z + (Math.random() - 0.5) * 0.9; sprayV[j * 4] = (Math.random() - 0.5) * pow + (bx || 0); sprayV[j * 4 + 1] = Math.random() * pow * 0.7; sprayV[j * 4 + 2] = (Math.random() - 0.2) * pow + (bz || 0); sprayV[j * 4 + 3] = 0.5 + Math.random() * 0.4; } }
   function burst(x, y, z) { for (var i = 0; i < 60; i++) { var j = fireI = (fireI + 1) % fire.n, a = Math.random() * 6.283, e = Math.random() * 3.14 - 1.57, v = 14 + Math.random() * 8; fire.p[j * 3] = x; fire.p[j * 3 + 1] = y; fire.p[j * 3 + 2] = z; fireV[j * 4] = Math.cos(a) * Math.cos(e) * v; fireV[j * 4 + 1] = Math.sin(e) * v; fireV[j * 4 + 2] = Math.sin(a) * Math.cos(e) * v; fireV[j * 4 + 3] = 1.4 + Math.random() * 0.6; } }
   for (i = 0; i < spray.n; i++) spray.p[i * 3 + 1] = -9999; for (i = 0; i < fire.n; i++) fire.p[i * 3 + 1] = -9999;
 
@@ -506,15 +564,17 @@
   }
 
   // ================= The game =================
-  var GR = 22;
+  // Riding is worked out from forces: gravity down the slope, snow friction, air drag, and the grip of the edge.
+  var G = 9.81, MU = 0.045, DRAG = 0.0030, DRAG_TUCK = 0.0019, GRIP = 15, HD_MAX = 1.15;
   var x, s, y, v, vx, vy, grounded, rail, steer, yaw, pitch, airT, airH, tumble, safe, meter, santa, score, time, chain, chainT, airTricks, stale, wipes, bestCombo, giftsGot, tricksDone;
   var charge, charging, grab, grabT, grabKind, grindT, grindEntry, gap, camY, camX, fov, shake, doneT, hinted, clock = 0, lastBank = 0;
+  var sp, hd, latA, brk, tuck, landT, crouchS, leanS;                 // speed over the snow, heading off the fall line, side force, brake, tuck
   var inp = { sx: 0, sy: 0, jump: false, grab: false, boost: false }, keys = {}, pad = { sx: 0, sy: 0, jump: false, grab: false, boost: false }, bot = null;
   function reset() {
-    x = cx(8); s = 8; y = ground(x, s); v = 0; vx = 0; vy = 0; grounded = true; rail = null; steer = 0; yaw = 0; pitch = 0; airT = 0; airH = 0; tumble = 0; safe = 0;
+    x = cx(8); s = 8; y = ground(x, s); v = 0; vx = 0; vy = 0; sp = 0; hd = 0; latA = 0; brk = 0; tuck = 0; landT = 0; crouchS = 0.8; leanS = 0; grounded = true; rail = null; steer = 0; yaw = 0; pitch = 0; airT = 0; airH = 0; tumble = 0; safe = 0;
     meter = 0.25; santa = 0; score = 0; time = 0; chain = []; chainT = 0; airTricks = []; stale = {}; wipes = 0; bestCombo = 0; giftsGot = 0; tricksDone = 0;
     charge = 0; charging = false; grab = false; grabT = 0; grabKind = ''; grindT = 0; gap = null; camY = y; camX = x; fov = 64; shake = 0; doneT = 0; hinted = {};
-    gifts.forEach(function (g) { g.hit = false; }); showChain(); hud();
+    gifts.forEach(function (g) { g.hit = false; }); trkClear(); showChain(); hud();
   }
   function toast(big, small, cls) { var t = el('toast'); t.textContent = big; if (small) { var sm = document.createElement('small'); sm.textContent = small; t.appendChild(sm); } t.className = 'toast show ' + (cls || ''); toastT = cls === 'hint' ? 3.2 : 1.6; }
   var toastT = 0;
@@ -522,7 +582,7 @@
   var seen = false; try { seen = localStorage.getItem('nz-powder-seen') === '1'; } catch (e) {}
   function mmss(t) { var m = Math.floor(t / 60), sec = t - m * 60; return m + ':' + (sec < 10 ? '0' : '') + sec.toFixed(1); }
   function hud() {
-    el('score').textContent = fmt(score); el('time').textContent = mmss(time); el('kmh').textContent = Math.round(v * 3.6);
+    el('score').textContent = fmt(score); el('time').textContent = mmss(time); el('kmh').textContent = Math.round((grounded || rail ? sp : Math.sqrt(v * v + vx * vx)) * 3.6);
     el('meter').firstChild.style.width = Math.round((santa > 0 ? santa / 9 : meter) * 100) + '%'; el('meter').className = 'meter' + (santa > 0 ? ' on' : '');
     el('prog').style.width = clamp(s / FINISH * 100, 0, 100) + '%'; el('bBoost').className = (pad.boost ? 'down ' : '') + (meter > 0.05 || santa > 0 ? 'ready' : '');
   }
@@ -548,7 +608,7 @@
   }
   function wipeout(msg) {
     var lost = chainSum(); chain = []; airTricks = []; showChain(lost ? 'lost' : '', lost ? fmt(lost) : ''); lastBank = clock;
-    tumble = 1.1; safe = 2.4; v *= 0.4; yaw = 0; pitch = 0; grab = false; rail = null; charging = false; wipes++; meter = Math.max(0, meter - 0.12); shake = 0.8; S.crash(); toast(msg || 'Wipeout', '', 'bad');
+    tumble = 1.1; safe = 2.4; sp = Math.min(sp, Math.sqrt(v * v + vx * vx)) * 0.4; v *= 0.4; vx *= 0.4; hd = 0; brk = 0; yaw = 0; pitch = 0; grab = false; rail = null; charging = false; wipes++; meter = Math.max(0, meter - 0.12); shake = 0.8; S.crash(); toast(msg || 'Wipeout', '', 'bad');
   }
   var GRABS = { '': ['Mitten Grab', 250], l: ['Tinsel Grab', 300], r: ['Mistletoe Grab', 300], u: ['Star Topper', 350], d: ['Stocking Stuffer', 350] };
   var UBERS = { '': ['Sleigh Ride', 1600], l: ['Reindeer Games', 1800], r: ['Reindeer Games', 1800], u: ['Chimney Dive', 2000], d: ['Chimney Dive', 2000] };
@@ -566,22 +626,27 @@
   function takeoff() { grounded = false; airT = 0; airH = 0; yaw = 0; pitch = 0; gap = null; for (var i = 0; i < gaps.length; i++) if (Math.abs(s - gaps[i].s) < 6) gap = gaps[i]; }
   function closeAir() {                                       // a clean end to an air: move its tricks into the chain
     endGrab(); rotTricks();
-    if (airT > 2.4) addTrick(airTricks, 'air', 'Big Air', Math.round(airT * 150));
+    if (airT > 2) addTrick(airTricks, 'air', 'Big Air', Math.round(airT * 180));
     if (gap && s > gap.far) addTrick(airTricks, 'gap' + gap.s, gap.name + ' Gap', 700);
     gap = null; chain = chain.concat(airTricks); airTricks = []; chainT = 1.5; showChain();
   }
   function land() {
-    var hard = clamp(-(vy - (ground(x, s + 0.5) - ground(x, s - 0.5)) * v) / 30, 0, 1);
-    grounded = true; y = ground(x, s);
+    var slp = ground(x, s + 0.5) - ground(x, s - 0.5), vn = -(vy - slp * v) / Math.sqrt(1 + slp * slp), hard = clamp((vn - 5) / 11, 0, 1);   // vn: how fast he meets the snow, square on
+    var dcx = (cx(s + 1) - cx(s - 1)) / 2, lat = vx - dcx * v;
+    grounded = true; y = ground(x, s); sp = Math.sqrt(v * v + lat * lat); hd = clamp(Math.atan2(lat, v), -HD_MAX, HD_MAX);
     if (airT > 0.25 && !aligned()) { wipeout('Wipeout'); return; }
-    if (airT > 0.25) { S.land(hard); shake = Math.max(shake, hard * 0.6); puff(x, y + 0.2, -s, 10 + hard * 16, 5); }
+    if (airT > 0.25) {
+      var skew = Math.abs(yaw - Math.round(yaw / 180) * 180) / 58;                                   // board not yet in line with the way he travels
+      sp *= 1 - 0.16 * hard * hard - 0.14 * skew; landT = Math.max(landT, 0.35 + hard * 0.65);
+      S.land(hard); shake = Math.max(shake, hard * 0.6); puff(x, y + 0.2, -s, 8 + hard * 22, 4 + hard * 4);
+    }
     closeAir();
   }
   function jump() {
     if (state !== 'play' || tumble > 0) return;
-    var pow = 6.5 + 6 * clamp(charge / 0.5, 0, 1); charge = 0; charging = false;
-    if (rail) { rail = null; vy += 7.5; vx = inp.sx * 5; takeoff(); addGrind(); S.jump(); return; }
-    if (grounded || airT < 0.12) { vy += pow; takeoff(); S.jump(); }
+    var pow = 3.1 + 2.2 * clamp(charge / 0.5, 0, 1); charge = 0; charging = false;                   // an ollie: 0.5 to 1.7 m of lift
+    if (rail) { rail = null; vy += 4.2; vx = inp.sx * 4; takeoff(); addGrind(); crouchS = 1; S.jump(); return; }
+    if (grounded || airT < 0.12) { vy += pow; takeoff(); crouchS = 1; S.jump(); }
   }
   function addGrind() { if (grindT > 0.2) addTrick(chain, 'G' + grindEntry, grindEntry === 2 ? 'Candy Cane Boardslide' : 'Candy Cane Grind', 100 + grindT * 300); grindT = 0; chainT = 1.5; }
   function readInput() {
@@ -592,34 +657,52 @@
   }
   function play(dt) {
     time += dt; readInput();
-    var live = tumble <= 0; if (tumble > 0) tumble -= dt; if (safe > 0) safe -= dt; if (santa > 0) santa -= dt;
-    steer += ((live ? inp.sx : 0) - steer) * Math.min(1, dt * 10);
+    var live = tumble <= 0; if (tumble > 0) tumble -= dt; if (safe > 0) safe -= dt; if (santa > 0) santa -= dt; if (landT > 0) landT -= dt * 2.2;
+    steer += ((live ? inp.sx : 0) - steer) * Math.min(1, dt * 7);
     var boosting = live && inp.boost && (meter > 0 || santa > 0); if (boosting && santa <= 0) meter = Math.max(0, meter - 0.22 * dt);
-    var sl = slopeAt(s), vt = clamp(15 + sl * 88, 12, 48) + (boosting ? 13 : 0) + (charging ? 1.5 : 0); if (!live) vt = 9;
-    v += (vt - v) * (boosting ? 1.7 : 0.6) * dt; boostNow = boosting;
+    boostNow = boosting;
     // jump: hold to charge, release to pop
     if (inp.jump && live) { if (!charging) { charging = true; charge = 0; } charge += dt; } else if (charging) jump();
     var dcx = (cx(s + 1) - cx(s - 1)) / 2, high = !grounded && (airT > 0.14 || y - ground(x, s) > 0.5);
+    var onSnow = grounded && live;
+    brk += ((onSnow && inp.sy > 0.6 ? 1 : 0) - brk) * Math.min(1, dt * 7); tuck += ((onSnow && inp.sy < -0.6 ? 1 : 0) - tuck) * Math.min(1, dt * 6);
     if (rail) {
-      var s2 = s + Math.max(v, 18) * dt;
+      var rs = slopeAt(s); sp = Math.max(9, sp + (G * rs / Math.sqrt(1 + rs * rs) - 0.25 - DRAG * sp * sp + (boosting ? 4 : 0)) * dt); hd = 0; latA = 0; v = sp; vx = dcx * v;
+      var s2 = s + v * dt;
       if (s2 >= rail.s1) { s = s2; rail = null; vy += 2; takeoff(); addGrind(); }
       else { var ry = railY(rail, s2); vy = (ry - y) / dt; y = ry; s = s2; x += (railX(rail, s) - x) * Math.min(1, dt * 14); grindT += dt; meter = Math.min(1, meter + dt * 0.04);
         if (Math.random() < 0.6) puff(x, y, -s, 1, 4); }
     } else if (grounded) {
-      var gx = (base(x + 0.7, s) - base(x - 0.7, s)) / 1.4, tvx = (live ? steer * 14 * (0.55 + v / 70) : 0) - gx * 22 + dcx * v * 0.75;
-      vx += (tvx - vx) * Math.min(1, dt * 9); x += vx * dt;
-      var sN = s + v * dt, gN = ground(x, sN), yF = y + vy * dt - 0.5 * GR * dt * dt;
-      if (yF > gN + 0.004 && vy > -60) { y = yF; vy -= GR * dt; s = sN; takeoff(); }
+      var ch = Math.cos(hd), sh = Math.sin(hd);
+      var gS = (ground(x, s + 0.6) - ground(x, s - 0.6)) / 1.2, gX = (base(x + 0.7, s) - base(x - 0.7, s)) / 1.4;      // how the snow tilts: down the hill, and across it
+      var gT = gS * ch + gX * (sh + dcx * ch), sinA = -gT / Math.sqrt(1 + gT * gT);                                    // and along the way he is heading
+      // The edge: it can turn him as tight as the sidecut allows, or as hard as the snow will hold, whichever is less.
+      var turn = live ? steer * Math.min(sp / 8, GRIP / Math.max(sp, 4)) : 0;
+      var fall = (G * gS * sh - G * gX * ch) * (1 - 0.6 * Math.abs(steer));                                            // a flat board swings back to the fall line
+      var hd0 = hd; hd = clamp(hd + (turn + fall / Math.max(sp, 5)) * dt, -HD_MAX, HD_MAX);
+      if (hd === hd0) turn = 0; else if (Math.abs(steer) < 0.15) hd -= hd * Math.min(1, dt * 0.9);                  // hands off, he comes back to the fall line
+      latA += (sp * turn - latA) * Math.min(1, dt * 10);
+      var acc = G * sinA - (sp > 0.3 ? MU * G : 0) - lerp(DRAG, DRAG_TUCK, tuck) * sp * sp - 0.07 * Math.abs(sp * turn) - brk * (4.5 + 0.12 * sp) + (boosting ? 4.2 : 0);
+      if (!live) acc -= 5;
+      var deep = Math.abs(x - cx(s)) - samp(Wd, s); if (deep > 1) acc -= Math.min(7, deep * 0.6) * Math.min(1, sp / 8);             // off the piste the snow is deep and slow
+      sp = Math.max(0, sp + acc * dt); if (sp < 3.5 && brk < 0.3) sp += (3.5 - sp) * Math.min(1, dt * 2.5);            // he pushes off rather than stand still
+      v = sp * ch; vx = sp * (sh + dcx * ch); x += vx * dt;
+      var sN = s + v * dt, gN = ground(x, sN), yF = y + vy * dt - 0.5 * G * dt * dt;
+      if (yF > gN + 0.004 && vy > -60) { y = yF; vy -= G * dt; s = sN; takeoff(); }
       else { vy = clamp((gN - y) / dt, -60, 60); y = gN; s = sN; }
-      if (Math.abs(steer) > 0.35 && live && Math.random() < 0.7) puff(x - steer * 0.5, y + 0.1, -s + 1, 1, 4 + v * 0.1);
+      if (live && grounded) {                                 // snow thrown from the edge, to the outside of the turn
+        var eg = Math.abs(latA) / G; if (eg > 0.25) puff(x, y + 0.1, -s + 0.6, eg * 2.2, 1.5 + sp * 0.1, -(latA > 0 ? 1 : -1) * (1.5 + sp * 0.14), 1);
+        if (brk > 0.3) puff(x, y + 0.1, -s - 0.3, brk * 5, 2 + sp * 0.12, 0, -(2 + sp * 0.3));
+      }
       if (grounded && live) for (var ri = 0; ri < rails.length; ri++) { var r0 = rails[ri]; if (s >= r0.s0 && s <= r0.s0 + 9 && Math.abs(x - railX(r0, s)) < 1.5) { rail = r0; grounded = false; grindEntry = 1; grindT = 0; airT = 0; yaw = 0; pitch = 0; S.rail(); break; } }
       if (chain.length && !rail) { chainT -= dt; if (chainT <= 0) bank(); }
     } else {
-      airT += dt; vx += (dcx * v * 0.75 + (high ? 0 : steer * 8) - vx) * Math.min(1, dt * 1.2); x += vx * dt; s += v * dt; vy -= GR * dt; y += vy * dt;
+      // In the air nothing steers him: he flies where he was going, and gravity is the only force.
+      airT += dt; latA = 0; x += vx * dt; s += v * dt; vy -= G * dt; y += vy * dt;
       var gh = ground(x, s); airH = Math.max(airH, y - gh);
       if (high && live) {
-        if (Math.abs(inp.sx) > 0.2) yaw += inp.sx * (santa > 0 ? 540 : 470) * dt; else { var ty = Math.round(yaw / 180) * 180; yaw += clamp(ty - yaw, -260 * dt, 260 * dt); }
-        if (Math.abs(inp.sy) > 0.45) pitch += (inp.sy > 0 ? 1 : -1) * (santa > 0 ? 470 : 420) * dt; else { var tp = Math.round(pitch / 360) * 360; if (Math.abs(pitch - tp) > 150) tp = pitch > tp ? tp + 360 : tp - 360; pitch += clamp(tp - pitch, -420 * dt, 420 * dt); }
+        if (Math.abs(inp.sx) > 0.2) yaw += inp.sx * (santa > 0 ? 500 : 430) * dt; else { var ty = Math.round(yaw / 180) * 180; yaw += clamp(ty - yaw, -260 * dt, 260 * dt); }
+        if (Math.abs(inp.sy) > 0.45) pitch += (inp.sy > 0 ? 1 : -1) * (santa > 0 ? 440 : 390) * dt; else { var tp = Math.round(pitch / 360) * 360; if (Math.abs(pitch - tp) > 150) tp = pitch > tp ? tp + 360 : tp - 360; pitch += clamp(tp - pitch, -420 * dt, 420 * dt); }
         if (inp.grab && !grab) { grab = true; grabT = 0; var k = Math.abs(inp.sy) > 0.5 ? (inp.sy < 0 ? 'u' : 'd') : Math.abs(inp.sx) > 0.5 ? (inp.sx < 0 ? 'l' : 'r') : ''; grabKind = (santa > 0 ? 'U' : 'N') + k; }
         if (grab) { if (inp.grab) grabT += dt; else endGrab(); }
       }
@@ -629,17 +712,17 @@
         var ry2 = railY(r, s), rdx = railX(r, s) - x; if (Math.abs(rdx) < 3.2 && y > ry2 - 1 && y < ry2 + 6) x += clamp(rdx, -7 * dt, 7 * dt);   // a rail pulls you in a little
         if (Math.abs(x - railX(r, s)) < 1.5 && y <= ry2 + 0.5 && y >= ry2 - 1.0 && vy * dt <= (railY(r, s + v * dt) - ry2) + 0.6) {
           if (airT > 0.25 && Math.abs(pitch - Math.round(pitch / 360) * 360) > 78) { wipeout('Wipeout'); break; }
-          var q = Math.round(yaw / 90); grindEntry = Math.abs(q) % 2 ? 2 : 1; yaw = Math.round(yaw / 180) * 180; closeAir(); rail = r; grindT = 0; y = ry2; grounded = false; S.rail(); break;
+          var q = Math.round(yaw / 90); grindEntry = Math.abs(q) % 2 ? 2 : 1; yaw = Math.round(yaw / 180) * 180; closeAir(); rail = r; grindT = 0; y = ry2; grounded = false; sp = Math.sqrt(v * v + vx * vx); S.rail(); break;
         }
       }
-      if (!rail && !grounded && y <= gh) { if (tumble <= 0) land(); else { y = gh; grounded = true; airTricks = []; yaw = 0; pitch = 0; } }
+      if (!rail && !grounded && y <= gh) { if (tumble <= 0) land(); else { y = gh; grounded = true; airTricks = []; yaw = 0; pitch = 0; sp = Math.min(sp, v); hd = 0; } }
     }
     // stay on the mountain
-    var off = x - cx(s), lim = samp(Wd, s) + 15; if (Math.abs(off) > lim) { x = cx(s) + (off > 0 ? lim : -lim); vx = 0; }
+    var off = x - cx(s), lim = samp(Wd, s) + 15; if (Math.abs(off) > lim) { x = cx(s) + (off > 0 ? lim : -lim); vx = 0; if (grounded) { hd *= 0.5; sp *= 1 - Math.min(1, dt * 2); } }
     // obstacles and presents
     if (safe <= 0) for (i = 0; i < solids.length; i++) { var o = solids[i]; if (Math.abs(o.s - s) < v * dt + o.r * 0.8 && Math.abs(o.x - x) < o.r + 0.35 && y - o.y < 2.3) { wipeout(o.kind === 'snowman' ? 'Sorry, snowman' : 'Wipeout'); break; } }
     for (i = 0; i < gifts.length; i++) { var g = gifts[i]; if (!g.hit && Math.abs(g.s - s) < v * dt + 1.5 && Math.abs(g.x - x) < 1.9 && Math.abs(g.y - y - 1) < 2.4) { g.hit = true; giftsGot++; score += santa > 0 ? 200 : 100; meter = Math.min(1, meter + 0.025); S.gift(); } }
-    if (!seen) { hint('a', 20, coarse ? 'Left thumb steers' : 'Arrows steer', coarse ? 'Hold Jump, let go at the lip' : 'Hold Space, let go at the lip'); hint('b', 150, 'In the air', coarse ? 'Stick spins and flips. Hold Grab.' : 'Arrows spin and flip. Hold Z to grab.'); hint('c', 420, 'Chain tricks', 'Land, then jump again fast. The chain multiplies.'); hint('d', 535, 'Candy canes', 'Land on a rail to grind it'); hint('e', 830, 'Boost', coarse ? 'Hold Boost when the bar has charge' : 'Hold Shift when the bar has charge'); }
+    if (!seen) { hint('a', 20, coarse ? 'Left thumb steers' : 'Arrows steer', coarse ? 'Hold Jump, let go at the lip' : 'Hold Space, let go at the lip'); hint('b', 150, 'In the air', coarse ? 'Stick spins and flips. Hold Grab.' : 'Arrows spin and flip. Hold Z to grab.'); hint('c', 420, 'Chain tricks', 'Land, then jump again fast. The chain multiplies.'); hint('d', 535, 'Candy canes', 'Land on a rail to grind it'); hint('f', 905, 'Icicle Canyon', coarse ? 'Pull the stick down to brake' : 'Down arrow brakes'); hint('e', 830, 'Boost', coarse ? 'Hold Boost when the bar has charge' : 'Hold Shift when the bar has charge'); }
     if (s >= FINISH) finish();
   }
   var boostNow = false;
@@ -650,20 +733,20 @@
     el('pads').className = 'pads'; toast('Finish', mmss(time), 'gold');
   }
   function coast(dt) {                                        // after the line: slow down, fireworks, then the score sheet
-    doneT += dt; v += (0 - v) * Math.min(1, dt * 1.2); steer *= 0.9; boostNow = false;
-    if (grounded) { var sN = s + v * dt, gN = ground(x, sN); y = gN; s = sN; vy = 0; } else { s += v * dt; vy -= GR * dt; y += vy * dt; if (y <= ground(x, s)) { y = ground(x, s); grounded = true; yaw = 0; pitch = 0; } }
+    doneT += dt; v += (0 - v) * Math.min(1, dt * 1.2); sp = v; vx = 0; brk = grounded ? Math.min(1, v / 8) : 0; tuck = 0; latA = 0; hd *= 0.9; steer *= 0.9; boostNow = false;
+    if (grounded) { var sN = s + v * dt, gN = ground(x, sN); y = gN; s = sN; vy = 0; } else { s += v * dt; vy -= G * dt; y += vy * dt; if (y <= ground(x, s)) { y = ground(x, s); grounded = true; yaw = 0; pitch = 0; } }
     if (Math.floor(doneT * 2.5) !== Math.floor((doneT - dt) * 2.5) && doneT < 9) { burst(cx(FINISH + 60) + (Math.random() - 0.5) * 90, y + 30 + Math.random() * 30, -(s + 40 + Math.random() * 80)); hiss(0.5, 500, 0.12, 0, null, 'lowpass'); }
     if (doneT > 2.4 && el('panel').hidden) sheet();
   }
   function sheet() {
     var bonus = Math.max(0, Math.round((PAR - time) * 250)), total = score + bonus;
-    el('title').textContent = time < 82 ? 'Sleigh fast' : 'Run complete'; el('intro').hidden = true;
+    el('title').textContent = time < 125 ? 'Sleigh fast' : 'Run complete'; el('intro').hidden = true;
     var rows = [['Tricks and presents', fmt(score)], ['Time', mmss(time)], ['Time bonus', '+' + fmt(bonus)], ['Best combo', fmt(bestCombo)], ['Presents', giftsGot + ' of ' + gifts.length], ['Wipeouts', wipes], ['Total', fmt(total)]];
     var sh = el('sheet'); sh.textContent = ''; rows.forEach(function (r) { var d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = r[0]; b.textContent = r[1]; d.appendChild(a); d.appendChild(b); sh.appendChild(d); });
     sh.hidden = false; el('go').textContent = 'Ride again'; el('panel').hidden = false; el('dare').hidden = true; offerShare(total); record(total);
   }
   function start() {
-    audio(); reset(); state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; v = 10; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? 'Lantern Village is 2.9 km down' : '', 'gold'); secI = 0;
+    audio(); reset(); state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 5; v = 5; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? 'Lantern Village is 2.9 km down' : '', 'gold'); secI = 0;
   }
   var secI = 0;
 
@@ -673,42 +756,67 @@
     clock += dt;
     var gy = ground(x, s), sl = (ground(x, s + 0.6) - ground(x, s - 0.6)) / 1.2;
     rider.position.set(x, y, -s);
-    var crouch = charging ? 0.8 : 1, bx = 0, by = 0, dz = 0, dy = 0, dx2 = 0, dpy = 0, arms = 0;
-    if (tumble > 0 && state === 'play') spin.rotation.set(tumble * 13, tumble * 8, 0);
-    else {
-      var lean = grounded ? -steer * 0.5 : 0;
-      spin.rotation.set((grounded || rail ? Math.atan(sl) : Math.atan(sl) * 0.3) + pitch * Math.PI / 180, -yaw * Math.PI / 180 - (grounded ? steer * 0.4 : 0) + (rail ? (grindEntry === 2 ? Math.PI / 2 : 0.25) : 0), lean);
-    }
-    if (grab && !grounded) {
-      crouch = 0.74; arms = 1; var k = grabKind.slice(1);
-      if (grabKind.charAt(0) === 'U') { crouch = 1; dpy = 2.75; dy = clock * 14; arms = -1; if (k === 'u' || k === 'd') { dx2 = 1.2; } }
-      else if (k === 'l') dy = 0.7; else if (k === 'r') dy = -0.7; else if (k === 'u') dx2 = -0.55; else if (k === 'd') dz = 0.55; else dx2 = 0.3;
-    }
-    body.scale.y += (crouch - body.scale.y) * Math.min(1, dt * 18);
+    var onSnow = grounded || !!rail, playing = state === 'play', dcx = (cx(s + 1) - cx(s - 1)) / 2, k = grabKind.slice(1), uber = grab && !grounded && grabKind.charAt(0) === 'U';
+    var leanT = grounded && playing ? clamp(Math.atan(latA / G) * 0.8, -0.62, 0.62) - brk * 0.42 : 0; leanS += (leanT - leanS) * Math.min(1, dt * 9);
+    if (tumble > 0 && playing) spin.rotation.set(tumble * 13, tumble * 8, 0);
+    else spin.rotation.set((onSnow ? Math.atan(sl) : Math.atan(sl) * 0.3) + pitch * Math.PI / 180,
+      -yaw * Math.PI / 180 - (grounded ? hd + Math.atan(dcx) : Math.atan2(vx, Math.max(v, 1))) * (playing ? 1 : 0) + brk * 1.25 + (rail ? (grindEntry === 2 ? Math.PI / 2 : 0.25) : 0), -leanS);
+    // the board in his hands
+    var dz = 0, dy = 0, dx2 = 0, dpy = 0;
+    if (grab && !grounded) { if (uber) { dpy = 1.75; dy = clock * 14; if (k === 'u' || k === 'd') dx2 = 1.2; } else if (k === 'l') dy = 0.6; else if (k === 'r') dy = -0.6; else if (k === 'u') dx2 = -0.5; else if (k === 'd') dz = 0.5; else dx2 = 0.3; }
     deckG.rotation.set(dx2, dy, dz); deckG.position.y += (dpy - deckG.position.y) * Math.min(1, dt * 14);
-    var ay = arms > 0 ? 0.7 : arms < 0 ? 1.9 : 1.24; armL.position.y = armR.position.y = ay; handL.position.y = handR.position.y = arms < 0 ? 2.25 : ay - (arms > 0 ? 0.25 : 0);
+    // how low he rides: 1 is standing tall
+    var cT = 0.8 - Math.abs(leanS) * 0.16 - Math.min(0.1, sp * 0.003);
+    if (!playing) cT = state === 'done' ? 0.9 : 0.84; else if (tumble > 0) cT = 0.6; else if (charging) cT = 0.52; else if (!onSnow) cT = grab ? 0.5 : 0.66; else if (tuck > 0.3) cT = 0.5;
+    cT -= Math.max(0, landT) * 0.34; crouchS += (clamp(cT, 0.42, 1) - crouchS) * Math.min(1, dt * (cT > crouchS ? 9 : 16));
+    var heel = Math.max(0, -leanS), hipY = 0.13 + 0.76 * crouchS, hipX = 0.03 - (1 - crouchS) * 0.2 - heel * 0.1 + Math.max(0, leanS) * 0.06;
+    var bend = 0.12 + (1 - crouchS) * 1.25 * (1 - Math.max(0, leanS) * 1.1) + tuck * 0.35 + heel * 0.2, twist = onSnow ? 0.35 - tuck * 0.2 : 0.15;
+    torso.position.set(hipX, hipY, 0); torso.rotation.set(0, twist, -bend); head.rotation.set(0, 1.15 - twist, bend * 0.75);
+    legs.forEach(function (L) {
+      if (uber) L.foot.set(0.12, hipY - 0.5, L.sd * 0.16); else L.foot.set(0, 0.11, L.sd * 0.27).applyEuler(deckG.rotation);
+      L.hip.set(hipX, hipY, L.sd * 0.1); var e = limb(L.thigh, L.shin, L.hip, L.foot, 0.44, 0.44, KNEE, L.k); L.knee.position.copy(L.k); L.boot.position.copy(e); L.boot.position.x += 0.03;
+    });
+    arms.forEach(function (A) {
+      var sd = A.sd; A.sh.set(0.02, 0.5, sd * 0.21).applyEuler(torso.rotation).add(torso.position);
+      if (tumble > 0 && playing) A.to.set(0.2, hipY + 0.6 + Math.sin(clock * 20 + sd) * 0.2, sd * 0.55);
+      else if (uber) A.to.set(0.05, dpy - 0.08, sd * 0.2);
+      else if (grab && !grounded && ((k === 'l' || k === 'u') ? sd < 0 : sd > 0)) { if (k === 'l') A.to.set(0, 0.1, -0.62); else if (k === 'r') A.to.set(0, 0.1, 0.62); else if (k === 'u') A.to.set(-0.17, 0.08, -0.05); else if (k === 'd') A.to.set(0.17, 0.08, 0.42); else A.to.set(0.17, 0.08, 0.05); A.to.applyEuler(deckG.rotation); }
+      else if (grab && !grounded) A.to.set(0.05, hipY + 0.75, sd * 0.5);                                // the free arm goes up, for style
+      else if (tuck > 0.3 && grounded) A.to.set(0.34, hipY + 0.02, sd * 0.1);
+      else if (!onSnow) A.to.set(0.16, hipY + 0.3 + Math.sin(clock * 9 + sd) * 0.04, sd * 0.56);
+      else A.to.set(0.2 + leanS * 0.14 + brk * 0.1, hipY + 0.13 - sd * 0.05 - Math.abs(leanS) * (leanS * sd > 0 ? 0.05 : 0.3) + brk * 0.2, sd * (0.5 - tuck * 0.2));
+      A.now.lerp(A.to, Math.min(1, dt * 12));
+      var e = limb(A.up, A.fore, A.sh, A.now, 0.3, 0.29, ELBOW, A.k); A.hand.position.copy(e); A.cuff.position.copy(e).lerp(A.k, 0.25);
+    });
     rider.visible = !(safe > 0 && safe <= 2 && tumble <= 0 && Math.floor(safe * 12) % 2);
-    var hgt = Math.max(0, y - gy), k2 = Math.max(0.25, 1 - hgt * 0.06); shadow.position.set(x, gy + 0.06, -s); shadow.scale.setScalar(k2 * 1.1); shadow.material.opacity = 0.42 * k2; shadow.rotation.x = -Math.PI / 2 + Math.atan(sl);
+    var hgt = Math.max(0, y - gy), k2 = Math.max(0.25, 1 - hgt * 0.06); shadow.position.set(x, gy + 0.06, -s); shadow.scale.set(k2 * 0.6, k2 * 1.05, 1); shadow.material.opacity = 0.42 * k2; shadow.rotation.set(-Math.PI / 2 + Math.atan(sl), 0, spin.rotation.y, 'YXZ');
     trail.visible = boostNow || santa > 0; if (trail.visible) { trail.position.set(x, y + 0.5, -s + 4); trail.rotation.set(-Math.PI / 2 + Math.atan(sl), 0, 0); trail.material.color.setHex(santa > 0 ? 0xffd77a : 0x8fd0ff); trail.scale.x = 1 + Math.sin(clock * 30) * 0.2; }
+    // the track in the snow: thin on a clean edge, wide in a skid, gone in the air
+    if (playing) {
+      var wy = spin.rotation.y, nx = Math.cos(wy), nz = -Math.sin(wy), tw = grounded && tumble <= 0 ? 0.05 + 0.08 * (1 - Math.min(1, Math.abs(leanS) * 2.5)) + brk * 0.62 + Math.max(0, landT) * 0.2 : 0;
+      if (brk > 0.2) { nx = 1; nz = 0; }
+      if (!trkLast || Math.abs(-s - trkLast.z) + Math.abs(x - trkLast.x) > 0.7) { trkStep(); trkLast = { x: x, z: -s }; }
+      trkSet(x, -s, nx, nz, tw);
+    }
     // camera
-    var tall = camera.aspect < 0.8, D = (tall ? 9.6 : 8.2) + Math.min(5, hgt * 0.35) + (boostNow ? 1.2 : 0);
-    camX += (x - camX) * Math.min(1, dt * 7); camY += (y - camY) * Math.min(1, dt * (grounded ? 12 : 7));
-    var csl = slopeAt(s), cyy = camY + (tall ? 3.9 : 3.3) + hgt * 0.22 + csl * D * 0.55, cz = -s + D;
+    var tall = camera.aspect < 0.8, D = (tall ? 8.4 : 7.0) + Math.min(5, hgt * 0.35) + sp * 0.03 + (boostNow ? 1.2 : 0);
+    camX += (x - (grounded ? Math.sin(hd) * 1.6 : 0) - camX) * Math.min(1, dt * 5); camY += (y - camY) * Math.min(1, dt * (grounded ? 12 : 7));
+    var csl = slopeAt(s), cyy = camY + (tall ? 3.5 : 2.9) + hgt * 0.22 + csl * D * 0.55, cz = -s + D;
     cyy = Math.max(cyy, ground(camX, s - D) + 1.6);
-    if (state === 'ready') { var a = Math.sin(clock * 0.3) * 0.9; camera.position.set(x + Math.sin(a) * 8, y + 3.4, -s + Math.cos(a) * 8); look.set(x, y - 1.5, -s - 18); }
-    else if (state === 'done') { var a2 = Math.min(1, doneT / 2.5) * 2.6; camera.position.set(x + Math.sin(a2) * 9, camY + 3.4, -s + Math.cos(a2) * 9); look.set(x, y + 1.4, -s); }
-    else { camera.position.set(camX + (Math.random() - 0.5) * shake, cyy + (Math.random() - 0.5) * shake, cz); look.set(camX * 0.5 + x * 0.5, camY + 1.3 - csl * 9 + hgt * 0.1, -s - 12); }
-    camera.lookAt(look); if (state === 'play') camera.rotation.z += -steer * 0.05;
+    if (state === 'ready') { var a = Math.sin(clock * 0.3) * 0.9; camera.position.set(x + Math.sin(a) * 6.5, y + 2.8, -s + Math.cos(a) * 6.5); look.set(x, y - 1.5, -s - 18); }
+    else if (state === 'done') { var a2 = Math.min(1, doneT / 2.5) * 2.6; camera.position.set(x + Math.sin(a2) * 7, camY + 2.8, -s + Math.cos(a2) * 7); look.set(x, y + 1.1, -s); }
+    else { camera.position.set(camX + (Math.random() - 0.5) * shake, cyy + (Math.random() - 0.5) * shake, cz); look.set(camX * 0.35 + x * 0.65 + vx * 0.25, camY + 1.2 - csl * 9 + hgt * 0.1, -s - 12); }
+    camera.lookAt(look); if (state === 'play') camera.rotation.z += -leanS * 0.07;
     shake *= Math.pow(0.02, dt);
-    var tf = (tall ? 76 : 64) + clamp((v - 22) * 0.45, 0, 12) + (boostNow ? 9 : 0); fov += (tf - fov) * Math.min(1, dt * 3); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    var tf = (tall ? 76 : 64) + clamp((sp - 14) * 0.55, 0, 13) + (boostNow ? 9 : 0); fov += (tf - fov) * Math.min(1, dt * 3); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
     back.position.copy(camera.position); moonLight.position.set(x - 60, y + 120, -s - 80); moonLight.target.position.set(x, y, -s);
     auroras.forEach(function (m, i) { m.material.map.offset.x = clock * 0.008 * (i + 1); m.material.opacity = (santa > 0 ? 0.8 : 0.42) + 0.12 * Math.sin(clock * 0.5 + i * 2); });
     for (var i = 0; i < chunks.length; i++) { var c = chunks[i]; c.o.visible = c.b > s - 50 && c.a < s + 450; }
     crowd.forEach(function (m, i) { if (m.visible) m.position.y = Math.abs(Math.sin(clock * 7 + i)) * 0.22; });
     for (i = 0; i < gifts.length; i++) { var g = gifts[i]; if (g.s > s - 20 && g.s < s + 420) placeGift(i, clock); } giftMesh.instanceMatrix.needsUpdate = true;
     // particles
-    var f = flakes.p, sp = state === 'play' ? v : 4;
-    for (i = 0; i < flakes.n; i++) { var j = i * 3; f[j + 1] -= (2.4 + (i % 5) * 0.6) * dt; f[j + 2] += sp * 0.8 * dt; f[j] += Math.sin(i + clock) * dt; if (f[j + 1] < -8) f[j + 1] += 30; if (f[j + 2] > 6) f[j + 2] -= 96; }
+    var f = flakes.p, fsp = state === 'play' ? v : 4;
+    for (i = 0; i < flakes.n; i++) { var j = i * 3; f[j + 1] -= (2.4 + (i % 5) * 0.6) * dt; f[j + 2] += fsp * 0.8 * dt; f[j] += Math.sin(i + clock) * dt; if (f[j + 1] < -8) f[j + 1] += 30; if (f[j + 2] > 6) f[j + 2] -= 96; }
     flakes.g.attributes.position.needsUpdate = true; flakes.m.position.set(camera.position.x, camera.position.y - 6, camera.position.z - 4);
     for (i = 0; i < spray.n; i++) { if (sprayV[i * 4 + 3] <= 0) continue; j = i * 3; sprayV[i * 4 + 3] -= dt; sprayV[i * 4 + 1] -= 12 * dt; spray.p[j] += sprayV[i * 4] * dt; spray.p[j + 1] += sprayV[i * 4 + 1] * dt; spray.p[j + 2] += sprayV[i * 4 + 2] * dt; if (sprayV[i * 4 + 3] <= 0) spray.p[j + 1] = -9999; }
     spray.g.attributes.position.needsUpdate = true;
@@ -717,8 +825,8 @@
     // sound follows the ride
     if (AC && sfx.wind) {
       var on = state === 'play' ? 1 : 0.25, t = AC.currentTime;
-      sfx.wind.g.gain.setTargetAtTime(on * clamp(v / 48, 0, 1) * (grounded ? 0.16 : 0.26), t, 0.1); sfx.wind.f.frequency.setTargetAtTime(350 + v * 14, t, 0.1);
-      sfx.carve.g.gain.setTargetAtTime(state === 'play' && grounded && tumble <= 0 ? 0.03 + Math.abs(steer) * 0.13 : 0, t, 0.05);
+      sfx.wind.g.gain.setTargetAtTime(on * clamp(sp / 34, 0, 1) * (grounded ? 0.16 : 0.26) * (1 - tuck * 0.3), t, 0.1); sfx.wind.f.frequency.setTargetAtTime(350 + sp * 18, t, 0.1);
+      sfx.carve.g.gain.setTargetAtTime(state === 'play' && grounded && tumble <= 0 ? 0.02 + clamp(sp / 30, 0, 1) * 0.03 + Math.min(1.2, Math.abs(latA) / G) * 0.13 + brk * 0.22 : 0, t, 0.05); sfx.carve.f.frequency.setTargetAtTime(2600 - brk * 1500, t, 0.05);
       sfx.grind.g.gain.setTargetAtTime(rail ? 0.22 : 0, t, 0.03); sfx.boost.g.gain.setTargetAtTime(boostNow ? 0.16 : 0, t, 0.08); sfx.boost.o.frequency.setTargetAtTime(boostNow ? 80 + v : 60, t, 0.2);
       sfx.mf.frequency.setTargetAtTime(state === 'play' ? 9000 : 1100, t, 0.4); music();
     }
@@ -770,8 +878,8 @@
   button('bJump', 'jump'); button('bGrab', 'grab'); button('bBoost', 'boost');
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   el('keys').innerHTML = coarse
-    ? '<b>Left thumb</b><span>Steer. In the air: spin and flip</span><b>Tilt</b><span>Or lean the phone to steer and spin</span><b>Jump</b><span>Hold to wind up, let go at the lip</span><b>Grab</b><span>Hold in the air. Push the stick for other grabs</span><b>Boost</b><span>Spend the bar. Tricks fill it</span><b>Rails</b><span>Land on a candy cane to grind</span>'
-    : '<b>Arrows</b><span>Steer. In the air: spin and flip</span><b>Space</b><span>Hold to wind up, let go at the lip</span><b>Z</b><span>Grab. Hold an arrow for other grabs</span><b>Shift</b><span>Boost. Tricks fill the bar</span><b>Rails</b><span>Land on a candy cane to grind</span>';
+    ? '<b>Left thumb</b><span>Carve. Up to tuck, down to brake. In the air: spin and flip</span><b>Tilt</b><span>Or lean the phone to steer and spin</span><b>Jump</b><span>Hold to wind up, let go at the lip</span><b>Grab</b><span>Hold in the air. Push the stick for other grabs</span><b>Boost</b><span>Spend the bar. Tricks fill it</span><b>Rails</b><span>Land on a candy cane to grind</span>'
+    : '<b>Arrows</b><span>Carve. Up to tuck, down to brake. In the air: spin and flip</span><b>Space</b><span>Hold to wind up, let go at the lip</span><b>Z</b><span>Grab. Hold an arrow for other grabs</span><b>Shift</b><span>Boost. Tricks fill the bar</span><b>Rails</b><span>Land on a candy cane to grind</span>';
 
   // Tilt steering: lean the phone left and right. The stick still works and wins while it is held.
   // iPhone asks for leave to read motion, and only inside a tap, so the switch and the start button both ask.
@@ -809,8 +917,8 @@
   if (manual) { tick(0.016); draw(); } else requestAnimationFrame(frame);
   window.__game = {
     state: function () { return state; }, start: start, draw: draw, tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) tick(dt); },
-    info: function () { return { x: x, s: s, y: y, v: v, vy: vy, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
-    bot: function (f) { bot = f; }, tilt: tilt, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
-    goto: function (q, vel) { if (vel) v = vel; s = q; x = cx(q); y = ground(x, q); vy = 0; grounded = true; rail = null; camY = y; camX = x; }
+    info: function () { return { x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
+    bot: function (f) { bot = f; }, tilt: tilt, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
+    goto: function (q, vel) { if (vel) { v = vel; sp = vel; } hd = 0; s = q; x = cx(q); y = ground(x, q); vx = (cx(q + 1) - cx(q - 1)) / 2 * v; vy = (ground(x, q + 0.5) - ground(x, q - 0.5)) * v; grounded = true; rail = null; camY = y; camX = x; }
   };
 })();
