@@ -79,10 +79,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   var scroll, speed, y, vy, grounded, air, jumps, lives, gifts, safe, items, nextItem, nextBuoy, shake, pops;
   var best = 0; try { best = +localStorage.getItem('nz-sleigh-best') || 0; } catch (e) {}
 
-  // Scoreboard. Shared by all players through a small public text store (textdb.online): the page reads the list,
-  // adds the new run, keeps the top 20 and writes it back. It holds random names and scores only.
-  // If the store cannot be reached, the board falls back to the runs kept in this browser.
-  var STORE = 'https://textdb.online/', KEY = 'nzsleigh79847f32927e' + (/preview/.test(location.pathname) ? 'pv' : '');
+  // Scoreboard. Shared by all players through a store on nazare.io (see pull and push below). It holds random
+  // names and scores only. If the store cannot be reached, the board falls back to a saved copy and this browser's runs.
+  var API = '/api/scores/', GAME = 'sleigh' + (/preview/.test(location.pathname) || /[?&]manual/.test(location.search) ? 'pv' : '');   // the 'pv' board is for tests
   // Each browser has a short random id, so two players who draw the same name stay apart on the board.
   var uid = ''; try { uid = localStorage.getItem('nz-sleigh-id') || ''; } catch (e) {}
   if (!uid) { uid = Math.random().toString(36).slice(2, 8); try { localStorage.setItem('nz-sleigh-id', uid); } catch (e) {} }
@@ -98,23 +97,30 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
       var id = r.u || 'n:' + r.n, old = bestOf[id];
       if (!old || r.s > old.s || (r.s === old.s && r.d < old.d)) bestOf[id] = r;
     });
-    var named = {}; Object.keys(bestOf).forEach(function (k) { if (bestOf[k].u) named[bestOf[k].n] = 1; });
-    return Object.keys(bestOf).filter(function (k) { return bestOf[k].u || !named[bestOf[k].n]; })   // rows from before ids existed
+    var named = {}; Object.keys(bestOf).forEach(function (k) { var r = bestOf[k]; if (r.u && !(named[r.n] >= r.s)) named[r.n] = r.s; });
+    return Object.keys(bestOf).filter(function (k) { return bestOf[k].u || !(named[bestOf[k].n] >= bestOf[k].s); })   // rows from before ids existed
       .map(function (k) { return bestOf[k]; })
       .sort(function (x, y) { return y.s - x.s || x.d - y.d; }).slice(0, 20);
   }
-  // 26 Dec 2026: the outside store began to accept writes and keep nothing, which empties a list. Until the
-  // scores move to a store on nazare.io's own account, the games do not read or write it. LIVE turns it back on.
-  var LIVE = false;
+  // The scores live in a small store on nazare.io itself (a Cloudflare Worker, source in _scores-worker/).
+  // The store only adds: a post can add a player or raise a score, never remove one. The fetch calls stay plain
+  // (no cache option, no custom headers), so that iPhone Safari sends them without a preflight.
+  var LIVE = true;
   function pull() {
     if (!LIVE) return Promise.reject();
-    return fetch(STORE + KEY + '?t=' + Date.now()).then(function (r) { return r.ok ? r.text() : Promise.reject(); })
-      .then(function (t) { return valid(JSON.parse(t || '[]')); });
+    return fetch(API + GAME + '?t=' + Date.now()).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(valid);
   }
+  // Post rows to the store. It answers with the new list. Each row is sent at most once per page load.
+  // After three failed posts the page stops posting, so a store that refuses does not get a request every few seconds.
+  var sent = {}, fails = 0;
+  function tag(r) { return r.u + '|' + r.n + '|' + r.s; }
   function push(rows) {
-    if (!LIVE) return Promise.resolve();
+    rows = rows.filter(function (r) { return !sent[tag(r)]; }).slice(0, 20);
+    if (!LIVE || !rows.length || fails >= 3) return Promise.resolve(null);
     var lean = rows.map(function (r) { var o = { n: r.n, s: r.s, d: r.d }; if (r.u) o.u = r.u; return o; });
-    return fetch(STORE + 'update/?key=' + KEY + '&value=' + encodeURIComponent(JSON.stringify(lean)));
+    return fetch(API + GAME, { method: 'POST', body: JSON.stringify({ rows: lean }) })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (list) { fails = 0; rows.forEach(function (r) { sent[tag(r)] = 1; }); return valid(list); }, function (e) { fails++; return Promise.reject(e); });
   }
   var board = []; try { board = JSON.parse(localStorage.getItem('nz-sleigh-board')) || []; } catch (e) {}
   // Each browser gets a random Christmas name, kept between visits.
@@ -167,15 +173,17 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   // Read the shared list and show it. If this player's best run is missing from it, write it back.
   function sync() {
     return pull().then(function (rows) {
-      // Each browser keeps the last list it saw. If the store loses rows, the next player to open the game puts them back.
+      // Each browser keeps the last list it saw. Rows the store does not have (from the days of the old store) are posted once.
       var kept = []; try { kept = valid(JSON.parse(localStorage.getItem('nz-sleigh-rows') || '[]')); } catch (e) {}
-      var fresh = rows; rows = merge(fresh, kept); try { localStorage.setItem('nz-sleigh-rows', JSON.stringify(rows)); } catch (e) {}
-      var lost = rows.some(function (r) { return !fresh.some(function (f) { return f.n === r.n && f.s === r.s && f.u === r.u; }); });
-      var want = merge(rows, mineRows()), mine = mineRows().sort(function (a, b) { return b.s - a.s; })[0];
-      var has = !mine || rows.some(function (r) { return r.u === uid && r.s >= mine.s && r.n === who; });
-      var listed = !mine || want.some(function (r) { return r.u === uid; });
+      function covered(r) { return rows.some(function (f) { return f.s >= r.s && (r.u ? f.u === r.u : f.n === r.n); }); }
+      var send = kept.filter(function (r) { return !covered(r); });
+      var mine = mineRows().sort(function (a, b) { return b.s - a.s; })[0];
+      if (mine && !rows.some(function (r) { return r.u === uid && r.s >= mine.s && r.n === who; })) send.unshift(mine);
+      function keep(list) { shared = list; try { localStorage.setItem('nz-sleigh-rows', JSON.stringify(list)); } catch (e) {} if (state !== 'play') view(); }
       shared = rows; if (state !== 'play') view();
-      if ((!has && listed) || lost) return push(want).then(function () { shared = want; });
+      send = send.filter(function (r) { return !sent[tag(r)]; });
+      if (!send.length) { keep(rows); return; }
+      return push(send).then(function (list) { if (list) keep(list); }, function () {});
     }).catch(function () {
       // The live store did not answer here. Show the copy saved on nazare.io, so the list is not empty.
       if (shared.length) return;
@@ -187,7 +195,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
     board.sort(function (a, b) { return b.s - a.s; }); board = board.slice(0, 10);
     try { localStorage.setItem('nz-sleigh-board', JSON.stringify(board)); } catch (e) {}
     view();
-    sync().then(function () { setTimeout(sync, 2500); });      // the second pass repairs a write lost to another player's write
+    sync().then(function () { setTimeout(sync, 2500); });      // the second pass retries a post that failed
   }
   // While the board is on screen, keep it fresh.
   setInterval(function () { if (state !== 'play' && !document.hidden) sync(); }, 6000);
