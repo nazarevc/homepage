@@ -59,11 +59,15 @@
   function view() { showBoard(merge(shared, mineRows())); }
   function sync() {
     return pull().then(function (rows) {
+      // Each browser keeps the last list it saw. If the store loses rows, the next player to open the game puts them back.
+      var kept = []; try { kept = valid(JSON.parse(localStorage.getItem('nz-powder-rows') || '[]')); } catch (e) {}
+      var fresh = rows; rows = merge(fresh, kept); try { localStorage.setItem('nz-powder-rows', JSON.stringify(rows)); } catch (e) {}
+      var lost = rows.some(function (r) { return !fresh.some(function (f) { return f.n === r.n && f.s === r.s && f.u === r.u; }); });
       var want = merge(rows, mineRows()), mine = mineRows().sort(function (a, b) { return b.s - a.s; })[0];
       var has = !mine || rows.some(function (r) { return r.u === uid && r.s >= mine.s && r.n === who; });
       var listed = !mine || want.some(function (r) { return r.u === uid; });
       shared = rows; if (state !== 'play') view();
-      if (!has && listed) return push(want).then(function () { shared = want; });
+      if ((!has && listed) || lost) return push(want).then(function () { shared = want; });
     }).catch(function () {});
   }
   function record(s) {

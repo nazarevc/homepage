@@ -67,7 +67,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   <p class="who">You are <b id="name"></b> <button type="button" id="reroll" aria-label="Pick another name">another name</button></p>
   <p><button id="share" type="button" hidden style="pointer-events:auto;margin-top:.6em;padding:.5em 1em;border-radius:8px;border:1px solid var(--accent);background:none;color:var(--accent);font:inherit;font-size:14px;cursor:pointer">Share your score</button></p>
   <span class="go" id="go">Play</span>
-  <p style="margin-top:1em;font-size:13px"><a href="/powder/" style="pointer-events:auto;color:var(--ink2)">Play Powder Run, the 3D one</a></p>
+  <p style="margin-top:1em;font-size:13px"><a href="/scores/#sleigh" style="pointer-events:auto;color:var(--ink2)">All high scores</a> &nbsp;&middot;&nbsp; <a href="/powder/" style="pointer-events:auto;color:var(--ink2)">Play Powder Run, the 3D one</a></p>
 </div>
 <script>
 (function () {
@@ -162,11 +162,15 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   // Read the shared list and show it. If this player's best run is missing from it, write it back.
   function sync() {
     return pull().then(function (rows) {
+      // Each browser keeps the last list it saw. If the store loses rows, the next player to open the game puts them back.
+      var kept = []; try { kept = valid(JSON.parse(localStorage.getItem('nz-sleigh-rows') || '[]')); } catch (e) {}
+      var fresh = rows; rows = merge(fresh, kept); try { localStorage.setItem('nz-sleigh-rows', JSON.stringify(rows)); } catch (e) {}
+      var lost = rows.some(function (r) { return !fresh.some(function (f) { return f.n === r.n && f.s === r.s && f.u === r.u; }); });
       var want = merge(rows, mineRows()), mine = mineRows().sort(function (a, b) { return b.s - a.s; })[0];
       var has = !mine || rows.some(function (r) { return r.u === uid && r.s >= mine.s && r.n === who; });
       var listed = !mine || want.some(function (r) { return r.u === uid; });
       shared = rows; if (state !== 'play') view();
-      if (!has && listed) return push(want).then(function () { shared = want; });
+      if ((!has && listed) || lost) return push(want).then(function () { shared = want; });
     }).catch(function () {});
   }
   function record(score) {
