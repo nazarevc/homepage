@@ -9,6 +9,13 @@
 "https://456xresearch.substack.com/p/spacex-may-buy-250b-of-nvidia-chips": {
 "ts": 1798121974
 },
+"https://agihunt.info/en/p/1a2a7d50d26d3f69defab1eae20": {
+"d": "ZeroHedge claimed GPU rental forwards are \"sliding across the board, even B300s,\" but Silicon Data's Steve Hou pushed back: the rental prices…",
+"i": "https://pbs.twimg.com/media/HaQs304acAESk8q.jpg",
+"s": "AGI Hunt",
+"t": "Silicon Data rebuts \"GPU rental forwards sliding… · AGI Hunt",
+"ts": 1798292369
+},
 "https://crypto.news/polymarket-nvidia-gpu-rental-price-prediction-markets/": {
 "d": "Polymarket launches prediction markets for Nvidia H100, B200 and B300 GPU rental prices through 2028 as institutional demand for AI compute hedging emerges.",
 "i": "https://media.crypto.news/2025/07/crypto-news-Polymarket-option02.webp",
@@ -183,7 +190,7 @@
 "ts": 1798068464
 },
 "https://www.bloomberg.com/news/articles/2026-12-04/coreweave-shows-markets-open-for-chip-debt-deals-if-not-itself": {
-"ts": 1797684143
+"ts": 1798292369
 },
 "https://www.buysellram.com/blog/nvidia-gpu-rental-prices-december-2026/": {
 "d": "Nvidia GPU rental prices fell in parts of the market. See why H100 and B200 benchmarks differ and what cheaper rentals mean for new and used servers.",
@@ -221,10 +228,10 @@
 "ts": 1796181999
 },
 "https://www.forbes.com/sites/jonmarkman/2026/12/04/dont-call-it-a-gpu-glut-while-nvidia-rental-prices-are-rising/": {
-"ts": 1797684143
+"ts": 1798292369
 },
 "https://www.globenewswire.com/news-release/2026/12/03/3415224/0/en/compute-desk-and-perpetuals-technology-partner-to-launch-the-first-compute-futures-market-on-an-eu-regulated-trading-venue.html": {
-"ts": 1797684143
+"ts": 1798292369
 },
 "https://www.kucoin.com/news/flash/coreweave-eyes-4-5b-loan-amid-bankruptcy-odds-rise-to-21": {
 "d": "Bloomberg reported Wednesday that Wall Street banks are preparing to sell $4.5 billion in new CoreWeave debt. Bloomberg said Morgan Stanley and Mitsubishi UFJ F",
