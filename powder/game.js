@@ -122,9 +122,9 @@
   })();
 
   // ================= The course =================
-  var LEN = 3040, FINISH = 2900, STEP = 2, N = LEN / STEP + 1, PAR = 150;
+  var LEN = 3040, FINISH = 2900, STEP = 2, N = LEN / STEP + 1, PAR = 130;
   // [from, slope]: how steep the hill is from this point on (drop per metre).
-  var SLOPES = [[0, 0.17], [150, 0.25], [396, 0.44], [520, 0.2], [800, 0.42], [900, 0.22], [1296, 0.48], [1410, 0.2], [1800, 0.42], [1900, 0.24], [2296, 0.5], [2420, 0.2], [2780, 0.1], [2900, -0.02], [2960, -0.12]];
+  var SLOPES = [[0, 0.3], [150, 0.36], [396, 0.62], [520, 0.3], [800, 0.6], [900, 0.32], [1296, 0.66], [1410, 0.3], [1800, 0.6], [1900, 0.34], [2296, 0.68], [2420, 0.29], [2780, 0.14], [2900, -0.02], [2960, -0.12]];   // 16 to 34 degrees
   // [from, half width of the piste]
   var WIDTHS = [[0, 15], [150, 17], [520, 24], [800, 16], [900, 10], [1290, 20], [1410, 22], [1800, 16], [1900, 19], [2420, 21], [2850, 26]];
   var SECTIONS = [[0, 'Drop In'], [520, 'Candy Cane Park'], [900, 'Icicle Canyon'], [1410, 'Reindeer Glades'], [1900, 'The Rollers'], [2420, 'Lantern Village']];
@@ -501,6 +501,59 @@
     tg.add(new T.Points(lg, new T.PointsMaterial({ size: 0.55, vertexColors: true, fog: false }))); near(tg, FINISH - 500, LEN + 100);
   })();
 
+  // ================= Surprises =================
+  // Nothing here is needed to finish a run. Each one is there to be found.
+  var egg = { got: {}, pen: null, surf: false };
+  try { egg.surf = localStorage.getItem('nz-powder-surf') === '1'; } catch (e) {}
+  // A yeti in the deep snow beside the glades. Ride past his hand.
+  var yeti = new T.Group(), yetiArm = new T.Group(), YS = 1612, YX = cx(YS) + samp(Wd, YS) + 5;
+  (function () {
+    var fur = lam(0xdfe7f1), face = lam(0x6d86a8);
+    part(ballGeo, fur, 0, 1.5, 0, yeti).scale.set(1.0, 1.5, 0.9); part(ballGeo, fur, 0, 3.25, 0, yeti).scale.setScalar(0.62); part(ballGeo, face, 0, 3.2, 0.42, yeti).scale.set(0.36, 0.3, 0.25);
+    part(ballGeo, M.dark, -0.14, 3.3, 0.6, yeti).scale.setScalar(0.06); part(ballGeo, M.dark, 0.14, 3.3, 0.6, yeti).scale.setScalar(0.06);
+    part(ballGeo, fur, -0.5, 0.35, 0.1, yeti).scale.set(0.42, 0.4, 0.55); part(ballGeo, fur, 0.5, 0.35, 0.1, yeti).scale.set(0.42, 0.4, 0.55);
+    part(ballGeo, fur, 1.05, 1.9, 0, yeti).scale.set(0.3, 0.95, 0.3);
+    yetiArm.position.set(-1.0, 2.6, 0); part(ballGeo, fur, 0, 0.8, 0, yetiArm).scale.set(0.3, 0.95, 0.3); part(ballGeo, face, 0, 1.75, 0, yetiArm).scale.setScalar(0.28); yeti.add(yetiArm);
+    yeti.position.set(YX, base(YX, YS) - 0.2, -YS); yeti.rotation.y = -0.9; yeti.scale.setScalar(1.25); near(casts(yeti), YS - 300, YS + 40);
+  })();
+  // One golden present, in the deep snow on the right, just past the second cabin.
+  var GS = 96, GX = cx(GS) + samp(Wd, GS) + 3.5, gold = new T.Group();
+  part(boxGeo, new T.MeshLambertMaterial({ color: 0xf2c14e, emissive: 0x7a5a10 }), 0, 0, 0, gold).scale.setScalar(1.5); part(boxGeo, M.red, 0, 0, 0, gold).scale.set(1.56, 1.56, 0.3); part(boxGeo, M.red, 0, 0, 0, gold).scale.set(0.3, 1.56, 1.56);
+  part(ballGeo, bas(0xffd766, { transparent: true, opacity: 0.16, depthWrite: false }), 0, 0, 0, gold).scale.setScalar(2.4);
+  gold.position.set(GX, base(GX, GS) + 1.7, -GS); near(gold, GS - 120, GS + 30);
+  // A penguin on his belly. He races you down the rollers.
+  var penguin = new T.Group();
+  part(ballGeo, M.dark, 0, 0.32, 0, penguin).scale.set(0.34, 0.3, 0.62); part(ballGeo, M.white, 0, 0.24, 0, penguin).scale.set(0.3, 0.24, 0.56); part(ballGeo, M.dark, 0, 0.5, -0.6, penguin).scale.setScalar(0.22);
+  part(new T.ConeGeometry(0.07, 0.24, 6), M.carrot, 0, 0.47, -0.86, penguin).rotation.x = -Math.PI / 2;
+  part(ballGeo, M.dark, -0.4, 0.3, 0, penguin).scale.set(0.2, 0.05, 0.34); part(ballGeo, M.dark, 0.4, 0.3, 0, penguin).scale.set(0.2, 0.05, 0.34); part(ballGeo, M.carrot, 0, 0.2, 0.62, penguin).scale.set(0.22, 0.05, 0.16);
+  penguin.scale.setScalar(1.5); penguin.visible = false; scene.add(casts(penguin));
+  // A sleigh that crosses the moon now and then, and the odd shooting star.
+  var skySleigh = new T.Group(), star = new T.Mesh(new T.PlaneGeometry(150, 2.5), bas(0xffffff, { fog: false, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide }));
+  (function () {
+    var ink = bas(0x060b16, { fog: false });
+    part(boxGeo, ink, 0, 0, 0, skySleigh).scale.set(26, 9, 1); part(boxGeo, ink, -9, 8, 0, skySleigh).scale.set(7, 9, 1); part(boxGeo, ink, 2, -6, 0, skySleigh).scale.set(34, 1.6, 1);
+    for (var i = 0; i < 4; i++) { var rx = 30 + i * 17, ry = 3 + i * 2.5; part(boxGeo, ink, rx, ry, 0, skySleigh).scale.set(10, 5, 1); part(boxGeo, ink, rx + 6, ry + 5, 0, skySleigh).scale.set(4, 5, 1); part(boxGeo, ink, rx - 3, ry - 5, 0, skySleigh).scale.set(1.3, 6, 1); part(boxGeo, ink, rx + 3, ry - 5, 0, skySleigh).scale.set(1.3, 6, 1); }
+    skySleigh.rotation.z = 0.1; back.add(skySleigh); star.rotation.z = -0.5; back.add(star);
+  })();
+  function surfLook() { deckG.scale.set(egg.surf ? 1.35 : 1, 1, egg.surf ? 1.5 : 1); deckMat.color.setHex(egg.surf ? 0xffe9a8 : 0xffffff); }
+  function eggOnce(key, pts, big, small, fire) {              // each surprise pays once a run
+    if (egg.got[key]) return false; egg.got[key] = 1; score += pts * (santa > 0 ? 2 : 1); toast(big, small, 'gold'); S.santa(); if (fire) for (var i = 0; i < 3; i++) burst(x + (i - 1) * 9, y + 12 + i * 3, -s - 30); return true;
+  }
+  function eggs(dt) {
+    var kmh = sp * 3.6;
+    if (grounded && kmh > 125) eggOnce('fast', 500, 'Faster than Rudolph', Math.round(kmh) + ' km/h');
+    if (Math.abs(s - GS) < 3 && Math.abs(x - GX) < 3 && !egg.got.gold) { eggOnce('gold', 5000, 'The golden present', '+5,000', true); gold.visible = false; }
+    if (Math.abs(s - YS) < 4 && Math.abs(x - YX) < 5 && tumble <= 0) eggOnce('yeti', 2500, 'Yeti high five', '+2,500', true);
+    if (!grounded && !rail && tumble <= 0) for (var i = 0; i < solids.length; i++) { var o = solids[i]; if (o.kind === 'snowman' && !o.hop && Math.abs(o.s - s) < v * dt + 0.6 && Math.abs(o.x - x) < 1.4 && y - o.y > 2.6) { o.hop = 1; addTrick(airTricks, 'hop', 'Snowman Hop', 800); } }
+    // the penguin: he sets off when you reach the rollers, and the first to the big drop wins
+    var P = egg.pen;
+    if (!P && !egg.got.pen && s > 1905 && s < 1940) { P = egg.pen = { s: s + 10, v: Math.min(22, sp), off: -(samp(Wd, s) - 2.5) }; penguin.visible = true; toast('A penguin wants a race', 'First to the North Pole Drop', 'hint'); }
+    if (P) {
+      P.v += (20.3 - P.v) * Math.min(1, dt * 0.6); P.s += P.v * dt; var px = cx(P.s) + P.off; penguin.position.set(px, base(px, P.s), -P.s); penguin.rotation.x = Math.atan((base(px, P.s + 0.6) - base(px, P.s - 0.6)) / 1.2); penguin.rotation.z = Math.sin(clock * 9) * 0.12;
+      if (Math.max(s, P.s) >= 2290) { egg.got.pen = 1; egg.pen = null; if (s >= P.s) { score += 2000; toast('You beat the penguin', '+2,000', 'gold'); S.bank(); } else toast('The penguin wins', 'He has done this before', 'bad'); }
+    } else if (penguin.visible && (penguin.position.z < -s - 300 || -penguin.position.z < s - 40 || state !== 'play')) penguin.visible = false;
+    else if (penguin.visible) { var ps = -penguin.position.z + 21 * dt, px2 = penguin.position.x; penguin.position.set(px2, base(px2, ps), -ps); }
+  }
   // The rider: Santa on a snowboard. He is built from joints, so knees and arms bend with the ride.
   var rider = new T.Group(), spin = new T.Group(), body = new T.Group(), deckG = new T.Group(); scene.add(rider); rider.add(spin); spin.add(body); spin.add(deckG);
   spin.rotation.order = 'YXZ'; spin.scale.setScalar(1.15);
@@ -628,7 +681,7 @@
     x = cx(8); s = 8; y = ground(x, s); v = 0; vx = 0; vy = 0; sp = 0; hd = 0; latA = 0; brk = 0; tuck = 0; landT = 0; crouchS = 0.8; leanS = 0; grounded = true; rail = null; steer = 0; yaw = 0; pitch = 0; airT = 0; airH = 0; tumble = 0; safe = 0;
     meter = 0.25; santa = 0; score = 0; time = 0; chain = []; chainT = 0; airTricks = []; stale = {}; wipes = 0; bestCombo = 0; giftsGot = 0; tricksDone = 0;
     charge = 0; charging = false; grab = false; grabT = 0; grabKind = ''; grindT = 0; gap = null; camY = y; camX = x; fov = 64; shake = 0; doneT = 0; hinted = {};
-    gifts.forEach(function (g) { g.hit = false; }); trkClear(); showChain(); hud();
+    gifts.forEach(function (g) { g.hit = false; }); solids.forEach(function (o) { o.hop = 0; }); egg.got = {}; egg.pen = null; egg.men = 0; penguin.visible = false; gold.visible = true; surfLook(); trkClear(); showChain(); hud();
   }
   function toast(big, small, cls) { var t = el('toast'); t.textContent = big; if (small) { var sm = document.createElement('small'); sm.textContent = small; t.appendChild(sm); } t.className = 'toast show ' + (cls || ''); toastT = cls === 'hint' ? 3.2 : 1.6; }
   var toastT = 0;
@@ -738,11 +791,11 @@
       latA += (sp * turn - latA) * Math.min(1, dt * 10);
       var acc = G * sinA - (sp > 0.3 ? MU * G : 0) - lerp(DRAG, DRAG_TUCK, tuck) * sp * sp - 0.07 * Math.abs(sp * turn) - brk * (4.5 + 0.12 * sp) + (boosting ? 4.2 : 0);
       if (!live) acc -= 5;
-      var deep = Math.abs(x - cx(s)) - samp(Wd, s); if (deep > 1) acc -= Math.min(7, deep * 0.6) * Math.min(1, sp / 8);             // off the piste the snow is deep and slow
+      var deep = Math.abs(x - cx(s)) - samp(Wd, s); if (deep > 1) { acc -= Math.min(9, deep * 0.9) * Math.min(1, sp / 8); hd = clamp(hd - (x > cx(s) ? 1 : -1) * Math.min(1.6, deep * 0.3) * dt, -HD_MAX, HD_MAX); }             // off the piste the snow is deep and slow
       sp = Math.max(0, sp + acc * dt); if (sp < 3.5 && brk < 0.3) sp += (3.5 - sp) * Math.min(1, dt * 2.5);            // he pushes off rather than stand still
       v = sp * ch; vx = sp * (sh + dcx * ch); x += vx * dt;
       var sN = s + v * dt, gN = ground(x, sN), yF = y + vy * dt - 0.5 * G * dt * dt;
-      if (yF > gN + 0.004 && vy > -60) { y = yF; vy -= G * dt; s = sN; takeoff(); }
+      if (yF > gN + 0.004 && vy > -60) { if (deep > 0.5) { vy = Math.min(vy, samp(Sl, s) * -v + 2.5); yF = y + vy * dt; } y = yF; vy -= G * dt; s = sN; if (y > gN) takeoff(); else y = gN; }   // a bank is no ramp: it does not throw him
       else { vy = clamp((gN - y) / dt, -60, 60); y = gN; s = sN; }
       if (live && grounded) {                                 // snow thrown from the edge, to the outside of the turn
         var eg = Math.abs(latA) / G; if (eg > 0.25) puff(x, y + 0.1, -s + 0.6, eg * 2.2, 1.5 + sp * 0.1, -(latA > 0 ? 1 : -1) * (1.5 + sp * 0.14), 1);
@@ -774,7 +827,8 @@
     // stay on the mountain
     var off = x - cx(s), lim = samp(Wd, s) + 15; if (Math.abs(off) > lim) { x = cx(s) + (off > 0 ? lim : -lim); vx = 0; if (grounded) { hd *= 0.5; sp *= 1 - Math.min(1, dt * 2); } }
     // obstacles and presents
-    if (safe <= 0) for (i = 0; i < solids.length; i++) { var o = solids[i]; if (Math.abs(o.s - s) < v * dt + o.r * 0.8 && Math.abs(o.x - x) < o.r + 0.35 && y - o.y < 2.3) { wipeout(o.kind === 'snowman' ? 'Sorry, snowman' : 'Wipeout'); break; } }
+    eggs(dt);
+    if (safe <= 0) for (i = 0; i < solids.length; i++) { var o = solids[i]; if (Math.abs(o.s - s) < v * dt + o.r * 0.8 && Math.abs(o.x - x) < o.r + 0.35 && y - o.y < 2.3) { if (o.kind === 'snowman') egg.men = (egg.men || 0) + 1; wipeout(o.kind === 'snowman' ? (egg.men === 3 ? 'The snowmen will remember this' : 'Sorry, snowman') : 'Wipeout'); break; } }
     for (i = 0; i < gifts.length; i++) { var g = gifts[i]; if (!g.hit && Math.abs(g.s - s) < v * dt + 1.5 && Math.abs(g.x - x) < 1.9 && Math.abs(g.y - y - 1) < 2.4) { g.hit = true; giftsGot++; score += santa > 0 ? 200 : 100; meter = Math.min(1, meter + 0.025); S.gift(); } }
     if (!seen) { hint('a', 20, coarse ? 'Left thumb steers' : 'Arrows steer', coarse ? 'Hold Jump, let go at the lip' : 'Hold Space, let go at the lip'); hint('b', 150, 'In the air', coarse ? 'Stick spins and flips. Hold Grab.' : 'Arrows spin and flip. Hold Z to grab.'); hint('c', 420, 'Chain tricks', 'Land, then jump again fast. The chain multiplies.'); hint('d', 535, 'Candy canes', 'Land on a rail to grind it'); hint('f', 905, 'Icicle Canyon', coarse ? 'Pull the stick down to brake' : 'Down arrow brakes'); hint('e', 830, 'Boost', coarse ? 'Hold Boost when the bar has charge' : 'Hold Shift when the bar has charge'); }
     if (s >= FINISH) finish();
@@ -794,13 +848,13 @@
   }
   function sheet() {
     var bonus = Math.max(0, Math.round((PAR - time) * 250)), total = score + bonus;
-    el('title').textContent = time < 125 ? 'Sleigh fast' : 'Run complete'; el('intro').hidden = true;
+    el('title').textContent = time < 108 ? 'Sleigh fast' : 'Run complete'; el('intro').hidden = true;
     var rows = [['Tricks and presents', fmt(score)], ['Time', mmss(time)], ['Time bonus', '+' + fmt(bonus)], ['Best combo', fmt(bestCombo)], ['Presents', giftsGot + ' of ' + gifts.length], ['Wipeouts', wipes], ['Total', fmt(total)]];
     var sh = el('sheet'); sh.textContent = ''; rows.forEach(function (r) { var d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = r[0]; b.textContent = r[1]; d.appendChild(a); d.appendChild(b); sh.appendChild(d); });
     sh.hidden = false; el('go').textContent = 'Ride again'; el('panel').hidden = false; el('dare').hidden = true; offerShare(total); record(total);
   }
   function start() {
-    audio(); reset(); state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 5; v = 5; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? 'Lantern Village is 2.9 km down' : '', 'gold'); secI = 0;
+    audio(); reset(); state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? 'Lantern Village is 2.9 km down' : '', 'gold'); secI = 0;
   }
   var secI = 0;
 
@@ -866,6 +920,9 @@
     back.position.copy(camera.position); var lz = Math.round((s + 26) / 2) * 2, ly = samp(Hs, lz), lx = Math.round(cx(lz) / 2) * 2; moonLight.target.position.set(lx, ly, -lz); moonLight.position.set(lx + MOON.x * 200, ly + MOON.y * 200, -lz + MOON.z * 200);
     auroras.forEach(function (m, i) { m.material.map.offset.x = clock * 0.008 * (i + 1); m.material.opacity = (santa > 0 ? 0.8 : 0.42) + 0.12 * Math.sin(clock * 0.5 + i * 2); });
     for (var i = 0; i < chunks.length; i++) { var c = chunks[i]; c.o.visible = c.b > s - 50 && c.a < s + 450; }
+    yetiArm.rotation.z = Math.abs(s - YS) < 160 ? 0.5 + Math.sin(clock * 6) * 0.45 : 2.2; gold.rotation.y = clock * 1.4; gold.position.y = base(GX, GS) + 1.7 + Math.sin(clock * 2) * 0.2;
+    var st = (clock % 47) / 47; skySleigh.position.set(-1500 + st * 9 * 1900, 905 + Math.sin(st * 28) * 12, -1880); skySleigh.visible = st < 1 / 9;      // one crossing every 47 seconds
+    var sh = (clock % 13) / 0.7; star.material.opacity = sh < 1 ? Math.sin(sh * Math.PI) * 0.8 : 0; if (sh < 1) { var sn = Math.floor(clock / 13); star.position.set(-900 + (sn * 577) % 1800 - sh * 260, 1250 + (sn * 131) % 400 - sh * 140, -1700); }
     crowd.forEach(function (m, i) { if (m.visible) m.position.y = Math.abs(Math.sin(clock * 7 + i)) * 0.22; });
     for (i = 0; i < gifts.length; i++) { var g = gifts[i]; if (g.s > s - 20 && g.s < s + 420) placeGift(i, clock); } giftMesh.instanceMatrix.needsUpdate = true;
     // particles
@@ -964,6 +1021,13 @@
     });
   }
 
+  // Tap the title five times: Santa swaps the snowboard for a big-wave gun.
+  var titleTaps = 0;
+  el('title').addEventListener('click', function () {
+    if (++titleTaps % 5) return; egg.surf = !egg.surf; try { localStorage.setItem('nz-powder-surf', egg.surf ? '1' : '0'); } catch (e) {} surfLook();
+    toast(egg.surf ? 'Nazar\u00e9 mode' : 'Back on the snowboard', egg.surf ? 'He rides the big-wave board' : '', 'gold');
+  });
+
   // ================= Go =================
   resize(); reset(); state = 'ready'; el('load').style.display = 'none'; el('panel').hidden = false; view(); sync();
   var manual = /[?&]manual/.test(location.search), last = 0;
@@ -975,8 +1039,8 @@
   if (manual) { tick(0.016); draw(); } else requestAnimationFrame(frame);
   window.__game = {
     state: function () { return state; }, start: start, draw: draw, tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) tick(dt); },
-    info: function () { return { x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
-    bot: function (f) { bot = f; }, renderInfo: function () { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }, tilt: tilt, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
+    info: function () { return { pen: egg.pen ? egg.pen.s : 0, got: Object.keys(egg.got).join(','), x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
+    bot: function (f) { bot = f; }, renderInfo: function () { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }, tilt: tilt, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, eggs: { gold: [GS, GX], yeti: [YS, YX] }, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
     goto: function (q, vel) { if (vel) { v = vel; sp = vel; } hd = 0; s = q; x = cx(q); y = ground(x, q); vx = (cx(q + 1) - cx(q - 1)) / 2 * v; vy = (ground(x, q + 0.5) - ground(x, q - 0.5)) * v; grounded = true; rail = null; camY = y; camX = x; trkClear(); }
   };
 })();
