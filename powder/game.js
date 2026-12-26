@@ -30,8 +30,12 @@
     a.concat(b).forEach(function (r) { var id = r.u || 'n:' + r.n, old = bestOf[id]; if (!old || r.s > old.s || (r.s === old.s && r.d < old.d)) bestOf[id] = r; });
     return Object.keys(bestOf).map(function (k) { return bestOf[k]; }).sort(function (x, y) { return y.s - x.s || x.d - y.d; }).slice(0, 20);
   }
-  function pull() { return fetch(STORE + KEY + '?t=' + Date.now()).then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (t) { return valid(JSON.parse(t || '[]')); }); }
+  // 26 Dec 2026: the outside store began to accept writes and keep nothing, which empties a list. Until the
+  // scores move to a store on nazare.io's own account, the games do not read or write it. LIVE turns it back on.
+  var LIVE = false;
+  function pull() { if (!LIVE) return Promise.reject(); return fetch(STORE + KEY + '?t=' + Date.now()).then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (t) { return valid(JSON.parse(t || '[]')); }); }
   function push(rows) {
+    if (!LIVE) return Promise.resolve();
     var lean = rows.map(function (r) { var o = { n: r.n, s: r.s, d: r.d }; if (r.u) o.u = r.u; return o; });
     return fetch(STORE + 'update/?key=' + KEY + '&value=' + encodeURIComponent(JSON.stringify(lean)));
   }
