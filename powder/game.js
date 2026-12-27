@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 46;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 47;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -1272,11 +1272,11 @@
     line('Room ' + net.code.toUpperCase() + (net.open ? '' : ': ' + (net.note || 'not connected')), 'head');
     net.list.forEach(function (p) { line(clean(p.n) + (p.i === net.you ? ' (you)' : '') + (p.i === net.host ? ', host' : ''), p.i === net.you ? 'me' : ''); });
     if (net.res.length) { line('Last race', 'head'); net.res.forEach(function (r, i) { line(ord(i + 1) + '  ' + clean(r.n) + '  ' + mmss(r.time), r.i === net.you ? 'me' : ''); }); }
-    line(net.phase === 'race' ? 'A race is on. The next one starts when all riders are down.' : net.list.length < 2 ? 'Share the link. Up to 4 riders.' : host ? 'All here? Start the race.' : 'The host starts the race.', 'dim');
+    line(net.phase === 'race' ? 'A race is on. The next one starts when all riders are down.' : net.list.length < 2 ? 'Share the link. The race can start when a friend is in the room. Up to 4 riders.' : host ? 'All here? Start the race.' : 'The host starts the race.', 'dim');
     btn('Share the link', function (b) { var url = 'https://nazare.io/powder/?room=' + net.code, d = { title: 'Powder Run', text: 'Race me on Powder Run', url: url };
       if (navigator.share) { navigator.share(d).catch(function () {}); return; } if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { b.textContent = 'Link copied'; }); });
     btn('Leave the room', netLeave);
-    el('go').textContent = host ? (net.phase === 'race' ? 'Start a new race now' : 'Start the race') : net.phase === 'race' ? 'Wait for the race to end' : 'Wait for the host';
+    el('go').textContent = net.list.length < 2 ? 'Wait for a friend to join' : host ? (net.phase === 'race' ? 'Start a new race now' : 'Start the race') : net.phase === 'race' ? 'Wait for the race to end' : 'Wait for the host';
   }
   function place() { var p = 1; RIV.forEach(function (r) { if (r.done || r.s > s) p++; }); return p; }
   var myPlace = 0, PLACE_PTS = [0, 10000, 5000, 2000, 0];
@@ -1594,7 +1594,7 @@
   window.addEventListener('resize', resize);
 
   // ================= Input =================
-  function go() { if (rp) { rpEnd(); return; } if (state === 'play') return; if (net) { if (net.host === net.you && net.open) { if (net.phase !== 'lobby') netSend({ t: 'again' }); netSend({ t: 'go' }); } return; } if (state === 'done' && doneT < 3.2) return; if (circ && state === 'done') { if (circ.done) { circ = null; try { localStorage.removeItem('nz-powder-circuit'); } catch (e) {} location.replace(location.pathname + '?ev=' + mode + '&mt=' + MT); } else circGo(circ.i + 1); return; } if (tilt.on) { tilt.zero = null; tiltAsk().then(function (ok) { if (!ok) { tilt.on = false; tiltLabel('motion access was refused'); } }); } start(); }
+  function go() { if (rp) { rpEnd(); return; } if (state === 'play') return; if (net) { if (net.host === net.you && net.open && net.list.length > 1) { if (net.phase !== 'lobby') netSend({ t: 'again' }); netSend({ t: 'go' }); } return; } if (state === 'done' && doneT < 3.2) return; if (circ && state === 'done') { if (circ.done) { circ = null; try { localStorage.removeItem('nz-powder-circuit'); } catch (e) {} location.replace(location.pathname + '?ev=' + mode + '&mt=' + MT); } else circGo(circ.i + 1); return; } if (tilt.on) { tilt.zero = null; tiltAsk().then(function (ok) { if (!ok) { tilt.on = false; tiltLabel('motion access was refused'); } }); } start(); }
   el('go').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); go(); });
   window.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
