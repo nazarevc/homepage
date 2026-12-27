@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 40;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 41;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -143,6 +143,10 @@
   // The world is built once, so a change of mountain loads the page again.
   var MT = 0; try { if (localStorage.getItem('nz-powder-mt') === '1') MT = 1; } catch (e) {}
   (function (m) { if (m) MT = +m[1]; })(/[?&]mt=([01])/.exec(location.search));
+  // Big Air has its own bare hill: the three big kickers and nothing else. No rocks, trees, rails, rollers or small ramps.
+  // Like the mountain, this is fixed when the world is built, so a change to or from Big Air loads the page again.
+  var EV0 = (/[?&]ev=(race|air|gifts)/.exec(location.search) || [])[1] || ''; if (!EV0) try { EV0 = localStorage.getItem('nz-powder-mode') || ''; } catch (e) {}
+  var AIRW = EV0 === 'air';
   var LEN = 3040, FINISH = 2900, STEP = 2, N = LEN / STEP + 1, PAR = MT ? 118 : 125;
   // [from, slope]: how steep the hill is from this point on (drop per metre).
   var SLOPES = [[0, 0.34], [150, 0.41], [396, 0.71], [520, 0.35], [800, 0.69], [900, 0.37], [1296, 0.76], [1410, 0.35], [1800, 0.69], [1900, 0.39], [2296, 0.78], [2420, 0.33], [2780, 0.15], [2900, -0.02], [2960, -0.12]];   // 19 to 38 degrees
@@ -193,6 +197,7 @@
     // The three big ones. Each sits where the hill falls away, so the landing is long and steep.
     kicker(396, 0, 60, 16, 3.4, 'First Light'); kicker(1296, 0, 60, 18, 4.2, 'Reindeer Leap'); kicker(2296, 0, 60, 20, 5, 'North Pole Drop');
     gaps.push({ s: 396, far: 440, name: 'First Light' }, { s: 1296, far: 1350, name: 'Reindeer Leap' }, { s: 2296, far: 2360, name: 'North Pole Drop' });
+    if (AIRW) return;
     kicker(800, 0, 60, 12, 2.4, 'Park Exit'); kicker(1800, 0, 60, 12, 2.6, 'Glade Drop');
     // Drop In: a warm up.
     kicker(190, -6, 9, 8, 1.5); kicker(270, 7, 9, 8, 1.7); kicker(330, -2, 10, 9, 1.9);
@@ -1063,10 +1068,12 @@
   var boostNow = false;
   // ================= Events and rivals =================
   // Two events on the same mountain. Race: top to bottom against three rivals. Big Air: three tries at the three big gaps.
-  var MODES = ['race', 'air', 'gifts'], mode = 'race'; try { var m0 = localStorage.getItem('nz-powder-mode'); if (MODES.indexOf(m0) >= 0) mode = m0; } catch (e) {}
-  [].forEach.call(document.querySelectorAll('#mts button'), function (b, j) { b.className = j === MT ? 'on' : ''; b.addEventListener('click', function () { if (j === MT || state === 'play' || net) return; try { localStorage.setItem('nz-powder-mt', String(j)); } catch (e) {} location.replace(location.pathname + '?mt=' + j); }); });
-  function setMode(m) {
-    mode = m; useBoard(m); try { localStorage.setItem('nz-powder-mode', m); } catch (e) {}
+  var MODES = ['race', 'air', 'gifts'], mode = MODES.indexOf(EV0) >= 0 ? EV0 : 'race';
+  [].forEach.call(document.querySelectorAll('#mts button'), function (b, j) { b.className = j === MT ? 'on' : ''; b.addEventListener('click', function () { if (j === MT || state === 'play' || net) return; try { localStorage.setItem('nz-powder-mt', String(j)); } catch (e) {} location.replace(location.pathname + '?ev=' + mode + '&mt=' + j); }); });
+  function setMode(m, room) {
+    try { localStorage.setItem('nz-powder-mode', m); } catch (e) {}
+    if ((m === 'air') !== AIRW) { location.replace(location.pathname + '?ev=' + m + '&mt=' + MT + (room ? '&room=' + room : '')); return false; }   // the other hill: load it
+    mode = m; useBoard(m);
     var bs = el('modes'); if (bs) [].forEach.call(bs.children, function (b, j) { b.className = MODES[j] === m ? 'on' : ''; });
     if (el('blurb')) el('blurb').textContent = m === 'race' ? 'Race three rivals down the mountain, 2.9 km. Push them over before they push you. Or make a room and race friends live.' : m === 'gifts' ? 'The mountain to yourself. Collect the presents, chain tricks, fill the boost, beat the clock.' : 'Three huge jumps. Only points count: height and tricks. Land it clean or the jump counts for little.';
     if (state !== 'play') RIV.forEach(function (r) { r.g.visible = false; });
@@ -1139,7 +1146,7 @@
   function netSend(m) { if (net && net.open && net.ws.readyState === 1) try { net.ws.send(JSON.stringify(m)); } catch (e) {} }
   function netName(slot) { var n = 'A rider'; if (net) net.list.forEach(function (p) { if (p.i === slot) n = clean(p.n); }); return n; }
   function netJoin(code) {
-    if (net) netLeave(); if (!window.WebSocket) return; setMode('race');
+    if (net) netLeave(); if (!window.WebSocket) return; if (setMode('race', code) === false) return;
     var ws; try { ws = new WebSocket(ROOM_URL + code + '?n=' + encodeURIComponent(who) + '&r=' + riderI + '&mt=' + MT); } catch (e) { return; }
     var me = net = { ws: ws, code: code, open: false, you: -1, host: -1, phase: 'lobby', list: [], racing: false, count: 1, res: [], note: 'Joining the room' };
     ws.onopen = function () { me.open = true; me.note = ''; netUI(); };
@@ -1151,7 +1158,7 @@
   function netLeave() { if (!net) return; var w = net.ws; netClear(); net = null; try { w.close(); } catch (e) {} netUI(); }
   function netGot(m) {
     if (m.t === 'hi' || m.t === 'room') {
-      if (m.t === 'hi') { net.you = m.you; if (m.mt !== MT) { try { localStorage.setItem('nz-powder-mt', String(m.mt)); } catch (e) {} location.replace(location.pathname + '?mt=' + m.mt + '&room=' + net.code); return; } }
+      if (m.t === 'hi') { net.you = m.you; if (m.mt !== MT) { try { localStorage.setItem('nz-powder-mt', String(m.mt)); } catch (e) {} location.replace(location.pathname + '?ev=race&mt=' + m.mt + '&room=' + net.code); return; } }
       net.host = m.host; net.phase = m.phase; net.list = m.list || [];
       RIV.forEach(function (r) { if (r.net && !net.list.some(function (p) { return p.i === r.net.slot; })) { if (!r.net.gone && state === 'play') toast(r.n + ' left the race', '', 'hint'); r.net.gone = true; } });
       if (m.phase === 'lobby' && net.racing && state !== 'play') { net.racing = false; netClear(); }
