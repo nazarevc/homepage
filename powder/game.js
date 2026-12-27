@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 28;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 29;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -678,10 +678,10 @@
     { n: 'Holly', model: { file: 'holly', k: 1.05, B: [[-0.009, 0.828, 0], [-0.027, 1.44, 0], [-0.009, 0.828, -0.09], [-0.009, 0.522, -0.09], [-0.009, 0.126, -0.09], [-0.009, 0.828, 0.09], [-0.009, 0.522, 0.09], [-0.009, 0.126, 0.09], [0, 1.323, -0.189], [0, 1.323, -0.45], [0, 1.323, -0.702], [0, 1.323, 0.189], [0, 1.323, 0.45], [0, 1.323, 0.702]] }, t: tE, h: hE, k: 1.1, leg: Q.skin, leg2: X.stripe, lr: 0.78, boot: Q.green, fur: Q.white, arm: Q.skin, arm2: Q.red, ar: 0.74, cuff: Q.white, hand: Q.red, shW: 0.19 },
     { n: 'Krampus', t: tK, h: hK, k: 1.22, leg: X.fur, lr: 1.1, boot: Q.dark, fur: X.fur2, arm: X.fur, ar: 1.12, cuff: X.fur2, hand: Q.dark, shW: 0.25 },
     { n: 'Frostwick', t: tW, h: hW, k: 1.12, leg: Q.snow, lr: 1, boot: Q.dark, fur: Q.snow, arm: Q.wood, ar: 0.36, cuff: null, hand: Q.red, shW: 0.22, blob: 1 }
-  ], who = 0, RD = RIDERS[0], DIM0 = { l1: 0.44, l2: 0.44, hipW: 0.1, shX: 0.02, shY: 0.5, shW: 0.21, a1: 0.3, a2: 0.29, nX: 0.03, nY: 0.72, legK: 0.76 }, DM = DIM0, PICK = 2;   // PICK: how many riders the start screen offers
-  try { who = clamp(parseInt(localStorage.getItem('nz-powder-rider'), 10) || 0, 0, PICK - 1); } catch (e) {}
+  ], riderI = 0, RD = RIDERS[0], DIM0 = { l1: 0.44, l2: 0.44, hipW: 0.1, shX: 0.02, shY: 0.5, shW: 0.21, a1: 0.3, a2: 0.29, nX: 0.03, nY: 0.72, legK: 0.76 }, DM = DIM0, PICK = 2;   // PICK: how many riders the start screen offers
+  try { riderI = clamp(parseInt(localStorage.getItem('nz-powder-rider'), 10) || 0, 0, PICK - 1); } catch (e) {}
   function setRider(i) {
-    who = i; RD = RIDERS[i]; var md = !!RD.mesh; RIDERS.forEach(function (r) { r.t.visible = r.h.visible = r === RD && !md; if (r.mesh) r.mesh.visible = r === RD; });
+    riderI = i; RD = RIDERS[i]; var md = !!RD.mesh; RIDERS.forEach(function (r) { r.t.visible = r.h.visible = r === RD && !md; if (r.mesh) r.mesh.visible = r === RD; });
     DM = md ? RD.dim : DIM0; if (!md) DM.shW = RD.shW; head.position.set(DM.nX, DM.nY, 0); spin.scale.setScalar(md && RD.model.k || RD.k); blob.visible = !!RD.blob;
     legs.forEach(function (L) { L.thigh.material = RD.leg; L.shin.material = L.knee.material = RD.leg2 || RD.leg; L.boot.material = RD.boot; L.fur.material = RD.fur; L.thigh.scale.x = L.thigh.scale.z = 0.085 * RD.lr; L.shin.scale.x = L.shin.scale.z = 0.075 * RD.lr; L.knee.scale.setScalar(0.085 * RD.lr); L.thigh.visible = L.shin.visible = L.knee.visible = L.fur.visible = L.boot.visible = !RD.blob; });
     arms.forEach(function (A) { A.up.material = RD.arm; A.fore.material = RD.arm2 || RD.arm; A.cuff.visible = !!RD.cuff; if (RD.cuff) A.cuff.material = RD.cuff; A.hand.material = RD.hand; A.sho.material = RD.arm; A.sho.scale.setScalar(Math.max(0.03, 0.082 * RD.ar)); A.up.scale.x = A.up.scale.z = 0.065 * RD.ar; A.fore.scale.x = A.fore.scale.z = 0.058 * RD.ar; A.cuff.scale.setScalar(0.07 * Math.max(0.8, RD.ar)); });
@@ -721,7 +721,7 @@
       var mesh = new T.SkinnedMesh(g, mat); body.add(mesh); mesh.bind(new T.Skeleton(bones, inv), new T.Matrix4()); mesh.frustumCulled = false; mesh.castShadow = true; mesh.visible = false;
       var l1 = B[2][1] - B[3][1], l2 = B[3][1] - B[4][1];
       r.dim = { l1: l1, l2: l2, hipW: Math.abs(B[2][2]), shX: B[8][0] - B[0][0], shY: B[8][1] - B[0][1], shW: Math.abs(B[8][2]), a1: Math.abs(B[9][2] - B[8][2]), a2: Math.abs(B[10][2] - B[9][2]), nX: B[1][0] - B[0][0], nY: B[1][1] - B[0][1], legK: (l1 + l2) * 0.864 };
-      r.mesh = mesh; r.bones = bones; if (RD === r) setRider(who);
+      r.mesh = mesh; r.bones = bones; if (RD === r) setRider(riderI);
     }).catch(function () {});                                  // no file, or an old phone: the built rider stays
   }
   function setBone(b, at, q) { b.matrix.compose(at, q, ONE); b.matrixWorldNeedsUpdate = true; }
@@ -737,7 +737,7 @@
     }
   }
   RIDERS.forEach(function (r) { if (r.model) loadModel(r); });
-  casts(rider); setRider(who);
+  casts(rider); setRider(riderI);
   var airZ = 0, slowK = 1, slowLeft = 1.4;
   var VIEWS = [{ n: 'Cam: far', z: 1.4 }, { n: 'Cam: normal', z: 1 }, { n: 'Cam: close', z: 0.36 }, { n: 'Cam: eye', z: 0.55, pov: 1 }], camV = 1, zoomS = 1;
   try { camV = clamp(parseInt(localStorage.getItem('nz-powder-view'), 10), 0, 3); if (isNaN(camV)) camV = 1; } catch (e) { camV = 1; }
@@ -906,7 +906,7 @@
   var SIGS = ['Midnight Delivery', 'Tinsel Twister', 'Birch Switch', 'Meltdown'];                  // one per rider: Grab while you hold Boost, in the air
   function endGrab() {
     if (!grab) return; grab = false;
-    if (grabKind.charAt(0) === 'G') { if (grabT >= 0.4) addTrick(airTricks, 'G', SIGS[who] || SIGS[0], 2600 + grabT * 1800); return; }
+    if (grabKind.charAt(0) === 'G') { if (grabT >= 0.4) addTrick(airTricks, 'G', SIGS[riderI] || SIGS[0], 2600 + grabT * 1800); return; }
     if (grabT >= 0.25) { var uber = grabKind.charAt(0) === 'U', k = grabKind.slice(1), d = (uber ? UBERS : GRABS)[k]; addTrick(airTricks, grabKind, d[0], d[1] + grabT * (uber ? 1400 : 600)); }
   }
   function rotTricks() {                                      // spins and flips of this air, counted at the end
@@ -1008,7 +1008,7 @@
       if (high && live) {
         if (Math.abs(inp.sx) > 0.2) yaw += inp.sx * (santa > 0 ? 500 : 430) * dt; else { var ty = Math.round(yaw / 180) * 180; yaw += clamp(ty - yaw, -260 * dt, 260 * dt); }
         if (Math.abs(inp.sy) > 0.45) pitch += (inp.sy > 0 ? 1 : -1) * (santa > 0 ? 440 : 390) * dt; else { var tp = Math.round(pitch / 360) * 360; if (Math.abs(pitch - tp) > 150) tp = pitch > tp ? tp + 360 : tp - 360; pitch += clamp(tp - pitch, -420 * dt, 420 * dt); }
-        if (inp.grab && !grab) { var grabAt = grabAt0; grabAt0 = airT; grab = true; grabT = 0; var k = Math.abs(inp.sy) > 0.5 ? (inp.sy < 0 ? 'u' : 'd') : Math.abs(inp.sx) > 0.5 ? (inp.sx < 0 ? 'l' : 'r') : ''; grabKind = (santa > 0 ? 'U' : 'N') + k; if ((inp.boost || (airT - grabAt < 0.45 && airT > grabAt)) && meter >= 0.25) { meter -= 0.25; grabKind = 'G' + (who === 1 ? '' : 'u'); toast(SIGS[who] || SIGS[0], 'Signature move', 'gold'); } }
+        if (inp.grab && !grab) { var grabAt = grabAt0; grabAt0 = airT; grab = true; grabT = 0; var k = Math.abs(inp.sy) > 0.5 ? (inp.sy < 0 ? 'u' : 'd') : Math.abs(inp.sx) > 0.5 ? (inp.sx < 0 ? 'l' : 'r') : ''; grabKind = (santa > 0 ? 'U' : 'N') + k; if ((inp.boost || (airT - grabAt < 0.45 && airT > grabAt)) && meter >= 0.25) { meter -= 0.25; grabKind = 'G' + (riderI === 1 ? '' : 'u'); toast(SIGS[riderI] || SIGS[0], 'Signature move', 'gold'); } }
         if (grab) { if (inp.grab) grabT += dt; else endGrab(); }
       }
       // onto a rail?
