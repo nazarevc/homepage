@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 45;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 46;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -878,31 +878,43 @@
     finish: function () { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.35, 'triangle', 0.16, 0, AC && AC.currentTime + i * 0.12); }); },
     crowd: function (k) { if (!AC) return; for (var i = 0; i < 5 + k * 9; i++) hiss(0.5 + Math.random() * 0.5, 900 + Math.random() * 900, 0.05 + k * 0.05, AC.currentTime + i * 0.22 * (1 + Math.random() * 0.4), null, 'bandpass'); }   // the crowd at the line: louder and longer for a better place
   };
-  // Music: an original loop, built from notes at run time. 138 beats a minute, eight bars.
-  var nextNote = 0, stepN = 0, SPB = 60 / 138 / 4;
-  // Three sections of eight bars: A, B, A, C. The day mountain plays it three semitones up. A full boost bar adds a high line.
-  var CHA = [[57, 60, 64, 69], [57, 60, 64, 69], [53, 57, 60, 65], [53, 57, 60, 65], [48, 55, 60, 64], [48, 55, 60, 64], [55, 59, 62, 67], [52, 56, 59, 64]];
-  var CHB = [[53, 57, 60, 65], [53, 57, 60, 65], [48, 52, 55, 60], [48, 52, 55, 60], [55, 59, 62, 67], [55, 59, 62, 67], [57, 60, 64, 69], [52, 56, 59, 64]];
-  var CHC = [[50, 53, 57, 62], [50, 53, 57, 62], [57, 60, 64, 69], [57, 60, 64, 69], [53, 57, 60, 65], [53, 57, 60, 65], [55, 59, 62, 67], [55, 59, 62, 67]];
-  var SONG = [CHA, CHB, CHA, CHC], TR = MT ? 3 : 0;
-  var ARP = [0, 2, 1, 3, 2, 1, 3, 2, 0, 3, 1, 2, 3, 1, 2, 3], BASS = [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1];
-  var LEAD = [3, -1, 2, -1, 3, 2, -1, 1, 2, -1, -1, 3, 2, -1, 1, -1];                                  // the tune of section B: chord notes, -1 is a rest
+  // Music: an original boom-bap track, built from notes at run time. 96 beats a minute with a swing, four sections of four bars:
+  // verse, hook, verse with scratches, hook. Drums, a bass riff, horn stabs, record scratches made from filtered noise, and a crowd
+  // that shouts "hey" and "ho", made from two formant filters. Nothing is sampled and no tune or words come from another song.
+  var nextNote = 0, stepN = 0, SPB = 60 / 96 / 4, TR = MT ? 3 : 0;
+  var ROOTS = [40, 40, 43, 45], RIFF = [0, -1, -1, 0, -1, -1, 12, -1, 0, -1, -1, 7, -1, -1, 10, -1], RIFF2 = [0, -1, 0, -1, -1, 12, -1, 10, -1, 7, -1, -1, 0, -1, 3, 5];
+  var KICK = [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0], KICK2 = [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0];
   function hz(m) { return 440 * Math.pow(2, (m + TR - 69) / 12); }
+  function scratch(t, dur, up, vol) {                         // a record pulled under the needle: noise swept through a narrow filter
+    if (!AC) return; var src = AC.createBufferSource(); src.buffer = sfx.noise; var f = AC.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 5;
+    f.frequency.setValueAtTime(up ? 500 : 3200, t); f.frequency.exponentialRampToValueAtTime(up ? 3200 : 500, t + dur);
+    var g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol || 0.5, t + dur * 0.2); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(musicBus); src.start(t, Math.random()); src.stop(t + dur + 0.02);
+  }
+  function shout(t, oh, vol) {                                // a crowd shout: three rough voices through two vowel filters
+    if (!AC) return; var g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol || 0.5, t + 0.02); g.gain.setValueAtTime(vol || 0.5, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3); g.connect(musicBus);
+    var F = oh ? [[520, 480], [900, 820]] : [[620, 420], [1750, 2250]];
+    var fs = F.map(function (q) { var f = AC.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 7; f.frequency.setValueAtTime(q[0], t); f.frequency.linearRampToValueAtTime(q[1], t + 0.22); f.connect(g); return f; });
+    [0, 7, -9].forEach(function (det, i) { var o = AC.createOscillator(); o.type = 'sawtooth'; o.detune.value = det * 6; o.frequency.setValueAtTime((oh ? 175 : 205) * (1 + i * 0.25), t); o.frequency.exponentialRampToValueAtTime((oh ? 150 : 170) * (1 + i * 0.25), t + 0.28); fs.forEach(function (f) { o.connect(f); }); o.start(t); o.stop(t + 0.32); });
+    var n = AC.createBufferSource(); n.buffer = sfx.noise; var ng = AC.createGain(); ng.gain.value = 0.25; n.connect(ng); fs.forEach(function (f) { ng.connect(f); }); n.start(t, Math.random()); n.stop(t + 0.3);
+  }
   function music() {
     if (!AC || muted) return;
     if (nextNote < AC.currentTime - 0.3) nextNote = AC.currentTime + 0.05;
     while (nextNote < AC.currentTime + 0.14) {
-      var st = stepN % 16, bar = Math.floor(stepN / 16) % 8, sec = Math.floor(stepN / 128) % 4, ch = SONG[sec][bar], t = nextNote, hot = state === 'play', full = hot && (meter >= 0.98 || santa > 0 || freeB);
-      var thin = sec === 3 && bar < 4;                                                                // section C opens with no drums
-      if (st % 4 === 0 && !thin) tone(150, 0.14, 'sine', 0.5, 42, t, musicBus);
-      if (st % 8 === 4 && !thin) { hiss(0.13, 1500, 0.3, t, musicBus); tone(190, 0.08, 'triangle', 0.16, 120, t, musicBus); }
-      if (st % 2 === 0 || full) hiss(0.03, 7000, st % 4 === 2 ? 0.13 : 0.06, t, musicBus);
-      if (st % 4 === 2 || st === 15) hiss(0.06, 9000, 0.07, t, musicBus, 'bandpass');                                   // sleigh bells
-      if (BASS[st]) tone(hz(ch[0] - 24 + (st === 13 ? 12 : 0)), SPB * 1.7, 'sawtooth', 0.2, 0, t, musicBus);
-      if (hot || st % 2 === 0) tone(hz(ch[ARP[st]] + 12), SPB * 0.95, 'square', 0.06, 0, t, musicBus);
-      if (hot && st % 8 === 0) { tone(hz(ch[2] + 12), SPB * 7, 'triangle', 0.07, 0, t, musicBus); tone(hz(ch[3] + 12), SPB * 7, 'triangle', 0.05, 0, t, musicBus); }
-      if ((sec === 1 || sec === 3) && LEAD[st] >= 0 && !(thin && st % 4)) tone(hz(ch[LEAD[st]] + 24), SPB * 1.8, 'triangle', 0.09, 0, t, musicBus);
-      if (full) tone(hz(ch[ARP[15 - st]] + 24), SPB * 0.6, 'square', 0.035, 0, t, musicBus);            // the boost bar is full: a bright line on top
+      var st = stepN % 16, bar = Math.floor(stepN / 16) % 4, sec = Math.floor(stepN / 64) % 4, hook = sec === 1 || sec === 3, t = nextNote + (st % 2 ? SPB * 0.28 : 0), hot = state === 'play', full = hot && (meter >= 0.98 || santa > 0 || freeB);
+      var root = ROOTS[bar], fill = bar === 3 && st >= 8;
+      if ((bar % 2 ? KICK2 : KICK)[st]) { tone(120, 0.2, 'sine', 0.7, 38, t, musicBus); hiss(0.02, 3000, 0.12, t, musicBus); }
+      if (st === 4 || st === 12 || (fill && st === 15)) { hiss(0.16, 1400, st === 15 ? 0.2 : 0.42, t, musicBus, 'bandpass'); hiss(0.09, 5000, 0.16, t, musicBus); tone(200, 0.09, 'triangle', 0.22, 130, t, musicBus); }
+      if (st % 2 === 0 || full) hiss(st === 14 ? 0.16 : 0.035, 7500, st % 4 === 2 ? 0.11 : 0.07, t, musicBus);
+      if (st % 4 === 2 && hot) hiss(0.05, 9500, 0.05, t, musicBus, 'bandpass');                                          // a trace of sleigh bell
+      var rf = (sec === 2 ? RIFF2 : RIFF)[st]; if (rf >= 0 && (hot || st % 4 === 0)) { tone(hz(root + rf - 12), SPB * 1.6, 'sawtooth', 0.26, 0, t, musicBus); tone(hz(root + rf - 12), SPB * 1.6, 'sine', 0.3, 0, t, musicBus); }
+      if (hook && hot && (st === 2 || st === 10 || (bar === 1 && st === 13))) [0, 3, 7, 10].forEach(function (iv) { tone(hz(root + 24 + iv), SPB * (st === 13 ? 2.6 : 1.1), 'sawtooth', 0.05, 0, t, musicBus); });   // horn stabs
+      if (hook && hot && bar % 2 === 0 && st === 0) shout(t, false, 0.5);
+      if (hook && hot && bar % 2 === 0 && st === 8) shout(t, true, 0.45);
+      if (hot && ((sec === 2 && bar % 2 === 1 && (st === 6 || st === 7)) || (fill && (st === 8 || st === 9 || st === 11 || st === 13)))) scratch(t, SPB * (st === 13 ? 1.6 : 0.85), st % 2 === 0 || st === 13, 0.5);
+      if (full && st % 4 === 3) tone(hz(root + 36 + (st === 7 ? 7 : st === 15 ? 10 : 0)), SPB * 0.5, 'square', 0.05, 0, t, musicBus);   // the boost bar is full: a bright bell line and busier hats
+      if (full && st === 6) scratch(t, SPB * 0.8, true, 0.3);
       nextNote += SPB; stepN++;
     }
   }
