@@ -31,7 +31,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .prog{position:fixed;left:0;top:0;height:3px;width:0;background:var(--accent);z-index:3}
 .top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));z-index:3;pointer-events:none;font-size:14px;font-feature-settings:"tnum"}
 .top a,.top button{pointer-events:auto;color:var(--ink2);text-decoration:none;background:none;border:0;font:inherit;cursor:pointer}
-.top .l{display:flex;gap:16px}
+.top .l{display:flex;gap:10px;white-space:nowrap;font-size:13px;min-width:0}
+.top .hud{flex:none}
 .hud{text-align:right;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .hud b{display:block;font-weight:700;font-size:24px;line-height:1.1}
 .hud span{color:#c9d3df}
@@ -43,6 +44,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .chain .sum{font-weight:700;font-size:26px;font-feature-settings:"tnum"}
 .chain .sum em{font-style:normal;color:var(--gold)}
 .chain.bank .sum{color:var(--gold)}
+.chain .cbar{width:120px;height:3px;margin:4px auto 0;background:rgba(255,255,255,.16);border-radius:2px;overflow:hidden}
+.chain .cbar i{display:block;height:100%;width:0;background:var(--gold)}
 .chain.lost .sum{color:#e0736c;text-decoration:line-through}
 .toast{position:fixed;left:0;right:0;top:19%;text-align:center;z-index:3;pointer-events:none;font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:clamp(26px,6vw,44px);opacity:0;transition:opacity .25s;text-shadow:0 2px 14px rgba(0,0,0,.6)}
 .toast small{display:block;font-family:Manrope,system-ui,sans-serif;font-size:15px;color:#cfe6fa;margin-top:.25em}
@@ -68,6 +71,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .board li span:first-of-type{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board li.me{color:var(--ink)}
 .board li.me span:last-child{color:var(--accent)}
+.riders{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:.7em 0 .2em}
+.riders button{padding:.45em .8em;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink2);font:inherit;font-size:14px;cursor:pointer}
+.riders button.on{border-color:var(--gold);color:var(--gold)}
 .who{margin-top:.9em;font-size:14px;color:var(--ink2)}
 .who button{margin-left:.5em;padding:.3em .7em;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink2);font:inherit;font-size:13px;cursor:pointer}
 .pads{position:fixed;inset:0;z-index:4;display:none;pointer-events:none}
@@ -87,32 +93,38 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <canvas id="c" aria-label="Powder Run, a snowboard game."></canvas>
 <div class="prog" id="prog"></div>
 <div class="top">
-  <div class="l"><a href="https://nazare.io/" id="back">&larr; nazare.io</a><button id="mute" type="button">Sound on</button></div>
-  <div class="hud"><b id="score">0</b><span id="time">0:00.0</span> &middot; <span id="kmh">0</span> km/h<div class="meter" id="meter"><i></i></div></div>
+  <div class="l"><a href="https://nazare.io/" id="back">&larr; nazare.io</a><button id="mute" type="button">Sound on</button><button id="view" type="button">Cam: normal</button><button id="again" type="button" hidden>Restart</button></div>
+  <div class="hud"><b id="score">0</b><span id="time">0:00.0</span> &middot; <span id="kmh">0</span> km/h<div class="meter" id="meter"><i></i></div><div id="place" style="font-size:13px;margin-top:5px;color:#c9d3df"></div></div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="chain" id="chain"><div class="names" id="cnames"></div><div class="sum" id="csum"></div></div>
+<div class="chain" id="chain"><div class="names" id="cnames"></div><div class="sum" id="csum"></div><div class="cbar"><i id="cbar"></i></div></div>
 <div class="pads" id="pads">
   <div class="stick" id="stick"><i id="knob"></i></div>
   <button id="bBoost">Boost</button><button id="bGrab">Grab</button><button id="bJump">Jump</button>
 </div>
 <div class="panel" id="panel" hidden>
+  <p id="ver" style="font-size:12px;letter-spacing:.08em;margin-bottom:.4em"></p>
   <h1 id="title">Powder Run</h1>
   <p id="dare" hidden style="color:var(--gold,#f2c14e);font-weight:500"></p>
   <div id="intro">
-    <p>Santa took the board out. One mountain, 2.9 km, top to village. Chain tricks, fill the boost, beat the clock.</p>
+    <p id="blurb">Race three rivals down one mountain, 2.9 km, top to village. Chain tricks, fill the boost, beat the clock.</p>
     <div class="keys" id="keys"></div>
   </div>
   <div class="sheet" id="sheet" hidden></div>
+  <div class="riders" id="mts"><button type="button">Night: Lantern Village</button><button type="button">Day: Bluebird Ridge</button></div>
+  <div class="riders" id="modes"><button type="button">Race</button><button type="button">Big Air</button><button type="button">Presents</button></div>
+  <div class="riders" id="riders"><button type="button">Santa</button><button type="button">Holly the elf</button></div>
   <p class="who">You ride as <b id="name"></b><button id="reroll" type="button">Another name</button></p>
   <ol class="board" id="board"></ol>
   <p><button id="share" type="button" hidden style="pointer-events:auto;margin-top:.6em;padding:.5em 1em;border-radius:8px;border:1px solid var(--accent);background:none;color:var(--accent);font:inherit;font-size:14px;cursor:pointer">Share your score</button></p>
   <p><button id="tilt" type="button" hidden style="margin-top:.2em;padding:.45em .9em;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer">Tilt to steer: off</button></p>
+  <p><button id="replay" type="button" hidden style="margin-top:.2em;padding:.45em .9em;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer">Watch replays</button></p>
+  <p><button id="clip" type="button" hidden style="margin-top:.2em;padding:.45em .9em;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer">Make a replay clip to share</button></p>
   <button class="go" id="go" type="button">Drop in</button>
   <p style="margin-top:1em;font-size:13px"><a href="/scores/#powder">All high scores</a> &nbsp;&middot;&nbsp; <a href="/sleigh/" id="other">Play Sleigh Surf</a></p>
 </div>
 <div class="load" id="load">Building the mountain</div>
 <script src="three.min.js"></script>
-<script src="game.js?v=7"></script>
+<script src="game.js?v=30"></script>
 </body>
 </html>
