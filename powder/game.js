@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 33;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 34;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -102,7 +102,7 @@
   setInterval(function () { if (state !== 'play' && !document.hidden) sync(); }, 6000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && state !== 'play') sync(); });
   if (el('riders')) [].forEach.call(el('riders').children, function (b, j) { b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state !== 'play') setRider(j); }); });
-  if (el('again')) el('again').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state === 'play' && time > 1) start(); });
+  if (el('again')) el('again').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state === 'play' && time > 1 && !netRace()) start(); });
   if (el('replay')) el('replay').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state === 'done' && !rp && rpStart(true)) el('panel').hidden = true; });
   el('reroll').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); rename(); view(); sync(); });
 
@@ -885,8 +885,8 @@
     el('score').textContent = fmt(score); el('time').textContent = mmss(time); el('kmh').textContent = Math.round((grounded || rail ? sp : Math.sqrt(v * v + vx * vx)) * 3.6);
     el('meter').firstChild.style.width = Math.round((santa > 0 ? santa / 9 : meter) * 100) + '%'; el('meter').className = 'meter' + (santa > 0 ? ' on' : '');
     el('bGrab').textContent = mode === 'race' && (grounded || rail) ? 'Push' : 'Grab';
-    if (el('again')) el('again').hidden = state !== 'play'; if (el('back')) el('back').hidden = state === 'play';
-    if (el('place')) el('place').textContent = state !== 'play' ? '' : mode === 'air' ? 'Jump ' + Math.min(3, ev.i + 1) + ' of 3' : mode === 'gifts' ? giftsGot + ' presents' : ord(place()) + ' of 4';
+    if (el('again')) el('again').hidden = state !== 'play' || netRace(); if (el('back')) el('back').hidden = state === 'play';
+    if (el('place')) el('place').textContent = state !== 'play' ? '' : mode === 'air' ? 'Jump ' + Math.min(3, ev.i + 1) + ' of 3' : mode === 'gifts' ? giftsGot + ' presents' : ord(place()) + ' of ' + nRacers() + '';
     el('prog').style.width = clamp(s / FINISH * 100, 0, 100) + '%'; el('bBoost').className = (pad.boost ? 'down ' : '') + (meter > 0.05 || santa > 0 ? 'ready' : '');
   }
   var CHAIN_T = 2.6;
@@ -930,7 +930,8 @@
     yaw = 0; pitch = 0;
   }
   function aligned() { return Math.abs(yaw - Math.round(yaw / 180) * 180) < 58 && Math.abs(pitch - Math.round(pitch / 360) * 360) < 78; }
-  function takeoff() { grabAt0 = 99; grounded = false; airT = 0; airH = 0; yaw = 0; pitch = 0; gap = null; for (var i = 0; i < gaps.length; i++) if (Math.abs(s - gaps[i].s) < 6) gap = gaps[i]; }
+  function takeoff() { grabAt0 = 99; grounded = false; airT = 0; airH = 0; yaw = 0; pitch = 0; gap = null; for (var i = 0; i < gaps.length; i++) if (Math.abs(s - gaps[i].s) < 6) gap = gaps[i];
+    if (mode === 'air' && gap && state === 'play') { vy += 7; v *= 1.12; sp = v; } }                // Big Air: the three kickers throw much higher and farther
   function closeAir() {                                       // a clean end to an air: move its tricks into the chain
     endGrab(); rotTricks();
     var kinds = {}; airTricks.forEach(function (t) { var c = t.key.charAt(0); kinds[c === 'S' ? 's' : c === 'B' || c === 'F' ? 'f' : c === 'N' || c === 'U' || c === 'G' ? 'g' : 'o'] = 1; }); var nk = (kinds.s || 0) + (kinds.f || 0) + (kinds.g || 0);
@@ -1042,7 +1043,7 @@
     // obstacles and presents
     eggs(dt);
     if (safe <= 0) for (i = 0; i < solids.length; i++) { var o = solids[i]; if (Math.abs(o.s - s) < v * dt + o.r * 0.8 && Math.abs(o.x - x) < o.r + 0.35 && y - o.y < 2.3) { if (o.kind === 'snowman') egg.men = (egg.men || 0) + 1; wipeout(o.kind === 'snowman' ? (egg.men === 3 ? 'The snowmen will remember this' : 'Sorry, snowman') : 'Wipeout'); break; } }
-    for (i = 0; i < gifts.length; i++) { var g = gifts[i]; if (!g.hit && Math.abs(g.s - s) < v * dt + 1.5 && Math.abs(g.x - x) < 1.9 && Math.abs(g.y - y - 1) < 2.4) { g.hit = true; giftsGot++; score += santa > 0 ? 200 : 100; meter = Math.min(1, meter + 0.025); S.gift(); } }
+    if (mode === 'gifts') for (i = 0; i < gifts.length; i++) { var g = gifts[i]; if (!g.hit && Math.abs(g.s - s) < v * dt + 1.5 && Math.abs(g.x - x) < 1.9 && Math.abs(g.y - y - 1) < 2.4) { g.hit = true; giftsGot++; score += santa > 0 ? 200 : 100; meter = Math.min(1, meter + 0.025); S.gift(); } }
     if (!seen) { hint('a', 20, coarse ? 'Left thumb steers' : 'Arrows steer', coarse ? 'Hold Jump, let go at the lip' : 'Hold Space, let go at the lip'); hint('b', 150, 'In the air', coarse ? 'Stick spins and flips. Hold Grab.' : 'Arrows spin and flip. Hold Z to grab.'); hint('c', 420, 'Chain tricks', 'Land, then jump again fast. The chain multiplies.'); hint('d', 535, 'Candy canes', 'Land on a rail to grind it'); hint('f', 905, 'Icicle Canyon', coarse ? 'Pull the stick down to brake' : 'Down arrow brakes'); hint('e', 830, 'Boost', coarse ? 'Hold Boost when the bar has charge' : 'Hold Shift when the bar has charge'); }
     record0(dt); pushStep(dt);
     if (mode === 'air') airStep(dt);
@@ -1052,11 +1053,11 @@
   // ================= Events and rivals =================
   // Two events on the same mountain. Race: top to bottom against three rivals. Big Air: three tries at the three big gaps.
   var MODES = ['race', 'air', 'gifts'], mode = 'race'; try { var m0 = localStorage.getItem('nz-powder-mode'); if (MODES.indexOf(m0) >= 0) mode = m0; } catch (e) {}
-  [].forEach.call(document.querySelectorAll('#mts button'), function (b, j) { b.className = j === MT ? 'on' : ''; b.addEventListener('click', function () { if (j === MT || state === 'play') return; try { localStorage.setItem('nz-powder-mt', String(j)); } catch (e) {} location.replace(location.pathname + '?mt=' + j); }); });
+  [].forEach.call(document.querySelectorAll('#mts button'), function (b, j) { b.className = j === MT ? 'on' : ''; b.addEventListener('click', function () { if (j === MT || state === 'play' || net) return; try { localStorage.setItem('nz-powder-mt', String(j)); } catch (e) {} location.replace(location.pathname + '?mt=' + j); }); });
   function setMode(m) {
     mode = m; try { localStorage.setItem('nz-powder-mode', m); } catch (e) {}
     var bs = el('modes'); if (bs) [].forEach.call(bs.children, function (b, j) { b.className = MODES[j] === m ? 'on' : ''; });
-    if (el('blurb')) el('blurb').textContent = m === 'race' ? 'Race three rivals down one mountain, 2.9 km, top to village. Push them over before they push you.' : m === 'gifts' ? 'The mountain to yourself. Collect the presents, chain tricks, fill the boost, beat the clock.' : 'Three jumps over the three big gaps. Height and tricks score. Land it clean or the jump counts for little.';
+    if (el('blurb')) el('blurb').textContent = m === 'race' ? 'Race three rivals down the mountain, 2.9 km. Push them over before they push you. Or make a room and race friends live.' : m === 'gifts' ? 'The mountain to yourself. Collect the presents, chain tricks, fill the boost, beat the clock.' : 'Three huge jumps. Only points count: height and tricks. Land it clean or the jump counts for little.';
     if (state !== 'play') RIV.forEach(function (r) { r.g.visible = false; });
   }
   function ord(n) { return n + (['th', 'st', 'nd', 'rd'][n > 3 ? 0 : n]); }
@@ -1073,11 +1074,11 @@
   var RIV = [{ n: 'Krampus', T: 80, A: 5, L: 150, ph: 0.6, o: -3.5, mean: 0.9 }, { n: 'Frostwick', T: 86, A: 6, L: 120, ph: 2.1, o: 3.5, mean: 0.5 }, { n: 'Pip the penguin', T: 92, A: 4, L: 95, ph: 4, o: 7, mean: 0.3 }];
   (function () { var T0 = 0, q; for (q = 8; q < FINISH; q += 2) T0 += 2 / Math.max(8, samp(Vn, q)); RIV.forEach(function (r, i) { r.pace = 91.83 / r.T;                                     // 91.83: the plain ride time of the night mountain, so rivals are as much faster by day as the hill is
     r.g = casts(rivalFig(i)); r.g.visible = false; scene.add(r.g); }); })();
-  if (el('modes')) [].forEach.call(el('modes').children, function (b, j) { b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state !== 'play') setMode(MODES[j]); }); });
+  if (el('modes')) [].forEach.call(el('modes').children, function (b, j) { b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state !== 'play' && !net) setMode(MODES[j]); }); });
   setMode(mode);
   function rivalsReset() { RIV.forEach(function (r, i) { r.s = 9 + i * 2.5; r.v = 11; r.vy = 0; r.push = 0; r.pv = 0; r.down = 0; r.safe = 0; r.wind = 0; r.arm = 0; r.off0 = r.o; r.dOff = 0; r.x = cx(r.s) + r.o; r.y = ground(cx(r.s) + r.o, r.s); r.gy0 = r.y; r.done = 0; r.ahead = true; r.g.visible = mode === 'race'; }); }
   function rivalsStep(dt) {
-    if (mode !== 'race' || dt <= 0) return;
+    if (mode !== 'race' || dt <= 0 || netRace()) return;
     RIV.forEach(function (r, ri) {
       var band = clamp((s - r.s) / 250, -0.1, 0.12), tv = r.s > FINISH + 25 ? 0 : r.down > 0 ? 4 : samp(Vn, r.s) * r.pace * (1 + band);
       r.v += (tv - r.v) * Math.min(1, dt * (r.down > 0 ? 4 : 1.8)); r.s += r.v * dt; if (r.down > 0) r.down -= dt; if (r.safe > 0) r.safe -= dt;
@@ -1101,7 +1102,7 @@
       for (var j = ri + 1; j < RIV.length; j++) { var o = RIV[j]; if (o.down > 0 || r.down > 0 || o.safe > 0 || r.safe > 0 || Math.abs(o.s - r.s) > 2.2 || Math.abs(o.x - rx) > 2.3) continue;
         if (Math.abs(o.s - r.s) < 1.2 && Math.abs(o.x - rx) < 0.85) { rivalDown(r, rx > o.x ? 1 : -1); rivalDown(o, rx > o.x ? -1 : 1); }
         else if (Math.random() < 0.7 * dt) { var hit = Math.random() < r.mean / (r.mean + o.mean) ? o : r, by = hit === r ? o : r; by.arm = 0.35; by.safe = 1.5; rivalDown(hit, hit.x > by.x ? 1 : -1); } }
-      if (state === 'play' && time > 6) { if (r.ahead && s > r.s + 3) { r.ahead = false; toast('You pass ' + r.n, ord(place()) + ' of 4', 'gold'); } else if (!r.ahead && r.s > s + 3) { r.ahead = true; toast(r.n + ' passes you', ord(place()) + ' of 4', 'bad'); } }
+      if (state === 'play' && time > 6) { if (r.ahead && s > r.s + 3) { r.ahead = false; toast('You pass ' + r.n, ord(place()) + ' of ' + nRacers() + '', 'gold'); } else if (!r.ahead && r.s > s + 3) { r.ahead = true; toast(r.n + ' passes you', ord(place()) + ' of ' + nRacers() + '', 'bad'); } }
     });
   }
   function rivalDown(r, sg) { r.down = 1.5; r.safe = 3.5; r.pv = sg * 4; r.wind = 0; if (Math.abs(r.s - s) < 80) puff(r.x, r.y + 0.3, -r.s, 18, 6); }
@@ -1113,7 +1114,81 @@
     if (!edge || mode !== 'race' || !(grounded || rail) || tumble > 0 || pushCd > 0) return;
     var best = null, bd = 1e9; RIV.forEach(function (r) { var d = Math.abs(r.s - s) + Math.abs(r.x - x); if (r.down <= 0 && Math.abs(r.s - s) < 2.6 && Math.abs(r.x - x) < 2.7 && Math.abs(r.y - y) < 1.6 && d < bd) { bd = d; best = r; } });
     pushT = 0.32; pushCd = 0.7; pushSide = best ? (best.x > x ? 1 : -1) : pushSide; S.jump();
-    if (best) { rivalDown(best, best.x > x ? 1 : -1); score += 500; meter = Math.min(1, meter + 0.1); shake = 0.4; S.land(0.5); toast('You push over ' + best.n, '+500', 'gold'); }
+    if (best) { rivalDown(best, best.x > x ? 1 : -1); if (best.net) netSend({ t: 'push', to: best.net.slot }); score += 500; meter = Math.min(1, meter + 0.1); shake = 0.4; S.land(0.5); toast('You push over ' + best.n, '+500', 'gold'); }
+  }
+  // ================= Live rooms =================
+  // Up to four riders race at the same time. Each phone works out its own rider and tells the room where he is, ten times a second.
+  // The other riders are drawn from what they last said, carried forward at their speed, so a late message does not freeze them.
+  // A push is decided by the rider who pushes, a crash by whoever sees it first; the room passes the word and the other rider falls on his own phone.
+  var net = null, netHold = 0, netBeat = 0;
+  var ROOM_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + ((/^localhost$|^127\./.test(location.hostname) && (/[?&]roomhost=([\w.:-]+)/.exec(location.search) || [])[1]) || location.host) + '/api/room/';
+  function netRace() { return !!(net && net.racing); }
+  function nRacers() { return netRace() ? net.count : 4; }
+  function netSend(m) { if (net && net.open && net.ws.readyState === 1) try { net.ws.send(JSON.stringify(m)); } catch (e) {} }
+  function netName(slot) { var n = 'A rider'; if (net) net.list.forEach(function (p) { if (p.i === slot) n = clean(p.n); }); return n; }
+  function netJoin(code) {
+    if (net) netLeave(); if (!window.WebSocket) return; setMode('race');
+    var ws; try { ws = new WebSocket(ROOM_URL + code + '?n=' + encodeURIComponent(who) + '&r=' + riderI + '&mt=' + MT); } catch (e) { return; }
+    var me = net = { ws: ws, code: code, open: false, you: -1, host: -1, phase: 'lobby', list: [], racing: false, count: 1, res: [], note: 'Joining the room' };
+    ws.onopen = function () { me.open = true; me.note = ''; netUI(); };
+    ws.onmessage = function (e) { var m; try { m = JSON.parse(e.data); } catch (x) { return; } if (net === me && m) netGot(m); };
+    ws.onclose = function () { if (net !== me) return; var was = me.open; me.open = false; if (me.racing && state === 'play') { toast('Connection lost', 'You ride on alone', 'bad'); RIV.forEach(function (r) { if (r.net) r.net.gone = true; }); me.dead = true; } else { netClear(); net = null; } netUI(was ? 'The room closed' : 'The room is full or could not be reached'); };
+    netUI();
+  }
+  function netClear() { RIV.forEach(function (r) { if (r.n0) r.n = r.n0; r.net = null; }); }
+  function netLeave() { if (!net) return; var w = net.ws; netClear(); net = null; try { w.close(); } catch (e) {} netUI(); }
+  function netGot(m) {
+    if (m.t === 'hi' || m.t === 'room') {
+      if (m.t === 'hi') { net.you = m.you; if (m.mt !== MT) { try { localStorage.setItem('nz-powder-mt', String(m.mt)); } catch (e) {} location.replace(location.pathname + '?mt=' + m.mt + '&room=' + net.code); return; } }
+      net.host = m.host; net.phase = m.phase; net.list = m.list || [];
+      RIV.forEach(function (r) { if (r.net && !net.list.some(function (p) { return p.i === r.net.slot; })) { if (!r.net.gone && state === 'play') toast(r.n + ' left the race', '', 'hint'); r.net.gone = true; } });
+      if (m.phase === 'lobby' && net.racing && state !== 'play') { net.racing = false; netClear(); }
+      netUI(); return;
+    }
+    if (m.t === 's') { RIV.forEach(function (r) { if (r.net && r.net.slot === m.i) { r.net.d = m.d; r.net.at = clock; if (!r.net.seen) { r.net.seen = true; r.x = m.d[0]; r.s = m.d[1]; r.y = m.d[2]; } } }); return; }
+    if (m.t === 'go') {
+      net.list = m.list || net.list; net.phase = 'race'; net.res = []; net.dead = false; netClear();
+      var others = net.list.filter(function (p) { return p.i !== net.you; }); net.count = others.length + 1;
+      RIV.forEach(function (r, k) { var p = others[k]; r.n0 = r.n0 || r.n; if (p) { r.n = clean(p.n); r.net = { slot: p.i, d: null, at: 0, seen: false, gone: false, fl: 0 }; } });
+      net.racing = true; if (rp) rpEnd(); start(); setWx(0); x = cx(s) + (net.you - 1.5) * 3.4; y = ground(x, s); camY = y; camX = x; grounded = true; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; yaw = 0; pitch = 0; safe = 3; netHold = (m.wait || 4000) / 1000; netUI(); return;
+    }
+    if ((m.t === 'push' || m.t === 'crash') && state === 'play' && netHold <= 0 && safe <= 0 && tumble <= 0) { wipeout(m.t === 'push' ? netName(m.from) + ' pushes you over' : 'You and ' + netName(m.from) + ' crash'); return; }
+    if (m.t === 'res') { net.res = m.list || []; var last = net.res[net.res.length - 1]; if (state === 'play' && last && last.i !== net.you) toast(clean(last.n) + ' finishes', mmss(last.time), 'hint'); netUI(); }
+  }
+  // The other riders, every frame, in real time.
+  function netStep(dt) {
+    if (!netRace() || dt <= 0) return;
+    netBeat -= dt; if (netBeat <= 0 && (state === 'play' || state === 'done')) { netBeat = 0.1; netSend({ t: 's', d: [Math.round(x * 100) / 100, Math.round(s * 100) / 100, Math.round(y * 100) / 100, Math.round(v * 10) / 10, Math.round(vx * 10) / 10, Math.round(vy * 10) / 10, Math.round(yaw), (tumble > 0 ? 1 : 0) + (state === 'done' ? 2 : 0) + (grounded || rail ? 0 : 4)] }); }
+    RIV.forEach(function (r) {
+      var n = r.net; if (!n || n.gone || !n.d) { r.g.visible = false; if (!n || n.gone) { r.s = -999; r.done = 0; } return; }
+      var d = n.d, age = Math.min(0.6, clock - n.at), air = d[7] & 4, k = Math.min(1, dt * 9);
+      var ts = d[1] + d[3] * age, tx = d[0] + d[4] * age, ty = air ? Math.max(ground(tx, ts), d[2] + d[5] * age - 0.5 * G * age * age) : ground(tx, ts);
+      r.s += (ts - r.s) * k; r.x += (tx - r.x) * k; r.y += (ty - r.y) * Math.min(1, dt * 14); r.v = d[3];
+      if (r.down > 0) r.down -= dt; if (r.safe > 0) r.safe -= dt; var fallen = r.down > 0 || (d[7] & 1);
+      r.g.visible = Math.abs(r.s - s) < 260; r.g.position.set(r.x, r.y + (fallen ? Math.abs(Math.sin(clock * 8)) * 0.5 : 0), -r.s);
+      if (fallen) r.g.rotation.set(clock * 12, clock * 7, 0); else r.g.rotation.set(air ? r.g.rotation.x * 0.96 : Math.atan((ground(r.x, r.s + 0.6) - ground(r.x, r.s - 0.6)) / 1.2), -Math.atan2(d[4] - bendAt(r.x, r.s) * d[3], Math.max(4, d[3])) + d[6] * Math.PI / 180, 0);
+      if (!r.done && ((d[7] & 2) || r.s >= FINISH)) r.done = time || 0.01;
+      if (state !== 'play' || netHold > 0) return;
+      // a crash, body on body: both go down. I fall here, and the room tells the other rider to fall on his phone.
+      if (!fallen && r.safe <= 0 && safe <= 0 && tumble <= 0 && Math.abs(r.s - s) < 1.2 && Math.abs(r.x - x) < 0.85 && Math.abs(r.y - y) < 1.4) { rivalDown(r, x > r.x ? -1 : 1); netSend({ t: 'crash', to: n.slot }); wipeout('You and ' + r.n + ' crash'); }
+      if (time > 6) { if (r.ahead && s > r.s + 3) { r.ahead = false; toast('You pass ' + r.n, ord(place()) + ' of ' + nRacers(), 'gold'); } else if (!r.ahead && r.s > s + 3) { r.ahead = true; toast(r.n + ' passes you', ord(place()) + ' of ' + nRacers(), 'bad'); } }
+    });
+  }
+  // The room box on the start screen.
+  function netUI(note) {
+    var box = el('room'); if (!box) return; box.textContent = '';
+    function line(t, c) { var d = document.createElement('div'); d.textContent = t; if (c) d.className = c; box.appendChild(d); return d; }
+    function btn(t, f) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); f(b); }); box.appendChild(b); return b; }
+    if (!net) { if (note) line(note, 'dim'); btn('Race friends live: make a room', function () { var c = '', A = 'abcdefghjkmnpqrstuvwxyz23456789'; for (var i = 0; i < 5; i++) c += A.charAt(Math.floor(Math.random() * A.length)); netJoin(c); }); el('go').textContent = state === 'done' ? 'Ride again' : 'Drop in'; return; }
+    var host = net.host === net.you;
+    line('Room ' + net.code.toUpperCase() + (net.open ? '' : ': ' + (net.note || 'not connected')), 'head');
+    net.list.forEach(function (p) { line(clean(p.n) + (p.i === net.you ? ' (you)' : '') + (p.i === net.host ? ', host' : ''), p.i === net.you ? 'me' : ''); });
+    if (net.res.length) { line('Last race', 'head'); net.res.forEach(function (r, i) { line(ord(i + 1) + '  ' + clean(r.n) + '  ' + mmss(r.time), r.i === net.you ? 'me' : ''); }); }
+    line(net.phase === 'race' ? 'A race is on. The next one starts when all riders are down.' : net.list.length < 2 ? 'Share the link. Up to 4 riders.' : host ? 'All here? Start the race.' : 'The host starts the race.', 'dim');
+    btn('Share the link', function (b) { var url = 'https://nazare.io/powder/?room=' + net.code, d = { title: 'Powder Run', text: 'Race me on Powder Run', url: url };
+      if (navigator.share) { navigator.share(d).catch(function () {}); return; } if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { b.textContent = 'Link copied'; }); });
+    btn('Leave the room', netLeave);
+    el('go').textContent = net.phase === 'race' ? 'Wait for the race to end' : host ? 'Start the race' : 'Wait for the host';
   }
   function place() { var p = 1; RIV.forEach(function (r) { if (r.done || r.s > s) p++; }); return p; }
   var myPlace = 0, PLACE_PTS = [0, 10000, 5000, 2000, 0];
@@ -1125,23 +1200,29 @@
   part(new T.BoxGeometry(0.3, 0.04, 1.3), ghostMat, 0, 0.04, 0, ghostFig); part(new T.CylinderGeometry(0.2, 0.26, 0.95, 10), ghostMat, 0.03, 0.75, 0, ghostFig).rotation.z = -0.25; part(new T.SphereGeometry(0.2, 12, 8), ghostMat, 0.16, 1.42, 0, ghostFig);
   ghostFig.scale.setScalar(1.15); ghostFig.visible = false; scene.add(ghostFig);
   // Map, top left: the course from above, top to village, with a dot for each racer. You are the gold dot.
-  var ghostS = -1, mapC = el('map'), mapG = mapC && mapC.getContext('2d'), mapBase = null, mapN = 0, MAPCOL = ['#e0564c', '#9fd6ff', '#f2a03a'];
-  function mapXY(q, off) { return [27 + (cx(q) + (off || 0)) * 0.42, 6 + q / FINISH * 148]; }
+  var ghostS = -1, mapC = el('map'), mapG = mapC && mapC.getContext('2d'), mapN = 0, MAPCOL = ['#e0564c', '#9fd6ff', '#f2a03a'];
+  // The map shows the stretch of the course the racers are on. It zooms out only as far as it must to hold them all.
+  var mapA = 0, mapB = 600;
   function mapDraw() {
-    if (!mapG) return; var on = state === 'play' && mode !== 'air'; mapC.hidden = !on; if (!on || mapN++ % 4) return;
-    var g = mapG, k = mapC.width / 54, q, a;
-    if (!mapBase) { mapBase = document.createElement('canvas'); mapBase.width = mapC.width; mapBase.height = mapC.height; var b = mapBase.getContext('2d'); b.scale(k, k);
-      b.fillStyle = 'rgba(8,14,26,.45)'; b.beginPath(); b.rect(0, 0, 54, 160); b.fill();
-      b.lineCap = b.lineJoin = 'round'; b.strokeStyle = 'rgba(255,255,255,.85)'; b.lineWidth = 3.2; b.beginPath(); for (q = 0; q <= FINISH; q += 20) { a = mapXY(q); if (q) b.lineTo(a[0], a[1]); else b.moveTo(a[0], a[1]); } b.stroke();
-      b.fillStyle = '#4d9fe6'; gaps.forEach(function (gp) { a = mapXY(gp.s); b.fillRect(a[0] - 4, a[1] - 0.8, 8, 1.6); });
-      b.fillStyle = '#e8c56a'; a = mapXY(FINISH); b.fillRect(a[0] - 6, a[1] - 1, 12, 2); }
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, mapC.width, mapC.height); g.drawImage(mapBase, 0, 0); g.scale(k, k);
-    function dot(q, off, col, r) { var a = mapXY(clamp(q, 0, FINISH), off); g.fillStyle = col; g.beginPath(); g.arc(a[0], a[1], r, 0, 6.2832); g.fill(); g.strokeStyle = 'rgba(5,10,20,.8)'; g.lineWidth = 0.8; g.stroke(); }
-    if (mode === 'race') { if (ghost && ghostS >= 0 && ghostFig.visible !== undefined && time > 1.5) dot(ghostS, 0, 'rgba(255,255,255,.55)', 2.2); RIV.forEach(function (r, i) { dot(r.s, r.x - cx(r.s), r.down > 0 ? '#777' : MAPCOL[i], 2.6); }); }
-    dot(s, x - cx(s), '#e8c56a', 3.4);
+    if (!mapG) return; var on = state === 'play' && mode !== 'air'; mapC.hidden = !on; if (!on || mapN++ % 3) return;
+    var g = mapG, k = mapC.width / 54, q, lo = s, hi = s, race = mode === 'race';
+    if (race) RIV.forEach(function (r) { if (r.s >= 0 && !r.done) { lo = Math.min(lo, r.s); hi = Math.max(hi, r.s); } });
+    lo -= 90; hi += 150; if (hi - lo < 420) { var mid = (lo + hi) / 2 + 40; lo = mid - 210; hi = mid + 210; }
+    mapA += (lo - mapA) * 0.12; mapB += (hi - mapB) * 0.12;
+    var span = mapB - mapA, ys = 148 / span, xs = clamp(ys * 1.6, 0.3, 0.75), x0 = cx(clamp((mapA + mapB) / 2, 0, FINISH));
+    function X(px) { return 27 + (px - x0) * xs; } function Y(q) { return 6 + (q - mapA) * ys; }
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, 54, 160); g.fillStyle = 'rgba(8,14,26,.5)'; g.fillRect(0, 0, 54, 160);
+    g.save(); g.beginPath(); g.rect(0, 0, 54, 160); g.clip(); g.lineCap = g.lineJoin = 'round';
+    var q0 = Math.max(0, Math.floor(mapA / 10) * 10), q1 = Math.min(FINISH, mapB + 10);
+    [['rgba(255,255,255,.3)', 2], ['rgba(255,255,255,.9)', 0]].forEach(function (pass) { g.strokeStyle = pass[0]; g.lineWidth = pass[1] ? Math.max(3, 2 * samp(Wd, clamp(s, 0, FINISH)) * xs) : 1.2; g.beginPath(); for (q = q0; q <= q1; q += 10) { if (q === q0) g.moveTo(X(cx(q)), Y(q)); else g.lineTo(X(cx(q)), Y(q)); } g.stroke(); });
+    g.fillStyle = '#4d9fe6'; gaps.forEach(function (gp) { if (gp.s > mapA && gp.s < mapB) g.fillRect(X(cx(gp.s)) - 6, Y(gp.s) - 1, 12, 2); });
+    if (FINISH < mapB) { g.fillStyle = '#e8c56a'; g.fillRect(X(cx(FINISH)) - 9, Y(FINISH) - 1, 18, 2); }
+    function dot(q, px, col, r) { g.fillStyle = col; g.beginPath(); g.arc(clamp(X(px), 3, 51), Y(clamp(q, mapA, mapB)), r, 0, 6.2832); g.fill(); g.strokeStyle = 'rgba(5,10,20,.8)'; g.lineWidth = 0.8; g.stroke(); }
+    if (race) { if (ghost && ghostS >= 0 && time > 1.5) dot(ghostS, cx(clamp(ghostS, 0, FINISH)), 'rgba(255,255,255,.55)', 2.4); RIV.forEach(function (r, i) { if (r.s >= 0) dot(Math.min(r.s, FINISH), r.x, r.down > 0 ? '#777' : MAPCOL[i], 3); }); }
+    dot(s, x, '#e8c56a', 3.6); g.restore();
   }
   function ghostStep() {
-    ghostS = -1; if (mode !== 'race') { ghostFig.visible = false; return; }
+    ghostS = -1; if (mode !== 'race' || netRace()) { ghostFig.visible = false; return; }
     if (state === 'play' && time >= ghostRec.length / 3 * 0.1) ghostRec.push(Math.round(x * 10), Math.round(y * 10), Math.round(s * 10));
     if (!ghost || state !== 'play') { ghostFig.visible = false; return; }
     var f = time / 0.1, i = Math.min(f | 0, ghost.p.length / 3 - 2), k = Math.min(1, f - i), p = ghost.p, a = i * 3;
@@ -1155,13 +1236,14 @@
   // Big Air
   var ev = { i: 0, s0: 0, h: 0, wait: 0, res: [] };
   function airPlace() {
-    var g = gaps[ev.i]; s = g.s - 170; x = cx(s); y = ground(x, s); v = sp = 20; hd = 0; vx = (cx(s + 1) - cx(s - 1)) / 2 * v; vy = 0; grounded = true; rail = null; yaw = 0; pitch = 0; tumble = 0; safe = 1.5; camY = y; camX = x; trkClear(); lastNI = -1;
+    var g = gaps[ev.i]; s = g.s - (ev.i === 2 ? 60 : 170); x = cx(s); y = ground(x, s); v = sp = 34; hd = 0; vx = (cx(s + 1) - cx(s - 1)) / 2 * v; vy = 0; grounded = true; rail = null; yaw = 0; pitch = 0; tumble = 0; safe = 1.5; camY = y; camX = x; trkClear(); lastNI = -1;
     ev.s0 = score; ev.h = 0; ev.wait = 0; meter = 1; toast('Jump ' + (ev.i + 1) + ' of 3', g.name, 'gold');
   }
   function airStep(dt) {
     var g = gaps[ev.i]; if (s > g.s - 5 && !grounded) ev.h = Math.max(ev.h, y - ground(x, s));
-    var over = s > g.s + 12 && grounded && tumble <= 0 && !chain.length && !airTricks.length; ev.wait = over ? ev.wait + dt : 0;
-    if (ev.wait > 0.7 || s > g.far + 160) {
+    var over = s > g.s + 12 && (grounded || rail) && tumble <= 0 && !airTricks.length; ev.wait = over ? ev.wait + dt : 0;
+    if (ev.wait > 0.7 || s > g.far + 420) {
+      if (rail) { addGrind(); rail = null; } if (tumble <= 0) bank(); chain = []; airTricks = []; showChain();
       var pts = score - ev.s0 + Math.round(ev.h * 150); score = ev.s0 + pts; ev.res.push({ n: g.name, p: pts, h: ev.h });
       ev.i++; if (ev.i >= 3) finish(); else { airPlace(); toast(g.name + ': ' + fmt(pts), 'Jump ' + (ev.i + 1) + ' of 3 is next: ' + gaps[ev.i].name, 'gold'); }
     }
@@ -1192,10 +1274,10 @@
     if (clipDue) cut();
     if (!grounded && !rail) { endGrab(); if (aligned()) { rotTricks(); chain = chain.concat(airTricks); } airTricks = []; }
     if (rail) { addGrind(); rail = null; } bank();
-    myPlace = mode === 'race' ? place() : 0; if (myPlace) { score += PLACE_PTS[myPlace]; ghostSave(); } ghostFig.visible = false;
+    myPlace = mode === 'race' ? place() : 0; if (myPlace) { score += PLACE_PTS[myPlace]; if (netRace()) netSend({ t: 'fin', time: time, score: score }); else ghostSave(); } ghostFig.visible = false;
     if (mapC) mapC.hidden = true;
     state = 'done'; doneT = 0; S.finish(); seen = true; try { localStorage.setItem('nz-powder-seen', '1'); } catch (e) {}
-    el('pads').className = 'pads'; toast(mode === 'air' ? 'Big Air done' : myPlace === 1 ? 'You win' : 'Finish', mode === 'air' ? fmt(score) + ' points' : (myPlace ? ord(myPlace) + ' of 4, ' : '') + mmss(time), 'gold');
+    el('pads').className = 'pads'; toast(mode === 'air' ? 'Big Air done' : myPlace === 1 ? 'You win' : 'Finish', mode === 'air' ? fmt(score) + ' points' : (myPlace ? ord(myPlace) + ' of ' + nRacers() + ', ' : '') + mmss(time), 'gold');
   }
   function coast(dt) {                                        // after the line: slow down, fireworks, then the score sheet
     doneT += dt; v += (0 - v) * Math.min(1, dt * 1.2); sp = v; vx = 0; brk = grounded ? Math.min(1, v / 8) : 0; tuck = 0; latA = 0; hd *= 0.9; steer *= 0.9; boostNow = false;
@@ -1207,12 +1289,12 @@
     var air = mode === 'air', bonus = air ? 0 : Math.max(0, Math.round((PAR - time) * 250)), total = score + bonus, rows;
     el('title').textContent = air ? 'Big Air' : myPlace === 1 ? 'You win' : time < 104 ? 'Sleigh fast' : 'Run complete'; el('intro').hidden = true;
     if (air) { rows = ev.res.map(function (r) { return [r.n + ', ' + Math.round(r.h) + ' m high', fmt(r.p)]; }); var ab = 0; try { ab = +localStorage.getItem(AKEY) || 0; if (total > ab) localStorage.setItem(AKEY, String(total)); } catch (e) {} rows.push(['Your best Big Air', fmt(Math.max(ab, total))], ['Total', fmt(total)]); }
-    else rows = (myPlace ? [['Place', ord(myPlace) + ' of 4' + (PLACE_PTS[myPlace] ? ', +' + fmt(PLACE_PTS[myPlace]) : '')], ['Tricks, presents and place', fmt(score)], ['Time', mmss(time) + (ghostNew ? ', your best' : '')], ['Your best time', ghost ? mmss(ghost.t) : mmss(time)]] : [['Tricks and presents', fmt(score)], ['Time', mmss(time)]]).concat([['Time bonus', '+' + fmt(bonus)], ['Best combo', fmt(bestCombo)], ['Presents', giftsGot + ' of ' + gifts.length], ['Wipeouts', wipes], ['Total', fmt(total)]]);
+    else rows = (myPlace ? [['Place', ord(myPlace) + ' of ' + nRacers() + '' + (PLACE_PTS[myPlace] ? ', +' + fmt(PLACE_PTS[myPlace]) : '')], ['Tricks and place', fmt(score)], ['Time', mmss(time) + (ghostNew ? ', your best' : '')], ['Your best time', ghost ? mmss(ghost.t) : mmss(time)]] : [['Tricks and presents', fmt(score)], ['Time', mmss(time)]]).concat([['Time bonus', '+' + fmt(bonus)], ['Best combo', fmt(bestCombo)], ['Presents', giftsGot + ' of ' + gifts.length], ['Wipeouts', wipes], ['Total', fmt(total)]]).filter(function (r) { return mode === 'gifts' || r[0] !== 'Presents'; });
     var sh = el('sheet'); sh.textContent = ''; rows.forEach(function (r) { var d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = r[0]; b.textContent = r[1]; d.appendChild(a); d.appendChild(b); sh.appendChild(d); });
-    sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; filmTotal = total; filmFile = null; if (el('clip')) { el('clip').hidden = !filmOK(); el('clip').textContent = 'Make a replay clip to share'; } el('go').textContent = 'Ride again'; el('panel').hidden = false; el('dare').hidden = true; offerShare(total); if (!air) record(total);
+    sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; filmTotal = total; filmFile = null; if (el('clip')) { el('clip').hidden = !filmOK(); el('clip').textContent = 'Make a replay clip to share'; } el('go').textContent = 'Ride again'; el('panel').hidden = false; if (net) { if (net.dead) { netClear(); net = null; } netUI(); } el('dare').hidden = true; offerShare(total); if (!air) record(total);
   }
   function start() {
-    audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [] }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
+    audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [] }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
   }
   var secI = 0;
 
@@ -1306,7 +1388,7 @@
     var st = (clock % 47) / 47; skySleigh.position.set(-1500 + st * 9 * 1900, 905 + Math.sin(st * 28) * 12, -1880); skySleigh.visible = st < 1 / 9 && !MT;      // one crossing every 47 seconds
     var sh = (clock % 13) / 0.7; star.material.opacity = sh < 1 && !MT ? Math.sin(sh * Math.PI) * 0.8 : 0; if (sh < 1) { var sn = Math.floor(clock / 13); star.position.set(-900 + (sn * 577) % 1800 - sh * 260, 1250 + (sn * 131) % 400 - sh * 140, -1700); }
     crowd.forEach(function (m, i) { if (m.visible) m.position.y = Math.abs(Math.sin(clock * 7 + i)) * 0.22; });
-    for (i = 0; i < gifts.length; i++) { var g = gifts[i]; if (g.s > s - 20 && g.s < s + 420) placeGift(i, clock); } giftMesh.instanceMatrix.needsUpdate = true;
+    giftMesh.visible = mode === 'gifts'; if (giftMesh.visible) { for (i = 0; i < gifts.length; i++) { var g = gifts[i]; if (g.s > s - 20 && g.s < s + 420) placeGift(i, clock); } giftMesh.instanceMatrix.needsUpdate = true; }   // presents are in the Presents event only
     // particles
     var f = flakes.p, fsp = state === 'play' ? v : 4;
     for (i = 0; i < flakes.n; i++) { var j = i * 3; f[j + 1] -= (2.4 + (i % 5) * 0.6) * dt; f[j + 2] += fsp * 0.8 * dt; f[j] += Math.sin(i + clock) * dt; if (f[j + 1] < -8) f[j + 1] += 30; if (f[j + 2] > 6) f[j + 2] -= 96; }
@@ -1331,8 +1413,9 @@
       var huge = !grounded && !rail && tumble <= 0 && y - ground(x, s) > 5.5 && slowLeft > 0;
       if (grounded || rail) slowLeft = 1.4; else if (huge) slowLeft -= dt;
       slowK += ((huge ? 0.4 : 1) - slowK) * Math.min(1, dt * (huge ? 5 : 3.5));
-      var dtp = dt * slowK; play(dtp); time += dt - dtp; rivalsStep(dtp); ghostStep(); mapDraw(); if (state === 'play' && mode !== 'air') { while (secI + 1 < SECTIONS.length && s > SECTIONS[secI + 1][0]) { secI++; toast(SECTIONS[secI][1], '', 'gold'); } } }
-    else if (state === 'done') { if (rp) rpStep(dt); else { coast(dt); rivalsStep(dt); } }
+      if (netHold > 0) { var n0 = Math.ceil(netHold); netHold -= dt; var n1 = Math.ceil(netHold); if (n1 !== n0 || toastT <= 0) toast(netHold > 0 ? String(n1) : 'Go', netHold > 0 ? 'Get ready' : '', 'gold'); if (netHold > 0) { netStep(dt); mapDraw(); } }
+      if (netHold <= 0) { var dtp = dt * slowK; play(dtp); time += dt - dtp; rivalsStep(dtp); netStep(dt); ghostStep(); mapDraw(); if (state === 'play' && mode !== 'air') { while (secI + 1 < SECTIONS.length && s > SECTIONS[secI + 1][0]) { secI++; toast(SECTIONS[secI][1], '', 'gold'); } } } }
+    else if (state === 'done') { if (rp) rpStep(dt); else { coast(dt); rivalsStep(dt); netStep(dt); } }
     else { x = cx(8); s = 8; y = ground(x, s); steer = Math.sin(clock) * 0.2; }
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) el('toast').className = 'toast'; }
     if (lastBank && clock - lastBank > 1.6 && !chain.length && !airTricks.length) { lastBank = 0; showChain(); }
@@ -1375,7 +1458,7 @@
   window.addEventListener('resize', resize);
 
   // ================= Input =================
-  function go() { if (rp) { rpEnd(); return; } if (state === 'play') return; if (state === 'done' && doneT < 3.2) return; if (tilt.on) { tilt.zero = null; tiltAsk().then(function (ok) { if (!ok) { tilt.on = false; tiltLabel('motion access was refused'); } }); } start(); }
+  function go() { if (rp) { rpEnd(); return; } if (state === 'play') return; if (net) { if (net.host === net.you && net.phase === 'lobby' && net.open) netSend({ t: 'go' }); return; } if (state === 'done' && doneT < 3.2) return; if (tilt.on) { tilt.zero = null; tiltAsk().then(function (ok) { if (!ok) { tilt.on = false; tiltLabel('motion access was refused'); } }); } start(); }
   el('go').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); go(); });
   window.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1460,12 +1543,13 @@
     var raw = (now - last) / 1000 || 0.016, dt = Math.min(0.05, raw); last = now; tick(dt); draw(); requestAnimationFrame(frame);
     if (moonLight.castShadow && state === 'play' && raw < 0.2) { slowT += raw; if (++slowN === 150) { if (slowT / slowN > 1 / 40) moonLight.castShadow = false; slowN = 0; slowT = 0; } }   // under 40 frames a second: ride without shadows
   }
+  netUI(); (function (m) { if (m) netJoin(m[1].toLowerCase()); })(/[?&]room=([a-zA-Z0-9]{4,8})/.exec(location.search));
   if (manual) { tick(0.016); draw(); } else requestAnimationFrame(frame);
   window.__game = {
     state: function () { return state; }, start: start, draw: draw, tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) tick(dt); },
     info: function () { return { lane: lastNI, pen: egg.pen ? egg.pen.s : 0, got: Object.keys(egg.got).join(','), x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
     glance: function () { glance = 1.6; }, close: function (dx, dy, dz, fov) { camera.position.set(x + dx, y + dy, -s + dz); camera.lookAt(x, y + 1.15, -s); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } draw(); },
-    rider: function (i) { setRider(i); }, film: function () { return [film ? film.cv.toDataURL('image/jpeg', 0.8) : '', filmFile ? filmFile.size : 0, filmFile ? filmFile.type : '']; }, rivXY: function () { return RIV.map(function (r) { return [r.x, r.s, r.down]; }); }, weather: function (i) { setWx(i); }, ghost: function () { return ghost ? [ghost.t, ghost.p.length / 3, ghostFig.visible] : null; }, mode: function (m) { setMode(m); }, riv: function () { return RIV.map(function (r) { return [r.n, Math.round(r.s), +r.v.toFixed(1), r.done ? +r.done.toFixed(1) : 0]; }); }, ev: function () { return ev; }, clips: function () { return clips.map(function (c) { return [c.f.length, Math.round(c.val), c.cap]; }); }, rp: function () { return rp ? [rp.i, rp.k, rp.n] : null; }, view: function (i) { setView(i); },
+    rider: function (i) { setRider(i); }, net: function () { return net && { open: net.open, you: net.you, host: net.host, phase: net.phase, list: net.list, racing: net.racing, res: net.res, hold: netHold }; }, join: netJoin, go: go, film: function () { return [film ? film.cv.toDataURL('image/jpeg', 0.8) : '', filmFile ? filmFile.size : 0, filmFile ? filmFile.type : '']; }, rivXY: function () { return RIV.map(function (r) { return [r.x, r.s, r.down]; }); }, weather: function (i) { setWx(i); }, ghost: function () { return ghost ? [ghost.t, ghost.p.length / 3, ghostFig.visible] : null; }, mode: function (m) { setMode(m); }, riv: function () { return RIV.map(function (r) { return [r.n, Math.round(r.s), +r.v.toFixed(1), r.done ? +r.done.toFixed(1) : 0]; }); }, ev: function () { return ev; }, clips: function () { return clips.map(function (c) { return [c.f.length, Math.round(c.val), c.cap]; }); }, rp: function () { return rp ? [rp.i, rp.k, rp.n] : null; }, view: function (i) { setView(i); },
     bot: function (f) { bot = f; }, renderInfo: function () { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }, tilt: tilt, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, eggs: { gold: [GS, GX], yeti: [YS, YX] }, lanes: LANES, LO: LO, edge: edge, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
     goto: function (q, vel) { if (vel) { v = vel; sp = vel; } hd = 0; s = q; x = cx(q); y = ground(x, q); vx = (cx(q + 1) - cx(q - 1)) / 2 * v; vy = (ground(x, q + 0.5) - ground(x, q - 0.5)) * v; grounded = true; rail = null; camY = y; camX = x; trkClear(); }
   };

@@ -74,6 +74,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .riders{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:.7em 0 .2em}
 .riders button{padding:.45em .8em;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink2);font:inherit;font-size:14px;cursor:pointer}
 .riders button.on{border-color:var(--gold);color:var(--gold)}
+.room{margin:.5em 0;font-size:14px;color:var(--ink2);line-height:1.5}
+.room .head{color:var(--ink);font-weight:600;margin-top:.3em}
+.room .me{color:var(--gold)}
+.room .dim{font-size:13px;opacity:.85}
+.room button{margin:.35em .2em 0;padding:.45em .8em;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .who{margin-top:.9em;font-size:14px;color:var(--ink2)}
 .who button{margin-left:.5em;padding:.3em .7em;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink2);font:inherit;font-size:13px;cursor:pointer}
 .pads{position:fixed;inset:0;z-index:4;display:none;pointer-events:none}
@@ -114,6 +119,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   <div class="sheet" id="sheet" hidden></div>
   <div class="riders" id="mts"><button type="button">Night: Lantern Village</button><button type="button">Day: Bluebird Ridge</button></div>
   <div class="riders" id="modes"><button type="button">Race</button><button type="button">Big Air</button><button type="button">Presents</button></div>
+  <div class="room" id="room"></div>
   <div class="riders" id="riders"><button type="button">Santa</button><button type="button">Holly the elf</button></div>
   <p class="who">You ride as <b id="name"></b><button id="reroll" type="button">Another name</button></p>
   <ol class="board" id="board"></ol>
@@ -126,6 +132,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 </div>
 <div class="load" id="load">Building the mountain</div>
 <script src="three.min.js"></script>
-<script src="game.js?v=33"></script>
+<script src="game.js?v=34"></script>
 </body>
 </html>

@@ -2,9 +2,21 @@ name = "homepage"   # the Worker's name on Cloudflare (set when the repo was imp
 main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = false
-routes = [{ pattern = "nazare.io/api/scores/*", zone_name = "nazare.io" }]
+routes = [
+  { pattern = "nazare.io/api/scores/*", zone_name = "nazare.io" },
+  { pattern = "nazare.io/api/room/*", zone_name = "nazare.io" }
+]
 
 [[d1_databases]]
 binding = "DB"
 database_name = "nazare-scores"
 database_id = "fd34aa61-6347-4615-bcd8-0968a6e3115a"
+
+# Race rooms for Powder Run (room.js): one Durable Object per room code.
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
