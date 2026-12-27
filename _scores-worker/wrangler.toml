@@ -1,4 +1,4 @@
-name = "nazare-scores"
+name = "homepage"   # the Worker's name on Cloudflare (set when the repo was imported)
 main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = false
