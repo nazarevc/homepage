@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 49;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 50;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -1139,7 +1139,7 @@
   var RIV = [{ n: 'Krampus', T: 80, A: 5, L: 150, ph: 0.6, o: -3.5, mean: 0.9 }, { n: 'Frostwick', T: 86, A: 6, L: 120, ph: 2.1, o: 3.5, mean: 0.5 }, { n: 'Pip the penguin', T: 92, A: 4, L: 95, ph: 4, o: 7, mean: 0.3 }];
   (function () { var T0 = 0, q; for (q = 8; q < FINISH; q += 2) T0 += 2 / Math.max(8, samp(Vn, q)); RIV.forEach(function (r, i) { r.pace = 91.83 / r.T;                                     // 91.83: the plain ride time of the night mountain, so rivals are as much faster by day as the hill is
     r.g = casts(rivalFig(i)); r.g.visible = false; scene.add(r.g); }); })();
-  if (el('modes')) [].forEach.call(el('modes').children, function (b, j) { b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state !== 'play' && !net && !circ) setMode(MODES[j]); }); });
+  if (el('modes')) [].forEach.call(el('modes').children, function (b, j) { b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state === 'play' || circ) return; if (!net) setMode(MODES[j]); else if (net.host === net.you && !net.quick && net.phase === 'lobby') netSend({ t: 'ev', ev: MODES[j] }); else toast(net.quick ? 'Quick match is a race' : net.phase === 'lobby' ? 'The host picks the event' : 'Wait for the race to end', '', 'hint'); }); });
   setMode(mode);
   function rivalsReset() { RIV.forEach(function (r, i) { r.s = 9 + i * 2.5; r.v = 11; r.vy = 0; r.push = 0; r.pv = 0; r.down = 0; r.safe = 0; r.wind = 0; r.arm = 0; r.off0 = r.o; r.dOff = 0; r.x = cx(r.s) + r.o; r.y = ground(cx(r.s) + r.o, r.s); r.gy0 = r.y; r.done = 0; r.ahead = true; r.g.visible = mode === 'race'; }); }
   function rivalsStep(dt) {
@@ -1201,18 +1201,19 @@
   function netName(slot) { var n = 'A rider'; if (net) net.list.forEach(function (p) { if (p.i === slot) n = clean(p.n); }); return n; }
   // A phone drops the connection when the browser goes to the background, for example to send the link. So the game joins the room again by itself,
   // and keeps the room code in the address, so a reload of the page comes back to the same room.
-  var rejoin = null;
+  var rejoin = null, EVN = { race: 'Race', air: 'Big Air', gifts: 'Presents' };
   function roomURL(code) { try { history.replaceState(null, '', location.pathname + (code ? '?room=' + code : '')); } catch (e) {} }
   document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (!net && rejoin) netJoin(rejoin.code, 1); else if (net && net.ws.readyState > 1 && !(net.racing && state === 'play')) { var c = net.code; netLeave(); netJoin(c, 1); } });
   function netJoin(code, retry) {
-    if (net) netLeave(); rejoin = null; if (!window.WebSocket) return; if (setMode('race', code) === false) return; roomURL(code);
-    var ws; try { ws = new WebSocket(ROOM_URL + code + '?n=' + encodeURIComponent(who) + '&r=' + riderI + '&mt=' + MT); } catch (e) { return; }
-    var me = net = { ws: ws, code: code, open: false, you: -1, host: -1, phase: 'lobby', list: [], racing: false, count: 1, res: [], note: 'Joining the room', retry: retry || 0 };
+    if (net) netLeave(); rejoin = null; if (!window.WebSocket) return; var qn = /^quick/.test(code) ? +code.slice(5) || 1 : 0; if (qn && setMode('race', code) === false) return; roomURL(code);
+    var ws; try { ws = new WebSocket(ROOM_URL + code + '?n=' + encodeURIComponent(who) + '&r=' + riderI + '&mt=' + MT + '&ev=' + mode); } catch (e) { return; }
+    var me = net = { ws: ws, code: code, open: false, you: -1, host: -1, phase: 'lobby', list: [], racing: false, count: 1, res: [], note: 'Joining the room', retry: retry || 0, qn: qn };
     ws.onopen = function () { me.open = true; me.note = ''; me.retry = 0; netUI(); };
     ws.onmessage = function (e) { var m; try { m = JSON.parse(e.data); } catch (x) { return; } if (net === me && m) netGot(m); };
     ws.onclose = function () { if (net !== me) return; var was = me.open; me.open = false;
       if (me.racing && state === 'play') { toast('Connection lost', 'You ride on alone', 'bad'); RIV.forEach(function (r) { if (r.net) r.net.gone = true; }); me.dead = true; netUI(); return; }
       netClear(); net = null;
+      if (!was && !me.retry && me.qn && me.qn < 4) { netJoin('quick' + (me.qn + 1)); return; }      // that public room is full: try the next
       if ((was || me.retry) && me.retry < 5) { var n = me.retry + 1; rejoin = { code: code }; netUI('Connection lost. Joining room ' + code.toUpperCase() + ' again.'); setTimeout(function () { if (!net && rejoin && rejoin.code === code && !document.hidden) netJoin(code, n); }, 700 * n); return; }
       roomURL(''); netUI(was || me.retry ? 'The room could not be reached. Make a new room or open the link again.' : 'The room is full or could not be reached'); };
     netUI();
@@ -1220,21 +1221,35 @@
   function netClear() { RIV.forEach(function (r) { if (r.n0) r.n = r.n0; r.net = null; if (r.gAI) { scene.remove(r.g); r.g = r.gAI; r.gAI = null; } }); }
   // A friend's rider in a live race: a still copy of the modeled rider in a riding stance, with a board. Made once per rider.
   var _sv = new T.Vector3(), _sa = new T.Vector3();
+  // Four stances per rider (ride, crouch, air, grab), each baked once. A friend's figure holds all four and shows the one that friend is in.
+  function statue1(k, pz) {
+    var r = RIDERS[k]; r.statues = r.statues || []; if (r.statues[pz]) return r.statues[pz].clone();
+    var keep = riderI, sv = [grounded, grab, grabKind, charging, tuck, crouchS, leanS, rail, tumble, landT, clock, deckG.position.y]; baking = true; if (keep !== k) setRider(k);
+    grounded = pz < 2; grab = pz === 3; grabKind = pz === 3 ? 'Nd' : ''; charging = pz === 1; tuck = 0; rail = null; tumble = 0; landT = 0; leanS = 0;
+    for (var q = 0; q < 24; q++) pose(0.05);
+    var inner = null; try {
+    var g0 = r.mesh.geometry, P = g0.attributes.position, SI = g0.attributes.skinIndex, SW = g0.attributes.skinWeight, out = new Float32Array(P.count * 3), inv = r.mesh.skeleton.boneInverses, mats = r.bones.map(function (b, i) { return new T.Matrix4().multiplyMatrices(b.matrix, inv[i]); });
+    for (var i = 0; i < P.count; i++) { _sa.set(0, 0, 0); for (var j = 0; j < 4; j++) { var w = SW.array[i * 4 + j]; if (w > 0) { _sv.fromBufferAttribute(P, i).applyMatrix4(mats[SI.array[i * 4 + j]]); _sa.addScaledVector(_sv, w); } } out[i * 3] = _sa.x; out[i * 3 + 1] = _sa.y; out[i * 3 + 2] = _sa.z; }
+    var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(out, 3)); g.setAttribute('uv', g0.attributes.uv); g.setIndex(g0.index); g.computeVertexNormals();
+    var tx = r.mesh.material.map, m = new T.Mesh(g, new T.MeshLambertMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.3 })); inner = new T.Group();
+    inner.scale.setScalar(r.model.k || r.k || 1); inner.add(m); inner.add(new T.Mesh(new T.BoxGeometry(0.3, 0.04, 1.5), lam(k ? 0x2f9e6b : 0x3b8fd6))); inner.children[1].position.y = pz === 3 ? 0.3 : 0.04; if (pz === 3) inner.children[1].rotation.z = 0.45;
+    } catch (e) { inner = null; if (window.console) console.log('statue', e && e.message); }
+    grounded = sv[0]; grab = sv[1]; grabKind = sv[2]; charging = sv[3]; tuck = sv[4]; crouchS = sv[5]; leanS = sv[6]; rail = sv[7]; tumble = sv[8]; landT = sv[9]; clock = sv[10]; deckG.position.y = sv[11];
+    if (keep !== k) setRider(keep); baking = false; pose(0); if (!inner) return null; r.statues[pz] = inner; return inner.clone();
+  }
   function statue(k) {
     if (k === 2 || k === 3) { var c = RIV[k - 2].gAI || RIV[k - 2].g; return c.clone(); }      // Krampus and Frostwick are built figures already
-    var r = RIDERS[k]; if (!r || !r.mesh) return null; if (r.statue) return r.statue.clone();
-    var keep = riderI; baking = true; if (keep !== k) setRider(k); pose(0.016); pose(0.016);
-    var g0 = r.mesh.geometry, P = g0.attributes.position, SI = g0.attributes.skinIndex, SW = g0.attributes.skinWeight, out = new Float32Array(P.count * 3), inv = r.mesh.skeleton.boneInverses, mats = r.bones.map(function (b, i) { return new T.Matrix4().multiplyMatrices(b.matrix, inv[i]); });
-    for (var i = 0; i < P.count; i++) { _sa.set(0, 0, 0); for (var j = 0; j < 4; j++) { var w = SW.getComponent(i, j); if (w > 0) { _sv.fromBufferAttribute(P, i).applyMatrix4(mats[SI.getComponent(i, j)]); _sa.addScaledVector(_sv, w); } } out[i * 3] = _sa.x; out[i * 3 + 1] = _sa.y; out[i * 3 + 2] = _sa.z; }
-    var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(out, 3)); g.setAttribute('uv', g0.attributes.uv); g.setIndex(g0.index); g.computeVertexNormals();
-    var tx = r.mesh.material.map, m = new T.Mesh(g, new T.MeshLambertMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.3 })), grp = new T.Group(), inner = new T.Group();
-    inner.scale.setScalar(r.model.k || r.k || 1); inner.add(m); inner.add(new T.Mesh(new T.BoxGeometry(0.3, 0.04, 1.5), lam(k ? 0x2f9e6b : 0x3b8fd6))); inner.children[1].position.y = 0.04; grp.add(inner); casts(grp);
-    if (keep !== k) setRider(keep); baking = false; pose(0.016); r.statue = grp; return grp.clone();
+    var r = RIDERS[k]; if (!r || !r.mesh) return null; var grp = new T.Group(); grp.userData.pz = [];
+    for (var pz = 0; pz < 4; pz++) { var st = statue1(k, pz); if (!st) return null; st.visible = pz === 0; grp.userData.pz.push(st); grp.add(st); } casts(grp); return grp;
   }
+  function netFeed(t) { var f = el('feed'); if (!f) { toast(t, '', 'hint'); return; } f.textContent = t; f.hidden = false; clearTimeout(netFeed.t); netFeed.t = setTimeout(function () { f.hidden = true; }, 5000); }
   function netLeave() { rejoin = null; if (!net) return; var w = net.ws; netClear(); net = null; roomURL(''); try { w.close(); } catch (e) {} netUI(); }
   function netGot(m) {
     if (m.t === 'hi' || m.t === 'room') {
       if (m.t === 'hi') { net.you = m.you; if (m.mt !== MT) { try { localStorage.setItem('nz-powder-mt', String(m.mt)); } catch (e) {} location.replace(location.pathname + '?ev=race&mt=' + m.mt + '&room=' + net.code); return; } }
+      if (m.t === 'hi' && m.quick && m.phase === 'race' && net.qn && net.qn < 4) { netJoin('quick' + (net.qn + 1)); return; }      // a race is on in that public room: try the next
+      if (m.ev && m.ev !== mode) { var c0 = net.code; if (setMode(m.ev, c0) === false) return; toast('Event: ' + EVN[m.ev], '', 'hint'); }
+      net.quick = !!m.quick; net.soonAt = m.soon ? Date.now() + m.soon : 0;
       var was = net.list || [], now = m.list || [], had = net.met, hostWas = net.host; net.met = true;
       net.host = m.host; if (had && hostWas !== m.host && m.host === net.you && state !== 'play') toast('You are the host now', 'You start the race', 'hint'); net.phase = m.phase; net.list = now;
       if (had) now.forEach(function (p) { if (p.i !== net.you && !was.some(function (q) { return q.i === p.i; })) {      // a rider came in: say so, with a chime
@@ -1250,26 +1265,30 @@
       var others = net.list.filter(function (p) { return p.i !== net.you; }); net.count = others.length + 1;
       RIV.forEach(function (r, k) { var p = others[k]; r.n0 = r.n0 || r.n; if (p) { r.n = clean(p.n); r.net = { slot: p.i, d: null, at: 0, seen: false, gone: false, fl: 0 }; r.rk = p.r | 0; } });
       net.racing = true; if (rp) rpEnd(); start(); raceN = net.count;
-      RIV.forEach(function (r) { if (!r.net) return; var st = null; try { st = statue(r.rk); } catch (e) { st = null; } if (st) { r.gAI = r.g; r.gAI.visible = false; r.g = st; scene.add(st); } });   // friends ride as the rider they picked
+      RIV.forEach(function (r) { if (!r.net) return; var st = null; try { st = statue(r.rk); } catch (e) { st = null; if (window.console) console.log('statue', e && e.message); } if (st) { r.gAI = r.g; r.gAI.visible = false; r.g = st; scene.add(st); } });   // friends ride as the rider they picked
       setWx(0); x = cx(s) + (net.you - 1.5) * 3.4; y = ground(x, s); camY = y; camX = x; grounded = true; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; yaw = 0; pitch = 0; safe = 3; netHold = (m.wait || 4000) / 1000; netUI(); return;
     }
     if ((m.t === 'push' || m.t === 'crash') && state === 'play' && netHold <= 0 && safe <= 0 && tumble <= 0) { wipeout(m.t === 'push' ? netName(m.from) + ' pushes you over' : 'You and ' + netName(m.from) + ' crash'); return; }
-    if (m.t === 'res') { net.res = m.list || []; var last = net.res[net.res.length - 1]; if (state === 'play' && last && last.i !== net.you) toast(clean(last.n) + ' finishes', mmss(last.time), 'hint'); netUI(); }
+    if (m.t === 'j') { netFeed(netName(m.i) + ': jump ' + m.k + ', ' + fmt(m.p)); return; }
+    if (m.t === 'res') { net.res = m.list || []; var last = net.res[net.res.length - 1]; if (state === 'play' && last && last.i !== net.you) toast(clean(last.n) + ' finishes', mode === 'race' ? mmss(last.time) : fmt(last.score) + ' points', 'hint'); netUI(); }
   }
   // The other riders, every frame, in real time.
   function netStep(dt) {
     if (!netRace() || dt <= 0) return;
-    netBeat -= dt; if (netBeat <= 0 && (state === 'play' || state === 'done')) { netBeat = 0.1; netSend({ t: 's', d: [Math.round(x * 100) / 100, Math.round(s * 100) / 100, Math.round(y * 100) / 100, Math.round(v * 10) / 10, Math.round(vx * 10) / 10, Math.round(vy * 10) / 10, Math.round(yaw), (tumble > 0 ? 1 : 0) + (state === 'done' ? 2 : 0) + (grounded || rail ? 0 : 4)] }); }
+    netBeat -= dt; if (netBeat <= 0 && (state === 'play' || state === 'done')) { netBeat = 0.1; netSend({ t: 's', d: [Math.round(x * 100) / 100, Math.round(s * 100) / 100, Math.round(y * 100) / 100, Math.round(v * 10) / 10, Math.round(vx * 10) / 10, Math.round(vy * 10) / 10, Math.round(yaw), (tumble > 0 ? 1 : 0) + (state === 'done' ? 2 : 0) + (grounded || rail ? 0 : 4), Math.round(pitch), !(grounded || rail) ? (grab ? 3 : 2) : charging || tuck > 0.3 ? 1 : 0] }); }
     RIV.forEach(function (r) {
       var n = r.net; if (!n || n.gone || !n.d) { r.g.visible = false; if (!n || n.gone) { r.s = -999; r.done = 0; } return; }
       var d = n.d, age = Math.min(0.6, clock - n.at), air = d[7] & 4, k = Math.min(1, dt * 9);
       var ts = d[1] + d[3] * age, tx = d[0] + d[4] * age, ty = air ? Math.max(ground(tx, ts), d[2] + d[5] * age - 0.5 * G * age * age) : ground(tx, ts);
       r.s += (ts - r.s) * k; r.x += (tx - r.x) * k; r.y += (ty - r.y) * Math.min(1, dt * 14); r.v = d[3];
       if (r.down > 0) r.down -= dt; if (r.safe > 0) r.safe -= dt; var fallen = r.down > 0 || (d[7] & 1);
-      r.g.visible = Math.abs(r.s - s) < 260; r.g.position.set(r.x, r.y + (fallen ? Math.abs(Math.sin(clock * 8)) * 0.5 : 0), -r.s);
-      if (fallen) r.g.rotation.set(clock * 12, clock * 7, 0); else r.g.rotation.set(air ? r.g.rotation.x * 0.96 : Math.atan((ground(r.x, r.s + 0.6) - ground(r.x, r.s - 0.6)) / 1.2), -Math.atan2(d[4] - bendAt(r.x, r.s) * d[3], Math.max(4, d[3])) + d[6] * Math.PI / 180, 0);
+      r.g.visible = mode !== 'air' && Math.abs(r.s - s) < 260; r.g.position.set(r.x, r.y + (fallen ? Math.abs(Math.sin(clock * 8)) * 0.5 : 0), -r.s);
+      n.yw = n.yw === undefined ? d[6] : n.yw + (d[6] - n.yw) * Math.min(1, dt * 12); n.pt = n.pt === undefined ? (d[8] || 0) : n.pt + ((d[8] || 0) - n.pt) * Math.min(1, dt * 12);     // spins and flips, smoothed between messages
+      var lean = air ? 0 : clamp((d[4] - bendAt(r.x, r.s) * d[3]) * 0.06, -0.5, 0.5); n.ln = (n.ln || 0) + (lean - (n.ln || 0)) * Math.min(1, dt * 6);
+      if (fallen) r.g.rotation.set(clock * 12, clock * 7, 0); else r.g.rotation.set((air ? 0 : Math.atan((ground(r.x, r.s + 0.6) - ground(r.x, r.s - 0.6)) / 1.2)) + n.pt * Math.PI / 180, -Math.atan2(d[4] - bendAt(r.x, r.s) * d[3], Math.max(4, d[3])) - n.yw * Math.PI / 180, -n.ln);
+      if (r.g.userData.pz) { var pz = fallen ? 2 : d[9] | 0; r.g.userData.pz.forEach(function (o, i) { o.visible = i === pz; }); }
       if (!r.done && ((d[7] & 2) || r.s >= FINISH)) r.done = time || 0.01;
-      if (state !== 'play' || netHold > 0) return;
+      if (state !== 'play' || netHold > 0 || mode !== 'race') return;
       // a crash, body on body: both go down. I fall here, and the room tells the other rider to fall on his phone.
       if (!fallen && r.safe <= 0 && safe <= 0 && tumble <= 0 && Math.abs(r.s - s) < 1.2 && Math.abs(r.x - x) < 0.85 && Math.abs(r.y - y) < 1.4) { rivalDown(r, x > r.x ? -1 : 1); netSend({ t: 'crash', to: n.slot }); wipeout('You and ' + r.n + ' crash'); }
       if (time > 6) { if (r.ahead && s > r.s + 3) { r.ahead = false; toast('You pass ' + r.n, ord(place()) + ' of ' + nRacers(), 'gold'); } else if (!r.ahead && r.s > s + 3) { r.ahead = true; toast(r.n + ' passes you', ord(place()) + ' of ' + nRacers(), 'bad'); } }
@@ -1280,16 +1299,19 @@
     var box = el('room'); if (!box) return; box.textContent = '';
     function line(t, c) { var d = document.createElement('div'); d.textContent = t; if (c) d.className = c; box.appendChild(d); return d; }
     function btn(t, f) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); f(b); }); box.appendChild(b); return b; }
-    if (!net) { if (note) line(note, 'dim'); btn('Race friends live: make a room', function () { var c = '', A = 'abcdefghjkmnpqrstuvwxyz23456789'; for (var i = 0; i < 5; i++) c += A.charAt(Math.floor(Math.random() * A.length)); netJoin(c); }); el('go').textContent = state === 'done' ? 'Ride again' : 'Drop in'; return; }
+    if (!net) { if (note) line(note, 'dim'); btn('Quick match: race anyone who is waiting', function () { netJoin('quick1'); });
+      btn('Play friends live: make a room', function () { var c = '', A = 'abcdefghjkmnpqrstuvwxyz23456789'; for (var i = 0; i < 5; i++) c += A.charAt(Math.floor(Math.random() * A.length)); netJoin(c); }); el('go').textContent = state === 'done' ? 'Ride again' : 'Drop in'; return; }
     var host = net.host === net.you;
-    line('Room ' + net.code.toUpperCase() + (net.open ? '' : ': ' + (net.note || 'not connected')), 'head');
+    line((net.quick ? 'Quick match' : 'Room ' + net.code.toUpperCase() + ', ' + EVN[mode]) + (net.open ? '' : ': ' + (net.note || 'not connected')), 'head');
     net.list.forEach(function (p) { line(clean(p.n) + (p.i === net.you ? ' (you)' : '') + (p.i === net.host ? ', host' : ''), p.i === net.you ? 'me' : ''); });
-    if (net.res.length) { line('Last race', 'head'); net.res.forEach(function (r, i) { line(ord(i + 1) + '  ' + clean(r.n) + '  ' + mmss(r.time), r.i === net.you ? 'me' : ''); }); }
-    line(net.phase === 'race' ? (host ? 'A race is on.' : 'A race is on. You are in the next one. It starts when the riders are down and the host presses start.') : net.list.length < 2 ? 'Share the link. The race can start when a friend is in the room. Up to 4 riders.' : host ? 'All here? Start the race.' : 'The host starts the race.', 'dim');
-    btn('Share the link', function (b) { var url = 'https://nazare.io/powder/?room=' + net.code, d = { url: url };
+    if (net.res.length) { line('Last round', 'head'); net.res.forEach(function (r, i) { line(ord(i + 1) + '  ' + clean(r.n) + '  ' + (mode === 'race' ? mmss(r.time) : fmt(r.score)), r.i === net.you ? 'me' : ''); }); }
+    var soon = net.soonAt ? Math.max(1, Math.ceil((net.soonAt - Date.now()) / 1000)) : 0;
+    if (net.quick) line(net.phase === 'race' ? 'A race is on. You are in the next one.' : net.list.length < 2 ? 'No one else is waiting right now. The race starts by itself 8 seconds after a rider joins. Leave the room to ride alone.' : 'The race starts by itself in about ' + (soon || 8) + ' seconds.', 'dim');
+    else line(net.phase === 'race' ? (host ? 'A round is on.' : 'A round is on. You are in the next one. It starts when the riders are down and the host presses start.') : net.list.length < 2 ? 'Share the link. The round can start when a friend is in the room. Up to 4 riders.' : host ? 'All here? Pick Race, Big Air or Presents above, then start.' : 'The host picks the event and starts.', 'dim');
+    if (!net.quick) btn('Share the link', function (b) { var url = 'https://nazare.io/powder/?room=' + net.code, d = { url: url };
       if (navigator.share) { navigator.share(d).catch(function () {}); return; } if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { b.textContent = 'Link copied'; }); });
     btn('Leave the room', netLeave);
-    el('go').textContent = net.list.length < 2 ? 'Wait for a friend to join' : host ? (net.phase === 'race' ? 'Start a new race now' : 'Start the race') : net.phase === 'race' ? 'Wait for the race to end' : 'Wait for the host';
+    el('go').textContent = net.quick ? (net.phase === 'race' ? 'Wait for the race to end' : net.list.length < 2 ? 'Wait for a rider' : 'Get ready') : net.list.length < 2 ? 'Wait for a friend to join' : host ? (net.phase === 'race' ? 'Start a new round now' : 'Start') : net.phase === 'race' ? 'Wait for the round to end' : 'Wait for the host';
   }
   function place() { var p = 1; RIV.forEach(function (r) { if (r.done || r.s > s) p++; }); return p; }
   var myPlace = 0, PLACE_PTS = [0, 10000, 5000, 2000, 0];
@@ -1353,7 +1375,7 @@
     if (ev.wait > 0.7 || s > g.far + 420) {
       if (rail) { addGrind(); rail = null; } if (tumble <= 0) bank(); chain = []; airTricks = []; showChain();
       var pts = score - ev.s0 + Math.round(ev.h * 150); score = ev.s0 + pts; ev.res.push({ n: g.name, p: pts, h: ev.h });
-      ev.i++; toast(g.name + ': ' + fmt(pts), Math.round(ev.h) + ' m high', 'gold');
+      ev.i++; toast(g.name + ': ' + fmt(pts), Math.round(ev.h) + ' m high', 'gold'); if (netRace()) netSend({ t: 'j', k: ev.i, p: pts });
       // the replay of this jump, then a tap takes the rider to the next one
       if (clipDue) cut(); var nc = lastClip !== ev.shown ? lastClip : null; ev.shown = lastClip;
       ev.phase = 'wait'; ev.idle = 0; if (nc) { rp = { c: nc, i: 0, k: 0, t: 0, ct: 0, keep: snap(), again: true, n: 0, one: true }; rpClip(); ev.phase = 'replay'; }
@@ -1387,7 +1409,7 @@
     if (!grounded && !rail) { endGrab(); if (aligned()) { rotTricks(); chain = chain.concat(airTricks); } airTricks = []; }
     if (rail) { addGrind(); rail = null; } bank();
     wasNet = netRace(); if (net && net.dead) { var dc = net.code; net = null; netClear(); netJoin(dc, 1); } myPlace = mode === 'race' ? place() : 0;
-    if (mode === 'race' && !wasNet) { GRUDGE = GRUDGE.map(function (g, i) { return pushedNow[i] ? g : Math.max(0, g - 1); }); grudgeSave(); } if (myPlace) { score += PLACE_PTS[myPlace]; if (netRace()) netSend({ t: 'fin', time: time, score: score }); else ghostSave(); } ghostFig.visible = false;
+    if (mode === 'race' && !wasNet) { GRUDGE = GRUDGE.map(function (g, i) { return pushedNow[i] ? g : Math.max(0, g - 1); }); grudgeSave(); } if (myPlace) { score += PLACE_PTS[myPlace]; if (netRace()) netSend({ t: 'fin', time: time, score: score }); else ghostSave(); } else if (netRace()) netSend({ t: 'fin', time: Math.max(6, time), score: score }); ghostFig.visible = false;
     if (mapC) mapC.hidden = true;
     state = 'done'; doneT = 0; S.finish(); S.crowd(mode === 'race' ? [0, 1, 0.6, 0.3, 0.1][myPlace] || 0.3 : 0.5); seen = true; try { localStorage.setItem('nz-powder-seen', '1'); } catch (e) {}
     el('pads').className = 'pads'; toast(mode === 'air' ? 'Big Air done' : myPlace === 1 ? 'You win' : 'Finish', mode === 'air' ? fmt(score) + ' points' : (myPlace ? ord(myPlace) + ' of ' + nRacers() + ', ' : '') + mmss(time), 'gold');
@@ -1607,7 +1629,7 @@
   window.addEventListener('resize', resize);
 
   // ================= Input =================
-  function go() { if (rp) { rpEnd(); return; } if (state === 'play') return; if (net) { if (net.host === net.you && net.open && net.list.length > 1) { if (net.phase !== 'lobby') netSend({ t: 'again' }); netSend({ t: 'go' }); } return; } if (state === 'done' && doneT < 3.2) return; if (circ && state === 'done') { if (circ.done) { circ = null; try { localStorage.removeItem('nz-powder-circuit'); } catch (e) {} location.replace(location.pathname + '?ev=' + mode + '&mt=' + MT); } else circGo(circ.i + 1); return; } if (tilt.on) { tilt.zero = null; tiltAsk().then(function (ok) { if (!ok) { tilt.on = false; tiltLabel('motion access was refused'); } }); } start(); }
+  function go() { if (rp) { rpEnd(); return; } if (state === 'play') return; if (net) { if (net.host === net.you && net.open && net.list.length > 1 && !net.quick) { if (net.phase !== 'lobby') netSend({ t: 'again' }); netSend({ t: 'go' }); } return; } if (state === 'done' && doneT < 3.2) return; if (circ && state === 'done') { if (circ.done) { circ = null; try { localStorage.removeItem('nz-powder-circuit'); } catch (e) {} location.replace(location.pathname + '?ev=' + mode + '&mt=' + MT); } else circGo(circ.i + 1); return; } if (tilt.on) { tilt.zero = null; tiltAsk().then(function (ok) { if (!ok) { tilt.on = false; tiltLabel('motion access was refused'); } }); } start(); }
   el('go').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); go(); });
   window.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
