@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 51;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 52;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -23,7 +23,8 @@
   var API = '/api/scores/', PV = /preview/.test(location.pathname) || /[?&]manual/.test(location.search) ? 'pv' : '';   // the 'pv' boards are for tests
   // Daily run: one setup a day (mountain and weather from the date, UTC), Presents rules, and a board of its own for that day.
   var DSTR = new Date().toISOString().slice(0, 10).replace(/-/g, ''), DH = (function () { var h = 7; for (var i = 0; i < DSTR.length; i++) h = (h * 31 + DSTR.charCodeAt(i)) % 100003; return h; })(), DMT = DH % 2, DWX = (DH >> 1) % 3;
-  var DAILY = /[?&]daily=1/.test(location.search), DURL = location.pathname + '?daily=1&mt=' + DMT + '&ev=gifts' + (PV ? '&manual' : '');
+  var SCHOOL = /[?&]school=1/.test(location.search); if (SCHOOL && (location.search.indexOf('mt=0') < 0 || location.search.indexOf('ev=gifts') < 0)) { location.replace(location.pathname + '?school=1&mt=0&ev=gifts'); return; }
+  var DAILY = !SCHOOL && /[?&]daily=1/.test(location.search), DURL = location.pathname + '?daily=1&mt=' + DMT + '&ev=gifts' + (PV ? '&manual' : '');
   if (DAILY && (location.search.indexOf('mt=' + DMT) < 0 || location.search.indexOf('ev=gifts') < 0)) { location.replace(DURL); return; }
   if (DAILY) try { if (localStorage.getItem('nz-powder-daily-date') !== DSTR) { localStorage.removeItem('nz-powder-daily-rows'); localStorage.removeItem('nz-powder-daily-board'); localStorage.setItem('nz-powder-daily-date', DSTR); } } catch (e) {}
   var BOARDS = { run: DAILY ? { game: 'powderd' + PV + DSTR, rows: 'nz-powder-daily-rows', key: 'nz-powder-daily-board', snap: '-', shared: [] } : { game: 'powder' + PV, rows: 'nz-powder-rows' + (PV ? '-pv' : ''), key: 'nz-powder2-board', snap: 'powder', shared: [] }, race: { game: 'powderrace' + (DAY ? 'day' : '') + PV, rows: 'nz-powder-race-rows' + (DAY ? '-day' : '') + (PV ? '-pv' : ''), key: 'nz-powder-race-board' + (DAY ? '-day' : ''), snap: 'powderrace' + (DAY ? 'day' : ''), shared: [], time: true }, air: { game: 'powderair' + PV, rows: 'nz-powder-air-rows' + (PV ? '-pv' : ''), key: 'nz-powder-air-board', snap: 'powderair', shared: [] } };
@@ -1005,7 +1006,7 @@
     if (nk === 3) addTrick(airTricks, 'mix3', 'Full Stocking', 1500); else if (nk === 2) addTrick(airTricks, 'mix2', kinds.g ? 'Gift Wrapped' : 'Corkscrew', 500);
     if (airT > 2) addTrick(airTricks, 'air', 'Big Air', Math.round(airT * 180));
     if (gap && s > gap.far) addTrick(airTricks, 'gap' + gap.s, gap.name + ' Gap', 700);
-    gap = null; chain = chain.concat(airTricks); airTricks = []; chainT = CHAIN_T; showChain();
+    if (SCHOOL) schoolSaw(airTricks, nk); gap = null; chain = chain.concat(airTricks); airTricks = []; chainT = CHAIN_T; showChain();
   }
   function land() {
     var slp = ground(x, s + 0.5) - ground(x, s - 0.5), vn = -(vy - slp * v) / Math.sqrt(1 + slp * slp), hard = clamp((vn - 5) / 11, 0, 1);   // vn: how fast he meets the snow, square on
@@ -1031,7 +1032,7 @@
     if (rail) { var rsl = (railY(rail, s + 0.5) - railY(rail, s - 0.5)); rail = null; railLock = 0.6; sp += gain; v = sp; vy = rsl * v + pow + 0.8; vx = bendAt(x, s) * v + inp.sx * 5; takeoff(); addGrind(); crouchS = 1; S.jump(); return; }
     if (grounded || airT < 0.12) { vy += pow; if (grounded) { sp += gain; v *= kk; vx *= kk; } takeoff(); crouchS = 1; S.jump(); }
   }
-  function addGrind() { if (grindT > 0.2) addTrick(chain, 'G' + grindEntry, grindEntry === 2 ? 'Candy Cane Boardslide' : 'Candy Cane Grind', 100 + grindT * 300); grindT = 0; chainT = CHAIN_T; }
+  function addGrind() { if (SCHOOL && grindT > 0.5) schoolSaw([{ key: 'R' }], 0); if (grindT > 0.2) addTrick(chain, 'G' + grindEntry, grindEntry === 2 ? 'Candy Cane Boardslide' : 'Candy Cane Grind', 100 + grindT * 300); grindT = 0; chainT = CHAIN_T; }
   function readInput() {
     if (bot) { var b = bot(); inp.sx = b.sx || 0; inp.sy = b.sy || 0; inp.jump = !!b.jump; inp.grab = !!b.grab; inp.boost = !!b.boost; return; }
     var L = keys.ArrowLeft || keys.a, Rk = keys.ArrowRight || keys.d, U = keys.ArrowUp || keys.w, D = keys.ArrowDown || keys.s;
@@ -1113,9 +1114,9 @@
     if (safe <= 0) for (i = 0; i < solids.length; i++) { var o = solids[i]; if (Math.abs(o.s - s) < v * dt + o.r * 0.8 && Math.abs(o.x - x) < o.r + 0.35 && y - o.y < 2.3) { if (o.kind === 'snowman') egg.men = (egg.men || 0) + 1; wipeout(o.kind === 'snowman' ? (egg.men === 3 ? 'The snowmen will remember this' : 'Sorry, snowman') : 'Wipeout'); break; } }
     if (mode === 'gifts') for (i = 0; i < gifts.length; i++) { var g = gifts[i]; if (!g.hit && Math.abs(g.s - s) < v * dt + 1.5 && Math.abs(g.x - x) < 1.9 && Math.abs(g.y - y - 1) < 2.4) { g.hit = true; giftsGot++; score += santa > 0 ? 200 : 100; meter = Math.min(1, meter + 0.025); S.gift(); } }
     if (!seen) { hint('a', 20, coarse ? 'Left thumb steers' : 'Arrows steer', coarse ? 'Hold Jump, let go at the lip' : 'Hold Space, let go at the lip'); hint('b', 150, 'In the air', coarse ? 'Stick spins and flips. Hold Grab.' : 'Arrows spin and flip. Hold Z to grab.'); hint('c', 420, 'Chain tricks', 'Land, then jump again fast. The chain multiplies.'); hint('d', 535, 'Candy canes', 'Land on a rail to grind it'); hint('f', 905, 'Icicle Canyon', coarse ? 'Pull the stick down to brake' : 'Down arrow brakes'); hint('e', 830, 'Boost', coarse ? 'Hold Boost when the bar has charge' : 'Hold Shift when the bar has charge'); }
-    record0(dt); pushStep(dt); if (!AIRW) padStep();
+    record0(dt); pushStep(dt); if (!AIRW) padStep(); if (SCHOOL) schoolStep(dt);
     if (mode === 'air') airStep(dt);
-    if (state === 'play' && s >= FINISH) finish();
+    if (state === 'play' && s >= FINISH && !SCHOOL) finish();
   }
   var boostNow = false;
   // ================= Events and rivals =================
@@ -1153,6 +1154,11 @@
       b.textContent = 'Leave the daily run'; b.addEventListener('click', function (e) { e.stopPropagation(); if (state !== 'play') location.replace(location.pathname + '?ev=gifts'); }); }
     else { b.textContent = 'Daily run, ' + day + ': ' + what; b.addEventListener('click', function (e) { e.stopPropagation(); if (state !== 'play' && !net) location.replace(DURL); }); }
     box.appendChild(b);
+    var b2 = document.createElement('button'); b2.type = 'button';
+    if (SCHOOL) { ['modes', 'mts', 'circ', 'room', 'medals', 'board'].forEach(function (id) { if (el(id)) el(id).hidden = true; }); b.hidden = true; if (el('blurb')) el('blurb').textContent = 'Trick school: seven short lessons. Each one shows a move and waits until you land it. Nothing is scored.';
+      b2.textContent = 'Leave the school'; b2.addEventListener('click', function (e) { e.stopPropagation(); if (state !== 'play') location.replace(location.pathname + '?ev=gifts'); }); }
+    else { var seenS = false; try { seenS = localStorage.getItem('nz-powder-school') === '1'; } catch (e) {} b2.textContent = 'Trick school: 7 short lessons' + (seenS ? ' (done)' : ''); b2.addEventListener('click', function (e) { e.stopPropagation(); if (state !== 'play' && !net) location.replace(location.pathname + '?school=1&mt=0&ev=gifts'); }); }
+    box.appendChild(b2);
   })();
   function rivalsReset() { RIV.forEach(function (r, i) { r.s = 9 + i * 2.5; r.v = 11; r.vy = 0; r.push = 0; r.pv = 0; r.down = 0; r.safe = 0; r.wind = 0; r.arm = 0; r.off0 = r.o; r.dOff = 0; r.x = cx(r.s) + r.o; r.y = ground(cx(r.s) + r.o, r.s); r.gy0 = r.y; r.done = 0; r.ahead = true; r.tk = 0; r.ta = 0; r.tland = 0; r.wasOn = true; r.cr = 1; r.ln = 0; r.g.scale.set(1, 1, 1); r.g.visible = mode === 'race'; }); }
   function rivalsStep(dt) {
@@ -1318,7 +1324,7 @@
   }
   // The room box on the start screen.
   function netUI(note) {
-    var box = el('room'); if (!box) return; box.textContent = ''; if (DAILY) return;
+    var box = el('room'); if (!box) return; box.textContent = ''; if (DAILY || SCHOOL) return;
     function line(t, c) { var d = document.createElement('div'); d.textContent = t; if (c) d.className = c; box.appendChild(d); return d; }
     function btn(t, f) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); f(b); }); box.appendChild(b); return b; }
     if (!net) { if (note) line(note, 'dim'); btn('Quick match: race anyone who is waiting', function () { netJoin('quick1'); });
@@ -1483,10 +1489,31 @@
     sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; filmTotal = total; filmFile = null; if (el('clip')) { el('clip').hidden = !filmOK(); el('clip').textContent = 'Make a replay clip to share'; } el('go').textContent = circ ? (circ.done ? 'Circuit done' : 'Next event') : 'Ride again'; el('panel').hidden = false; if (net) { if (net.dead) { netClear(); net = null; } netUI(); } el('dare').hidden = true; offerShare(total); if (mode !== 'race') record(total); else if (!wasNet && time > 30) record(Math.round(1000000 - time * 100));
   }
   function start() {
-    raceN = 4; pushedNow = [0, 0, 0]; audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [], phase: '', idle: 0, shown: lastClip }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(DAILY ? DWX : mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'race') { var ang = RIV.filter(function (r, i) { return GRUDGE[i] >= 1; }).map(function (r) { return r.n0 || r.n; }); if (ang.length) setTimeout(function () { if (state === 'play' && !netRace()) toast(ang.join(' and ') + (ang.length > 1 ? ' have' : ' has') + ' not forgotten', 'Watch your sides', 'bad'); }, 5200); }
-    if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
+    raceN = 4; pushedNow = [0, 0, 0]; audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [], phase: '', idle: 0, shown: lastClip }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(SCHOOL ? 0 : DAILY ? DWX : mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'race') { var ang = RIV.filter(function (r, i) { return GRUDGE[i] >= 1; }).map(function (r) { return r.n0 || r.n; }); if (ang.length) setTimeout(function () { if (state === 'play' && !netRace()) toast(ang.join(' and ') + (ang.length > 1 ? ' have' : ' has') + ' not forgotten', 'Watch your sides', 'bad'); }, 5200); }
+    if (SCHOOL) schoolPlace(0); else if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
   }
   var secI = 0;
+  // Trick school: seven short lessons. Each one puts the rider in front of the right spot, says what to do, and waits until the move is landed.
+  var LESSONS = [
+    { n: 'Jump', d: coarse ? 'Hold Jump to crouch. Let go to jump.' : 'Hold Space to crouch. Let go to jump.', at: [70, 0, 15], ok: function (ks) { return airT > 0.3; } },
+    { n: 'Spin', d: 'Ride off the kicker. In the air, hold the stick left or right. Let go before you land.', at: [322, 0, 22], ok: function (ks) { return ks.S; } },
+    { n: 'Flip', d: 'In the air, hold the stick up or down. Let go when the turn is complete.', at: [322, 0, 22], ok: function (ks) { return ks.B || ks.F; } },
+    { n: 'Grab', d: 'In the air, hold Grab. Let go before you land.', at: [322, 0, 22], ok: function (ks) { return ks.N || ks.U || ks.G; } },
+    { n: 'Signature move', d: 'In the air, tap Grab twice fast and keep it held. It uses a quarter of the boost bar.', at: [322, 0, 22], ok: function (ks) { return ks.G; } },
+    { n: 'Two tricks in one air', d: 'Spin and grab in the same air. Different tricks together score more.', at: [322, 0, 22], ok: function (ks, nk) { return nk >= 2; } },
+    { n: 'Grind', d: 'Ride straight onto the candy cane rail. Stay on for a moment. Jump to get off.', at: [540, -14, 17], ok: function (ks) { return ks.R; } }];
+  var sch = { i: 0, t: 0, won: 0, fail: 0 };
+  function schoolShow() { var L = LESSONS[sch.i], b = el('lesson'); if (!b) return; b.hidden = false; b.textContent = ''; var h = document.createElement('b'); h.textContent = 'Lesson ' + (sch.i + 1) + ' of ' + LESSONS.length + ': ' + L.n; b.appendChild(h); b.appendChild(document.createTextNode(L.d)); }
+  function schoolPlace(i) {
+    sch.i = i; sch.won = 0; sch.fail = 0; var L = LESSONS[i], q = L.at[0]; v = sp = L.at[2]; hd = 0; s = q; x = cx(q) + L.at[1] * MF; y = ground(x, q); vx = (cx(q + 1) - cx(q - 1)) / 2 * v; vy = (ground(x, q + 0.5) - ground(x, q - 0.5)) * v;
+    grounded = true; rail = null; tumble = 0; safe = 1.5; yaw = 0; pitch = 0; grab = false; charging = false; chain = []; airTricks = []; showChain(); meter = 1; camY = y; camX = x; trkClear(); schoolShow();
+  }
+  function schoolSaw(list, nk) { if (sch.won || state !== 'play') return; var ks = {}; list.forEach(function (t) { ks[t.key.charAt(0)] = 1; }); if (LESSONS[sch.i].ok(ks, nk)) { sch.won = 1.8; S.bank(); toast('Good', LESSONS[sch.i].n + ' done', 'gold'); } }
+  function schoolStep(dt) {
+    var L = LESSONS[sch.i];
+    if (sch.won) { sch.won -= dt; if (sch.won <= 0) { if (sch.i + 1 < LESSONS.length) schoolPlace(sch.i + 1); else { sch.won = 0; state = 'done'; doneT = 0; try { localStorage.setItem('nz-powder-school', '1'); } catch (e) {} if (el('lesson')) el('lesson').hidden = true; el('pads').className = 'pads'; toast('School done', 'You know every move', 'gold'); S.finish(); setTimeout(function () { location.replace(location.pathname + '?ev=gifts'); }, 3500); } } return; }
+    if (tumble > 0 || s > L.at[0] + 330) sch.fail += dt; if (sch.fail > 1.3) { toast('Again', '', 'hint'); schoolPlace(sch.i); }
+  }
 
   // ---------- drawing the frame ----------
   var look = new T.Vector3();
@@ -1738,7 +1765,7 @@
     if (moonLight.castShadow && state === 'play' && raw < 0.2) { slowT += raw; if (++slowN === 150) { if (slowT / slowN > 1 / 40) moonLight.castShadow = false; slowN = 0; slowT = 0; } }   // under 40 frames a second: ride without shadows
   }
   medalLine(); circLine();
-  netUI(); (function (m) { if (m && !DAILY) netJoin(m[1].toLowerCase()); })(/[?&]room=([a-zA-Z0-9]{4,8})/.exec(location.search));
+  netUI(); (function (m) { if (m && !DAILY && !SCHOOL) netJoin(m[1].toLowerCase()); })(/[?&]room=([a-zA-Z0-9]{4,8})/.exec(location.search));
   if (manual) { tick(0.016); draw(); } else requestAnimationFrame(frame);
   window.__game = {
     state: function () { return state; }, start: start, draw: draw, tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) tick(dt); },
