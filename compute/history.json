@@ -9,7 +9,7 @@
   {
    "date": "2026-12-24",
    "name": "24 December 2026",
-   "answer": "Compute is still scarce, but prices no longer agree. Power and buildings in North America should stay short through 2028. Rents on completed deals fell in December while list prices held or rose. Money has joined grid power as a limit on delivery."
+   "answer": "Compute is still scarce, but prices no longer agree. Power and buildings in North America should stay short through 2028. Rents on completed deals fell in December while list prices moved little. Money has joined grid power as a limit on delivery."
   }
  ],
  "metrics": [
@@ -20,64 +20,29 @@
    "unit": "usd",
    "points": [
     [
+     "2025-12-22",
+     2.99
+    ],
+    [
      "2026-05-25",
      2.97
     ],
     [
-     "2026-08-24",
-     3.37
+     "2026-10-26",
+     3.83
     ],
     [
-     "2026-11-24",
-     3.97
-    ],
-    [
-     "2026-12-14",
-     3.67
+     "2026-11-23",
+     3.95
     ],
     [
      "2026-12-21",
-     3.99
+     3.8
     ]
    ],
-   "source": "GetDeploying",
-   "url": "https://getdeploying.com/gpu-price-index",
-   "note": ""
-  },
-  {
-   "id": "h100-silicon",
-   "group": "Prices",
-   "label": "H100, neocloud index",
-   "unit": "usd",
-   "points": [
-    [
-     "2025-12-09",
-     2.0
-    ],
-    [
-     "2026-05-29",
-     2.67
-    ],
-    [
-     "2026-10-24",
-     2.88
-    ],
-    [
-     "2026-11-24",
-     3.1
-    ],
-    [
-     "2026-12-05",
-     3.18
-    ],
-    [
-     "2026-12-23",
-     3.19
-    ]
-   ],
-   "source": "Silicon Data",
-   "url": "https://www.silicondata.com/products/silicon-index/h100",
-   "note": ""
+   "source": "GetDeploying, CC BY 4.0",
+   "url": "https://getdeploying.com/dataset/gpu-prices",
+   "note": "Median across providers, by week."
   },
   {
    "id": "h100-ornn",
@@ -86,156 +51,71 @@
    "unit": "usd",
    "points": [
     [
-     "2026-10-11",
-     2.65
-    ],
-    [
-     "2026-10-25",
-     3.03
-    ],
-    [
      "2026-11-24",
      3.16
-    ],
-    [
-     "2026-12-04",
-     3.03
-    ],
-    [
-     "2026-12-19",
-     2.62
-    ],
-    [
-     "2026-12-22",
-     2.79
     ],
     [
      "2026-12-23",
      2.58
     ]
    ],
-   "source": "Ornn",
-   "url": "https://data.ornn.com/markets",
-   "note": "The 23 Dec reading is dated from the price file. The Ornn page shows no date."
+   "source": "Source: Ornn Data LLC",
+   "url": "https://data.ornn.com/markets/h100-sxm",
+   "note": "Two dated readings only."
   },
   {
-   "id": "b200-silicon",
+   "id": "b200-list",
    "group": "Prices",
-   "label": "B200, neocloud index",
+   "label": "B200, list median",
    "unit": "usd",
    "points": [
     [
-     "2026-05-29",
-     5.41
+     "2026-05-25",
+     5.5
     ],
     [
-     "2026-11-24",
-     6.94
+     "2026-10-26",
+     7.99
     ],
     [
-     "2026-12-05",
-     7.64
+     "2026-11-23",
+     8.5
     ],
     [
-     "2026-12-23",
-     7.52
+     "2026-12-21",
+     8.5
     ]
    ],
-   "source": "Silicon Data",
-   "url": "https://www.silicondata.com/blog/anthropic-s1-openai-compute-commitments",
-   "note": ""
+   "source": "GetDeploying, CC BY 4.0",
+   "url": "https://getdeploying.com/dataset/gpu-prices",
+   "note": "Median across providers, by week."
   },
   {
-   "id": "b200-ornn",
+   "id": "b300-list",
    "group": "Prices",
-   "label": "B200, completed rentals",
+   "label": "B300, list median",
    "unit": "usd",
    "points": [
     [
-     "2026-11-25",
-     9.07
+     "2026-05-25",
+     8.42
     ],
     [
-     "2026-12-22",
-     7.86
+     "2026-10-26",
+     9.15
     ],
     [
-     "2026-12-23",
-     7.87
+     "2026-11-23",
+     9.5
+    ],
+    [
+     "2026-12-21",
+     9.8
     ]
    ],
-   "source": "Ornn",
-   "url": "https://data.ornn.com/markets",
-   "note": ""
-  },
-  {
-   "id": "b300-silicon",
-   "group": "Prices",
-   "label": "B300, neocloud index",
-   "unit": "usd",
-   "points": [
-    [
-     "2026-11-24",
-     7.58
-    ],
-    [
-     "2026-12-05",
-     8.61
-    ],
-    [
-     "2026-12-23",
-     8.65
-    ]
-   ],
-   "source": "Silicon Data",
-   "url": "https://www.silicondata.com/blog/anthropic-s1-openai-compute-commitments",
-   "note": ""
-  },
-  {
-   "id": "b300-ornn",
-   "group": "Prices",
-   "label": "B300, completed rentals",
-   "unit": "usd",
-   "points": [
-    [
-     "2026-11-25",
-     10.87
-    ],
-    [
-     "2026-12-22",
-     10.57
-    ],
-    [
-     "2026-12-23",
-     10.1
-    ]
-   ],
-   "source": "Ornn",
-   "url": "https://data.ornn.com/markets",
-   "note": ""
-  },
-  {
-   "id": "h100-12m",
-   "group": "Prices",
-   "label": "H100, 12-month contract",
-   "unit": "usd",
-   "points": [
-    [
-     "2026-05-29",
-     2.3
-    ],
-    [
-     "2026-11-24",
-     2.81
-    ],
-    [
-     "2026-12-05",
-     3.02
-    ]
-   ],
-   "source": "Silicon Data",
-   "url": "https://www.silicondata.com/blog/anthropic-s1-openai-compute-commitments",
-   "note": ""
+   "source": "GetDeploying, CC BY 4.0",
+   "url": "https://getdeploying.com/dataset/gpu-prices",
+   "note": "Median across providers, by week."
   },
   {
    "id": "runpod-b200",
@@ -546,8 +426,8 @@
     },
     {
      "section": "prices",
-     "title": "List prices and completed deals went in opposite directions",
-     "text": "The Ornn index of completed H100 rentals fell 18 percent in a month, to $2.58. The Silicon Data index rose 3 percent, to $3.19, and RunPod raised its B200 price 13 percent. Contracts of 12 months cost more than in November. My reading: sellers still expect tight supply, but spot buyers of older chips have more choice. Ornn moves a lot from day to day, so the size of the fall is uncertain."
+     "title": "Completed deals fell and list prices moved little",
+     "text": "The Ornn index of completed H100 rentals fell 18 percent in a month, to $2.58. The GetDeploying list median slipped 4 percent, to $3.80, and RunPod raised its B200 price 13 percent. My reading: sellers still expect tight supply, but spot buyers of older chips have more choice. Ornn moves a lot from day to day, so the size of the fall is uncertain."
     },
     {
      "section": "calc",
@@ -572,7 +452,7 @@
     {
      "section": "gaps",
      "title": "Two gaps closed, and two opened",
-     "text": "The Oracle lease figure now comes from the filing itself, and the two Spanish permit totals now agree. Two new problems appeared. The main H100 price indexes disagree by 19 percent, and Vast.ai appears to have revised its price history. No source yet shows the rents that large tenants have signed."
+     "text": "The Oracle lease figure now comes from the filing itself, and the two Spanish permit totals now agree. Two new problems appeared. Completed H100 rentals read 32 percent below the list median, and Vast.ai appears to have revised its price history. No source yet shows the rents that large tenants have signed."
     }
    ]
   }
