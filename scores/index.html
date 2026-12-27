@@ -54,6 +54,7 @@ li.me span:last-child{color:var(--accent)} li.me span:first-of-type::after{conte
     <section id="sleigh"><h2>Sleigh Surf</h2><p class="sub">Santa, two reindeer and the wave at Praia do Norte</p><ol id="b-sleigh"></ol><a class="play" href="/sleigh/">Play Sleigh Surf</a></section>
     <section id="powder"><h2>Powder Run: Presents</h2><p class="sub">Santa, a snowboard and 2.9 km of mountain</p><ol id="b-powder"></ol><a class="play" href="/powder/">Play Powder Run</a></section>
     <section id="powderair"><h2>Powder Run: Big Air</h2><p class="sub">Three huge jumps. Points only</p><ol id="b-powderair"></ol><a class="play" href="/powder/">Play Big Air</a></section>
+    <section id="powderdaily"><h2>Powder Run: Daily run</h2><p class="sub">Today only. One setup for every rider, a fresh table each day</p><ol id="b-powderdaily"></ol><a class="play" href="/powder/?daily=1">Ride today's run</a></section>
     <section id="powderrace"><h2>Powder Run: Race, Lantern Village</h2><p class="sub">Fastest solo race, by night</p><ol id="b-powderrace"></ol><a class="play" href="/powder/?mt=0">Race</a></section>
     <section id="powderraceday"><h2>Powder Run: Race, Bluebird Ridge</h2><p class="sub">Fastest solo race, by day</p><ol id="b-powderraceday"></ol><a class="play" href="/powder/?mt=1">Race</a></section>
   </div>
@@ -62,7 +63,7 @@ li.me span:last-child{color:var(--accent)} li.me span:first-of-type::after{conte
 </main>
 <script>
 (function () {
-  var API = '/api/scores/', GAMES = [['sleigh', 'sleigh', 'nz-sleigh-rows', 50000], ['powder', 'powder', 'nz-powder-rows', 20000000], ['powderair', 'powderair', 'nz-powder-air-rows', 20000000], ['powderrace', 'powderrace', 'nz-powder-race-rows', 1000000, 1], ['powderraceday', 'powderraceday', 'nz-powder-race-rows-day', 1000000, 1]];
+  var API = '/api/scores/', GAMES = [['sleigh', 'sleigh', 'nz-sleigh-rows', 50000], ['powder', 'powder', 'nz-powder-rows', 20000000], ['powderair', 'powderair', 'nz-powder-air-rows', 20000000], ['powderrace', 'powderrace', 'nz-powder-race-rows', 1000000, 1], ['powderraceday', 'powderraceday', 'nz-powder-race-rows-day', 1000000, 1], ['powderdaily', 'powderd' + new Date().toISOString().slice(0, 10).replace(/-/g, ''), 'nz-powder-daily-rows-x', 20000000]];
   function mmss(t) { var m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
   var uid = ''; try { uid = localStorage.getItem('nz-sleigh-id') || ''; } catch (e) {}
   function el(id) { return document.getElementById(id); }

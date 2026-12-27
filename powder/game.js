@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 50;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 51;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -21,7 +21,12 @@
   // the store keeps the highest number, so a time is stored as 1,000,000 minus hundredths of a second. A live race with friends posts nothing.
   var DAY = /[?&]mt=1/.test(location.search) || (!/[?&]mt=0/.test(location.search) && (function () { try { return localStorage.getItem('nz-powder-mt') === '1'; } catch (e) { return false; } })());
   var API = '/api/scores/', PV = /preview/.test(location.pathname) || /[?&]manual/.test(location.search) ? 'pv' : '';   // the 'pv' boards are for tests
-  var BOARDS = { run: { game: 'powder' + PV, rows: 'nz-powder-rows' + (PV ? '-pv' : ''), key: 'nz-powder2-board', snap: 'powder', shared: [] }, race: { game: 'powderrace' + (DAY ? 'day' : '') + PV, rows: 'nz-powder-race-rows' + (DAY ? '-day' : '') + (PV ? '-pv' : ''), key: 'nz-powder-race-board' + (DAY ? '-day' : ''), snap: 'powderrace' + (DAY ? 'day' : ''), shared: [], time: true }, air: { game: 'powderair' + PV, rows: 'nz-powder-air-rows' + (PV ? '-pv' : ''), key: 'nz-powder-air-board', snap: 'powderair', shared: [] } };
+  // Daily run: one setup a day (mountain and weather from the date, UTC), Presents rules, and a board of its own for that day.
+  var DSTR = new Date().toISOString().slice(0, 10).replace(/-/g, ''), DH = (function () { var h = 7; for (var i = 0; i < DSTR.length; i++) h = (h * 31 + DSTR.charCodeAt(i)) % 100003; return h; })(), DMT = DH % 2, DWX = (DH >> 1) % 3;
+  var DAILY = /[?&]daily=1/.test(location.search), DURL = location.pathname + '?daily=1&mt=' + DMT + '&ev=gifts' + (PV ? '&manual' : '');
+  if (DAILY && (location.search.indexOf('mt=' + DMT) < 0 || location.search.indexOf('ev=gifts') < 0)) { location.replace(DURL); return; }
+  if (DAILY) try { if (localStorage.getItem('nz-powder-daily-date') !== DSTR) { localStorage.removeItem('nz-powder-daily-rows'); localStorage.removeItem('nz-powder-daily-board'); localStorage.setItem('nz-powder-daily-date', DSTR); } } catch (e) {}
+  var BOARDS = { run: DAILY ? { game: 'powderd' + PV + DSTR, rows: 'nz-powder-daily-rows', key: 'nz-powder-daily-board', snap: '-', shared: [] } : { game: 'powder' + PV, rows: 'nz-powder-rows' + (PV ? '-pv' : ''), key: 'nz-powder2-board', snap: 'powder', shared: [] }, race: { game: 'powderrace' + (DAY ? 'day' : '') + PV, rows: 'nz-powder-race-rows' + (DAY ? '-day' : '') + (PV ? '-pv' : ''), key: 'nz-powder-race-board' + (DAY ? '-day' : ''), snap: 'powderrace' + (DAY ? 'day' : ''), shared: [], time: true }, air: { game: 'powderair' + PV, rows: 'nz-powder-air-rows' + (PV ? '-pv' : ''), key: 'nz-powder-air-board', snap: 'powderair', shared: [] } };
   Object.keys(BOARDS).forEach(function (k) { var b = BOARDS[k]; b.board = []; try { b.board = JSON.parse(localStorage.getItem(b.key)) || []; } catch (e) {} });
   // a Big Air best from before this board existed counts as a run
   try { var ab0 = +localStorage.getItem('nz-powder-air-best') || 0, ab1 = +localStorage.getItem('nz-powder-air-best-day') || 0; if (!BOARDS.air.board.length && Math.max(ab0, ab1) > 0) { BOARDS.air.board = [{ s: Math.floor(Math.max(ab0, ab1)), d: Date.now() }]; localStorage.setItem(BOARDS.air.key, JSON.stringify(BOARDS.air.board)); } } catch (e) {}
@@ -1141,7 +1146,15 @@
     r.g = casts(rivalFig(i)); r.g.visible = false; scene.add(r.g); }); })();
   if (el('modes')) [].forEach.call(el('modes').children, function (b, j) { b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state === 'play' || circ) return; if (!net) setMode(MODES[j]); else if (net.host === net.you && !net.quick && net.phase === 'lobby') netSend({ t: 'ev', ev: MODES[j] }); else toast(net.quick ? 'Quick match is a race' : net.phase === 'lobby' ? 'The host picks the event' : 'Wait for the race to end', '', 'hint'); }); });
   setMode(mode);
-  function rivalsReset() { RIV.forEach(function (r, i) { r.s = 9 + i * 2.5; r.v = 11; r.vy = 0; r.push = 0; r.pv = 0; r.down = 0; r.safe = 0; r.wind = 0; r.arm = 0; r.off0 = r.o; r.dOff = 0; r.x = cx(r.s) + r.o; r.y = ground(cx(r.s) + r.o, r.s); r.gy0 = r.y; r.done = 0; r.ahead = true; r.g.visible = mode === 'race'; }); }
+  (function () {
+    var box = el('daily'); if (!box) return; var b = document.createElement('button'); b.type = 'button'; var MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], day = +DSTR.slice(6) + ' ' + MN[+DSTR.slice(4, 6) - 1];
+    var what = (DMT ? 'Bluebird Ridge' : 'Lantern Village') + (DWX === 1 ? ' in heavy snow' : DWX === 2 ? ' in fog' : ', clear');
+    if (DAILY) { ['modes', 'mts', 'circ', 'room'].forEach(function (id) { if (el(id)) el(id).hidden = true; }); if (el('blurb')) el('blurb').textContent = 'Daily run, ' + day + ': Presents on ' + what + '. The same for every rider today. The board below starts fresh each day.';
+      b.textContent = 'Leave the daily run'; b.addEventListener('click', function (e) { e.stopPropagation(); if (state !== 'play') location.replace(location.pathname + '?ev=gifts'); }); }
+    else { b.textContent = 'Daily run, ' + day + ': ' + what; b.addEventListener('click', function (e) { e.stopPropagation(); if (state !== 'play' && !net) location.replace(DURL); }); }
+    box.appendChild(b);
+  })();
+  function rivalsReset() { RIV.forEach(function (r, i) { r.s = 9 + i * 2.5; r.v = 11; r.vy = 0; r.push = 0; r.pv = 0; r.down = 0; r.safe = 0; r.wind = 0; r.arm = 0; r.off0 = r.o; r.dOff = 0; r.x = cx(r.s) + r.o; r.y = ground(cx(r.s) + r.o, r.s); r.gy0 = r.y; r.done = 0; r.ahead = true; r.tk = 0; r.ta = 0; r.tland = 0; r.wasOn = true; r.cr = 1; r.ln = 0; r.g.scale.set(1, 1, 1); r.g.visible = mode === 'race'; }); }
   function rivalsStep(dt) {
     if (mode !== 'race' || dt <= 0 || netRace()) return;
     RIV.forEach(function (r, ri) {
@@ -1156,10 +1169,19 @@
       r.push += r.pv * dt; r.pv *= Math.pow(0.12, dt); r.push *= Math.pow(0.55, dt);
       var w = Math.max(2, samp(Wd, r.s) - 3), k = smooth((r.s - 9) / 60), off = clamp(lerp(r.o, r.A * Math.sin(r.s / r.L + r.ph), k) + r.push, -w, w), rx = cx(r.s) + off, gy = ground(rx, r.s);
       r.dOff = (off - r.off0) / dt; r.off0 = off; r.x = rx;
-      r.vy -= G * dt; r.y += r.vy * dt; var on = r.y <= gy + 0.02; if (on) { r.vy = clamp((gy - r.gy0) / dt, -40, 40); r.y = gy; } r.gy0 = gy;
+      var gv = clamp((gy - r.gy0) / dt, -40, 40); r.vy -= G * dt; r.y += r.vy * dt; var on = r.y <= gy + 0.02; if (on) { r.vy = clamp((gy - r.gy0) / dt, -40, 40); r.y = gy; } r.gy0 = gy;
+      // rivals ride like riders: they lean into turns, hop now and then, and spin, flip or grab when they get air
+      if (on && r.down <= 0 && r.s > 60 && r.s < FINISH - 40 && Math.random() < 0.1 * dt) { r.vy += 5.2; r.y += 0.06; on = false; }
+      if (!on && r.wasOn && r.down <= 0 && r.s > 40 && r.vy - gv > 2.5) { var pick = Math.random(); r.tk = pick < 0.4 ? 1 : pick < 0.6 ? 2 : pick < 0.85 ? 3 : 0; r.ta = 0; r.tdir = Math.random() < 0.5 ? 1 : -1; r.tt = 0; }
+      if (!on && r.tk) { r.tt += dt; if (r.tk < 3) r.ta += (r.tk === 1 ? 7.5 : 6.5) * dt * r.tdir; }
+      if (on && r.tk) { if (r.tt > 0.45 && Math.abs(r.s - s) < 70 && state === 'play') netFeed(r.n + ': ' + (r.tk === 1 ? (Math.abs(r.ta) > 9 ? 'double spin' : Math.abs(r.ta) > 4.6 ? 'full spin' : 'half spin') : r.tk === 2 ? 'flip' : 'board grab')); r.tk = 0; r.ta = Math.round(r.ta / (Math.PI * 2)) * Math.PI * 2 - r.ta; r.ta = -r.ta; r.tland = 1; }
+      if (on && r.tland) { r.ta *= Math.pow(0.0005, dt); if (Math.abs(r.ta) < 0.02) { r.ta = 0; r.tland = 0; } }
+      r.wasOn = on; var grabN = !on && r.tk === 3 ? 1 : 0; r.cr = (r.cr || 1) + ((grabN ? 0.7 : on ? 0.93 + Math.sin(clock * 2.3 + ri * 2) * 0.04 - Math.min(0.12, Math.abs(r.dOff) * 0.02) : 1.02) - (r.cr || 1)) * Math.min(1, dt * 10);
+      r.ln = (r.ln || 0) + (clamp(-r.dOff * 0.07, -0.45, 0.45) - (r.ln || 0)) * Math.min(1, dt * 6); r.g.scale.set(1, r.cr, 1);
       r.g.position.set(rx, r.y + (r.down > 0 ? Math.abs(Math.sin(r.down * 8)) * 0.5 : 0), -r.s); r.g.visible = Math.abs(r.s - s) < 260;
       if (r.down > 0) r.g.rotation.set(r.down * 12, r.down * 7, 0);
-      else r.g.rotation.set(on ? Math.atan((ground(rx, r.s + 0.6) - ground(rx, r.s - 0.6)) / 1.2) : r.g.rotation.x * 0.96, -Math.cos(r.s / r.L + r.ph) * r.A / r.L * k * 1.2 - r.pv * 0.05, (r.wind > 0 ? -0.35 : r.arm > 0 ? 0.45 : 0) * (x > r.x ? 1 : -1));
+      else r.g.rotation.set((on ? Math.atan((ground(rx, r.s + 0.6) - ground(rx, r.s - 0.6)) / 1.2) : (r.px || 0) * 0.96) + (r.tk === 2 || (r.tland && r.tkWas === 2) ? r.ta : 0), -Math.cos(r.s / r.L + r.ph) * r.A / r.L * k * 1.2 - r.pv * 0.05 + (r.tk === 2 || (r.tland && r.tkWas === 2) ? 0 : r.ta || 0), (r.wind > 0 ? -0.35 : r.arm > 0 ? 0.45 : 0) * (x > r.x ? 1 : -1) + r.ln + grabN * 0.5);
+      r.px = on ? Math.atan((ground(rx, r.s + 0.6) - ground(rx, r.s - 0.6)) / 1.2) : (r.px || 0) * 0.96; if (r.tk) r.tkWas = r.tk;
       if (!r.done && r.s >= FINISH) r.done = time || 0.01;
       // a crash, body on body: both go down
       if (state === 'play' && r.down <= 0 && r.safe <= 0 && safe <= 0 && tumble <= 0 && Math.abs(r.s - s) < 1.2 && Math.abs(rx - x) < 0.85 && Math.abs(r.y - y) < 1.4) { rivalDown(r, x > rx ? -1 : 1); wipeout('You and ' + r.n + ' crash'); }
@@ -1296,7 +1318,7 @@
   }
   // The room box on the start screen.
   function netUI(note) {
-    var box = el('room'); if (!box) return; box.textContent = '';
+    var box = el('room'); if (!box) return; box.textContent = ''; if (DAILY) return;
     function line(t, c) { var d = document.createElement('div'); d.textContent = t; if (c) d.className = c; box.appendChild(d); return d; }
     function btn(t, f) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); f(b); }); box.appendChild(b); return b; }
     if (!net) { if (note) line(note, 'dim'); btn('Quick match: race anyone who is waiting', function () { netJoin('quick1'); });
@@ -1461,7 +1483,7 @@
     sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; filmTotal = total; filmFile = null; if (el('clip')) { el('clip').hidden = !filmOK(); el('clip').textContent = 'Make a replay clip to share'; } el('go').textContent = circ ? (circ.done ? 'Circuit done' : 'Next event') : 'Ride again'; el('panel').hidden = false; if (net) { if (net.dead) { netClear(); net = null; } netUI(); } el('dare').hidden = true; offerShare(total); if (mode !== 'race') record(total); else if (!wasNet && time > 30) record(Math.round(1000000 - time * 100));
   }
   function start() {
-    raceN = 4; pushedNow = [0, 0, 0]; audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [], phase: '', idle: 0, shown: lastClip }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'race') { var ang = RIV.filter(function (r, i) { return GRUDGE[i] >= 1; }).map(function (r) { return r.n0 || r.n; }); if (ang.length) setTimeout(function () { if (state === 'play' && !netRace()) toast(ang.join(' and ') + (ang.length > 1 ? ' have' : ' has') + ' not forgotten', 'Watch your sides', 'bad'); }, 5200); }
+    raceN = 4; pushedNow = [0, 0, 0]; audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [], phase: '', idle: 0, shown: lastClip }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(DAILY ? DWX : mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'race') { var ang = RIV.filter(function (r, i) { return GRUDGE[i] >= 1; }).map(function (r) { return r.n0 || r.n; }); if (ang.length) setTimeout(function () { if (state === 'play' && !netRace()) toast(ang.join(' and ') + (ang.length > 1 ? ' have' : ' has') + ' not forgotten', 'Watch your sides', 'bad'); }, 5200); }
     if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
   }
   var secI = 0;
@@ -1716,13 +1738,13 @@
     if (moonLight.castShadow && state === 'play' && raw < 0.2) { slowT += raw; if (++slowN === 150) { if (slowT / slowN > 1 / 40) moonLight.castShadow = false; slowN = 0; slowT = 0; } }   // under 40 frames a second: ride without shadows
   }
   medalLine(); circLine();
-  netUI(); (function (m) { if (m) netJoin(m[1].toLowerCase()); })(/[?&]room=([a-zA-Z0-9]{4,8})/.exec(location.search));
+  netUI(); (function (m) { if (m && !DAILY) netJoin(m[1].toLowerCase()); })(/[?&]room=([a-zA-Z0-9]{4,8})/.exec(location.search));
   if (manual) { tick(0.016); draw(); } else requestAnimationFrame(frame);
   window.__game = {
     state: function () { return state; }, start: start, draw: draw, tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) tick(dt); },
     info: function () { return { lane: lastNI, pen: egg.pen ? egg.pen.s : 0, got: Object.keys(egg.got).join(','), x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
     glance: function () { glance = 1.6; }, close: function (dx, dy, dz, fov) { camera.position.set(x + dx, y + dy, -s + dz); camera.lookAt(x, y + 1.15, -s); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } draw(); },
-    rider: function (i) { setRider(i); }, tap: function () { ev.idle = 1; airNext(); }, net: function () { return net && { open: net.open, you: net.you, host: net.host, phase: net.phase, list: net.list, racing: net.racing, res: net.res, hold: netHold }; }, join: netJoin, go: go, film: function () { return [film ? film.cv.toDataURL('image/jpeg', 0.8) : '', filmFile ? filmFile.size : 0, filmFile ? filmFile.type : '']; }, rivXY: function () { return RIV.map(function (r) { return [r.x, r.s, r.down]; }); }, weather: function (i) { setWx(i); }, ghost: function () { return ghost ? [ghost.t, ghost.p.length / 3, ghostFig.visible] : null; }, mode: function (m) { setMode(m); }, riv: function () { return RIV.map(function (r) { return [r.n, Math.round(r.s), +r.v.toFixed(1), r.done ? +r.done.toFixed(1) : 0]; }); }, ev: function () { return ev; }, clips: function () { return clips.map(function (c) { return [c.f.length, Math.round(c.val), c.cap]; }); }, rp: function () { return rp ? [rp.i, rp.k, rp.n] : null; }, view: function (i) { setView(i); },
+    rider: function (i) { setRider(i); }, tap: function () { ev.idle = 1; airNext(); }, net: function () { return net && { open: net.open, you: net.you, host: net.host, phase: net.phase, list: net.list, racing: net.racing, res: net.res, hold: netHold }; }, join: netJoin, go: go, film: function () { return [film ? film.cv.toDataURL('image/jpeg', 0.8) : '', filmFile ? filmFile.size : 0, filmFile ? filmFile.type : '']; }, rivXY: function () { return RIV.map(function (r) { return [r.x, r.s, r.down, r.tk || 0, r.tt || 0]; }); }, weather: function (i) { setWx(i); }, ghost: function () { return ghost ? [ghost.t, ghost.p.length / 3, ghostFig.visible] : null; }, mode: function (m) { setMode(m); }, riv: function () { return RIV.map(function (r) { return [r.n, Math.round(r.s), +r.v.toFixed(1), r.done ? +r.done.toFixed(1) : 0]; }); }, ev: function () { return ev; }, clips: function () { return clips.map(function (c) { return [c.f.length, Math.round(c.val), c.cap]; }); }, rp: function () { return rp ? [rp.i, rp.k, rp.n] : null; }, view: function (i) { setView(i); },
     bot: function (f) { bot = f; }, renderInfo: function () { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }, tilt: tilt, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, eggs: { gold: [GS, GX], yeti: [YS, YX] }, lanes: LANES, LO: LO, edge: edge, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
     goto: function (q, vel) { if (vel) { v = vel; sp = vel; } hd = 0; s = q; x = cx(q); y = ground(x, q); vx = (cx(q + 1) - cx(q - 1)) / 2 * v; vy = (ground(x, q + 0.5) - ground(x, q - 0.5)) * v; grounded = true; rail = null; camY = y; camX = x; trkClear(); }
   };

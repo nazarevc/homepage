@@ -46,14 +46,15 @@ async function allowed(env, req, count, now) {
   return !r || r.c <= MAX_ROWS_PER_WINDOW;
 }
 
+const DAILY = /^powderd(pv)?20\d{6}$/;      // Powder Run daily run: one board per day, named by the date
 export { Room } from './room.js';
 
 export default {
   async fetch(req, env) {
     const rm = /^\/api\/room\/([a-z0-9]{4,8})\/?$/.exec(new URL(req.url).pathname);
     if (rm) return env.ROOMS.get(env.ROOMS.idFromName(rm[1])).fetch(req);
-    const m = /^\/api\/scores\/([a-z]+)\/?$/.exec(new URL(req.url).pathname);
-    const game = m && Object.prototype.hasOwnProperty.call(CAPS, m[1]) ? m[1] : '';
+    const m = /^\/api\/scores\/([a-z0-9]+)\/?$/.exec(new URL(req.url).pathname);
+    const game = m && (Object.prototype.hasOwnProperty.call(CAPS, m[1]) || DAILY.test(m[1])) ? m[1] : '';
     if (!game) return reply({ error: 'not found' }, 404, req);
     try {
       if (req.method === 'GET') return reply(await top(env, game), 200, req);
@@ -70,7 +71,7 @@ export default {
       let body; try { body = JSON.parse(text); } catch (e) { return reply({ error: 'json' }, 400, req); }
       const list = body && Array.isArray(body.rows) ? body.rows : null;
       if (!list || !list.length || list.length > 20) return reply({ error: 'rows' }, 400, req);
-      const now = Date.now(), rows = list.map((r) => check(r, CAPS[game], now)).filter(Boolean);
+      const now = Date.now(), rows = list.map((r) => check(r, (CAPS[game] || 20000000), now)).filter(Boolean);
       if (!rows.length) return reply({ error: 'rows' }, 400, req);
       if (!(await allowed(env, req, rows.length, now))) return reply({ error: 'slow down' }, 429, req);
       // Add the player, or raise the player's score. A lower score changes nothing.
