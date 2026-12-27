@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 35;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 36;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -1123,7 +1123,8 @@
   var net = null, netHold = 0, netBeat = 0;
   var ROOM_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + ((/^localhost$|^127\./.test(location.hostname) && (/[?&]roomhost=([\w.:-]+)/.exec(location.search) || [])[1]) || location.host) + '/api/room/';
   function netRace() { return !!(net && net.racing); }
-  function nRacers() { return netRace() ? net.count : 4; }
+  var raceN = 4;                                              // riders in the race that is on or just ended
+  function nRacers() { return raceN; }
   function netSend(m) { if (net && net.open && net.ws.readyState === 1) try { net.ws.send(JSON.stringify(m)); } catch (e) {} }
   function netName(slot) { var n = 'A rider'; if (net) net.list.forEach(function (p) { if (p.i === slot) n = clean(p.n); }); return n; }
   function netJoin(code) {
@@ -1150,7 +1151,7 @@
       net.list = m.list || net.list; net.phase = 'race'; net.res = []; net.dead = false; netClear();
       var others = net.list.filter(function (p) { return p.i !== net.you; }); net.count = others.length + 1;
       RIV.forEach(function (r, k) { var p = others[k]; r.n0 = r.n0 || r.n; if (p) { r.n = clean(p.n); r.net = { slot: p.i, d: null, at: 0, seen: false, gone: false, fl: 0 }; } });
-      net.racing = true; if (rp) rpEnd(); start(); setWx(0); x = cx(s) + (net.you - 1.5) * 3.4; y = ground(x, s); camY = y; camX = x; grounded = true; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; yaw = 0; pitch = 0; safe = 3; netHold = (m.wait || 4000) / 1000; netUI(); return;
+      net.racing = true; if (rp) rpEnd(); start(); raceN = net.count; setWx(0); x = cx(s) + (net.you - 1.5) * 3.4; y = ground(x, s); camY = y; camX = x; grounded = true; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; yaw = 0; pitch = 0; safe = 3; netHold = (m.wait || 4000) / 1000; netUI(); return;
     }
     if ((m.t === 'push' || m.t === 'crash') && state === 'play' && netHold <= 0 && safe <= 0 && tumble <= 0) { wipeout(m.t === 'push' ? netName(m.from) + ' pushes you over' : 'You and ' + netName(m.from) + ' crash'); return; }
     if (m.t === 'res') { net.res = m.list || []; var last = net.res[net.res.length - 1]; if (state === 'play' && last && last.i !== net.you) toast(clean(last.n) + ' finishes', mmss(last.time), 'hint'); netUI(); }
@@ -1294,7 +1295,7 @@
     sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; filmTotal = total; filmFile = null; if (el('clip')) { el('clip').hidden = !filmOK(); el('clip').textContent = 'Make a replay clip to share'; } el('go').textContent = 'Ride again'; el('panel').hidden = false; if (net) { if (net.dead) { netClear(); net = null; } netUI(); } el('dare').hidden = true; offerShare(total); if (!air) record(total);
   }
   function start() {
-    audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [] }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
+    raceN = 4; audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [] }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
   }
   var secI = 0;
 
