@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 32;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 33;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -1124,13 +1124,29 @@
   var ghostFig = new T.Group(), ghostMat = new T.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.3, depthWrite: false });
   part(new T.BoxGeometry(0.3, 0.04, 1.3), ghostMat, 0, 0.04, 0, ghostFig); part(new T.CylinderGeometry(0.2, 0.26, 0.95, 10), ghostMat, 0.03, 0.75, 0, ghostFig).rotation.z = -0.25; part(new T.SphereGeometry(0.2, 12, 8), ghostMat, 0.16, 1.42, 0, ghostFig);
   ghostFig.scale.setScalar(1.15); ghostFig.visible = false; scene.add(ghostFig);
+  // Map, top left: the course from above, top to village, with a dot for each racer. You are the gold dot.
+  var ghostS = -1, mapC = el('map'), mapG = mapC && mapC.getContext('2d'), mapBase = null, mapN = 0, MAPCOL = ['#e0564c', '#9fd6ff', '#f2a03a'];
+  function mapXY(q, off) { return [27 + (cx(q) + (off || 0)) * 0.42, 6 + q / FINISH * 148]; }
+  function mapDraw() {
+    if (!mapG) return; var on = state === 'play' && mode !== 'air'; mapC.hidden = !on; if (!on || mapN++ % 4) return;
+    var g = mapG, k = mapC.width / 54, q, a;
+    if (!mapBase) { mapBase = document.createElement('canvas'); mapBase.width = mapC.width; mapBase.height = mapC.height; var b = mapBase.getContext('2d'); b.scale(k, k);
+      b.fillStyle = 'rgba(8,14,26,.45)'; b.beginPath(); b.rect(0, 0, 54, 160); b.fill();
+      b.lineCap = b.lineJoin = 'round'; b.strokeStyle = 'rgba(255,255,255,.85)'; b.lineWidth = 3.2; b.beginPath(); for (q = 0; q <= FINISH; q += 20) { a = mapXY(q); if (q) b.lineTo(a[0], a[1]); else b.moveTo(a[0], a[1]); } b.stroke();
+      b.fillStyle = '#4d9fe6'; gaps.forEach(function (gp) { a = mapXY(gp.s); b.fillRect(a[0] - 4, a[1] - 0.8, 8, 1.6); });
+      b.fillStyle = '#e8c56a'; a = mapXY(FINISH); b.fillRect(a[0] - 6, a[1] - 1, 12, 2); }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, mapC.width, mapC.height); g.drawImage(mapBase, 0, 0); g.scale(k, k);
+    function dot(q, off, col, r) { var a = mapXY(clamp(q, 0, FINISH), off); g.fillStyle = col; g.beginPath(); g.arc(a[0], a[1], r, 0, 6.2832); g.fill(); g.strokeStyle = 'rgba(5,10,20,.8)'; g.lineWidth = 0.8; g.stroke(); }
+    if (mode === 'race') { if (ghost && ghostS >= 0 && ghostFig.visible !== undefined && time > 1.5) dot(ghostS, 0, 'rgba(255,255,255,.55)', 2.2); RIV.forEach(function (r, i) { dot(r.s, r.x - cx(r.s), r.down > 0 ? '#777' : MAPCOL[i], 2.6); }); }
+    dot(s, x - cx(s), '#e8c56a', 3.4);
+  }
   function ghostStep() {
-    if (mode !== 'race') { ghostFig.visible = false; return; }
+    ghostS = -1; if (mode !== 'race') { ghostFig.visible = false; return; }
     if (state === 'play' && time >= ghostRec.length / 3 * 0.1) ghostRec.push(Math.round(x * 10), Math.round(y * 10), Math.round(s * 10));
     if (!ghost || state !== 'play') { ghostFig.visible = false; return; }
     var f = time / 0.1, i = Math.min(f | 0, ghost.p.length / 3 - 2), k = Math.min(1, f - i), p = ghost.p, a = i * 3;
     if (i < 0 || a + 5 >= p.length) { ghostFig.visible = false; return; }
-    var gs = lerp(p[a + 2], p[a + 5], k) / 10; ghostFig.position.set(lerp(p[a], p[a + 3], k) / 10, lerp(p[a + 1], p[a + 4], k) / 10, -gs); ghostFig.visible = time > 1.5 && Math.abs(gs - s) < 220 && Math.abs(gs - s) > 1.5;
+    var gs = lerp(p[a + 2], p[a + 5], k) / 10; ghostS = gs; ghostFig.position.set(lerp(p[a], p[a + 3], k) / 10, lerp(p[a + 1], p[a + 4], k) / 10, -gs); ghostFig.visible = time > 1.5 && Math.abs(gs - s) < 220 && Math.abs(gs - s) > 1.5;
   }
   function ghostSave() { ghostNew = !ghost || time < ghost.t; if (ghostNew) { ghost = { t: time, p: ghostRec.slice() }; try { localStorage.setItem(GKEY, JSON.stringify(ghost)); } catch (e) {} } }
   // Weather: most runs are clear, some have heavy snow, a few have fog.
@@ -1177,6 +1193,7 @@
     if (!grounded && !rail) { endGrab(); if (aligned()) { rotTricks(); chain = chain.concat(airTricks); } airTricks = []; }
     if (rail) { addGrind(); rail = null; } bank();
     myPlace = mode === 'race' ? place() : 0; if (myPlace) { score += PLACE_PTS[myPlace]; ghostSave(); } ghostFig.visible = false;
+    if (mapC) mapC.hidden = true;
     state = 'done'; doneT = 0; S.finish(); seen = true; try { localStorage.setItem('nz-powder-seen', '1'); } catch (e) {}
     el('pads').className = 'pads'; toast(mode === 'air' ? 'Big Air done' : myPlace === 1 ? 'You win' : 'Finish', mode === 'air' ? fmt(score) + ' points' : (myPlace ? ord(myPlace) + ' of 4, ' : '') + mmss(time), 'gold');
   }
@@ -1314,7 +1331,7 @@
       var huge = !grounded && !rail && tumble <= 0 && y - ground(x, s) > 5.5 && slowLeft > 0;
       if (grounded || rail) slowLeft = 1.4; else if (huge) slowLeft -= dt;
       slowK += ((huge ? 0.4 : 1) - slowK) * Math.min(1, dt * (huge ? 5 : 3.5));
-      var dtp = dt * slowK; play(dtp); time += dt - dtp; rivalsStep(dtp); ghostStep(); if (state === 'play' && mode !== 'air') { while (secI + 1 < SECTIONS.length && s > SECTIONS[secI + 1][0]) { secI++; toast(SECTIONS[secI][1], '', 'gold'); } } }
+      var dtp = dt * slowK; play(dtp); time += dt - dtp; rivalsStep(dtp); ghostStep(); mapDraw(); if (state === 'play' && mode !== 'air') { while (secI + 1 < SECTIONS.length && s > SECTIONS[secI + 1][0]) { secI++; toast(SECTIONS[secI][1], '', 'gold'); } } }
     else if (state === 'done') { if (rp) rpStep(dt); else { coast(dt); rivalsStep(dt); } }
     else { x = cx(8); s = 8; y = ground(x, s); steer = Math.sin(clock) * 0.2; }
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) el('toast').className = 'toast'; }
