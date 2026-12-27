@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 53;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 54;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -120,6 +120,15 @@
   setInterval(function () { if (state !== 'play' && !document.hidden) sync(); }, 6000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && state !== 'play') sync(); });
   if (el('riders')) [].forEach.call(el('riders').children, function (b, j) { b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state !== 'play') setRider(j); }); });
+  // Exit: leave the run, the lesson or the room at any moment and go back to the start panel. Nothing is scored.
+  function exitRun() {
+    if (state !== 'play') return; if (rp) rpEnd(); if (state !== 'play') return;
+    if (net) netLeave(); state = 'ready'; reset(); RIV.forEach(function (r) { r.g.visible = false; }); if (mapC) mapC.hidden = true; ghostFig.visible = false;
+    ['sheet', 'replay', 'clip', 'lesson', 'feed'].forEach(function (id) { if (el(id)) el(id).hidden = true; }); el('pads').className = 'pads'; el('toast').className = 'toast'; showChain();
+    el('go').textContent = 'Drop in'; el('panel').hidden = false; netUI(); hud(); view();
+  }
+  if (el('exit')) el('exit').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); exitRun(); });
+  window.addEventListener('keydown', function (e) { if (e.code === 'Escape' && state === 'play') { e.preventDefault(); exitRun(); } });
   if (el('again')) el('again').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state === 'play' && time > 1 && !netRace()) start(); });
   if (el('replay')) el('replay').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state === 'done' && !rp && rpStart(true)) el('panel').hidden = true; });
   el('reroll').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); rename(); view(); sync(); });
@@ -950,7 +959,7 @@
     el('score').textContent = fmt(score); el('time').textContent = mmss(time); el('kmh').textContent = Math.round((grounded || rail ? sp : Math.sqrt(v * v + vx * vx)) * 3.6);
     el('meter').firstChild.style.width = Math.round((santa > 0 ? santa / 9 : meter) * 100) + '%'; el('meter').className = 'meter' + (santa > 0 ? ' on' : '');
     el('bGrab').textContent = mode === 'race' && (grounded || rail) ? 'Push' : 'Grab';
-    if (el('again')) el('again').hidden = state !== 'play' || netRace(); if (el('back')) el('back').hidden = state === 'play';
+    if (el('again')) el('again').hidden = state !== 'play' || netRace() || SCHOOL; if (el('back')) el('back').hidden = state === 'play'; if (el('exit')) el('exit').hidden = state !== 'play';
     if (el('place')) el('place').textContent = state !== 'play' ? '' : mode === 'air' ? 'Jump ' + Math.min(3, ev.i + 1) + ' of 3' : mode === 'gifts' ? giftsGot + ' presents' : ord(place()) + ' of ' + nRacers() + '';
     el('prog').style.width = clamp(s / FINISH * 100, 0, 100) + '%'; el('bBoost').className = (pad.boost ? 'down ' : '') + (meter > 0.05 || santa > 0 || freeB ? 'ready' : ''); lights();
   }

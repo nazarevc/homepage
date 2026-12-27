@@ -31,6 +31,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:max(16px,env(safe-area-inset-top)) 20px 0;z-index:2;pointer-events:none;font-size:14px;font-feature-settings:"tnum"}
 .top a{pointer-events:auto;color:var(--ink2);text-decoration:none}
 .top a:hover{color:var(--ink)}
+.top button{pointer-events:auto;color:var(--ink2);background:none;border:1px solid var(--line);border-radius:8px;padding:.3em .8em;font:inherit;font-size:13px;cursor:pointer}
+.top button[hidden]{display:none}
 .hud{color:var(--ink2);text-align:right}
 .hud b{font-weight:500;color:var(--ink)}
 .lives{letter-spacing:.3em;color:#d6453d;margin-left:.8em}
@@ -55,7 +57,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <body>
 <canvas id="c" aria-label="Sleigh Surf, a small game. Press space or tap to jump."></canvas>
 <div class="top">
-  <a href="https://nazare.io/" id="back">&larr; nazare.io</a>
+  <a href="https://nazare.io/" id="back">&larr; nazare.io</a><button id="exit" type="button" hidden>Exit</button>
   <div class="hud"><b id="gifts">0</b> presents &middot; <b id="dist">0</b> m<span class="lives" id="lives"></span></div>
 </div>
 <div class="panel" id="panel">
@@ -257,11 +259,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   }
   function start() {
     if (state === 'over' && t - overAt < 0.7) return;
-    reset(); state = 'play'; el('panel').hidden = true;
+    reset(); state = 'play'; el('panel').hidden = true; el('exit').hidden = false; el('back').hidden = true;
   }
   var overAt = 0;
+  // Exit: end the run now and go back to the start panel. The run still counts.
+  function exitRun() { if (state !== 'play') return; over(); el('title').textContent = 'Run ended'; }
+  ['pointerdown', 'pointerup', 'click'].forEach(function (n) { el('exit').addEventListener(n, function (e) { e.stopPropagation(); if (n === 'pointerup') exitRun(); }); });
   function over() {
-    state = 'over'; overAt = t; safe = 0;
+    state = 'over'; overAt = t; safe = 0; el('exit').hidden = true; el('back').hidden = false;
     var m = Math.floor(scroll / (40 * k)), score = gifts * 10 + m;
     var isBest = score > best; if (isBest) { best = score; try { localStorage.setItem('nz-sleigh-best', best); } catch (e) {} }
     el('title').textContent = 'Santa is in the water';
@@ -416,7 +421,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   canvas.addEventListener('pointerdown', function (e) { e.preventDefault(); jump(); });
   window.addEventListener('keydown', function (e) {
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) jump(); }
-    if (e.code === 'Escape') location.href = el('back').href;
+    if (e.code === 'Escape') { if (state === 'play') exitRun(); else location.href = el('back').href; return; }
   });
   resize(); reset(); el('panel').hidden = false; view(); sync();
   requestAnimationFrame(frame);
