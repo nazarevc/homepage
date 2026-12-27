@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 34;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 35;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -1188,7 +1188,7 @@
     btn('Share the link', function (b) { var url = 'https://nazare.io/powder/?room=' + net.code, d = { title: 'Powder Run', text: 'Race me on Powder Run', url: url };
       if (navigator.share) { navigator.share(d).catch(function () {}); return; } if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { b.textContent = 'Link copied'; }); });
     btn('Leave the room', netLeave);
-    el('go').textContent = net.phase === 'race' ? 'Wait for the race to end' : host ? 'Start the race' : 'Wait for the host';
+    el('go').textContent = host ? (net.phase === 'race' ? 'Start a new race now' : 'Start the race') : net.phase === 'race' ? 'Wait for the race to end' : 'Wait for the host';
   }
   function place() { var p = 1; RIV.forEach(function (r) { if (r.done || r.s > s) p++; }); return p; }
   var myPlace = 0, PLACE_PTS = [0, 10000, 5000, 2000, 0];
@@ -1458,7 +1458,7 @@
   window.addEventListener('resize', resize);
 
   // ================= Input =================
-  function go() { if (rp) { rpEnd(); return; } if (state === 'play') return; if (net) { if (net.host === net.you && net.phase === 'lobby' && net.open) netSend({ t: 'go' }); return; } if (state === 'done' && doneT < 3.2) return; if (tilt.on) { tilt.zero = null; tiltAsk().then(function (ok) { if (!ok) { tilt.on = false; tiltLabel('motion access was refused'); } }); } start(); }
+  function go() { if (rp) { rpEnd(); return; } if (state === 'play') return; if (net) { if (net.host === net.you && net.open) { if (net.phase !== 'lobby') netSend({ t: 'again' }); netSend({ t: 'go' }); } return; } if (state === 'done' && doneT < 3.2) return; if (tilt.on) { tilt.zero = null; tiltAsk().then(function (ok) { if (!ok) { tilt.on = false; tiltLabel('motion access was refused'); } }); } start(); }
   el('go').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); go(); });
   window.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
