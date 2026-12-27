@@ -39,7 +39,7 @@ export class Room {
     if (m.t === 's') { if (Array.isArray(m.d) && m.d.length <= 10 && m.d.every((v) => typeof v === 'number' && isFinite(v))) this.all({ t: 's', i, d: m.d }, i); return; }
     if (m.t === 'push' || m.t === 'crash') { const to = this.slots[m.to | 0]; if (to && (m.to | 0) !== i && this.phase === 'race') this.send(to, { t: m.t, from: i }); return; }
     if (m.t === 'go' && i === this.host() && this.phase !== 'race') { this.phase = 'race'; this.res = []; this.slots.forEach((x) => { if (x) x.racing = true; }); this.all({ t: 'go', wait: 4000, list: this.list() }); return; }
-    if (m.t === 'fin' && this.phase === 'race' && p.racing) { p.racing = false; const time = +m.time, score = +m.score; if (!(time > 20 && time < 3600) || !(score >= 0 && score < 2e7)) return; this.res.push({ i, n: p.n, time: Math.round(time * 100) / 100, score: Math.floor(score) }); this.res.sort((a, b) => a.time - b.time); this.all({ t: 'res', list: this.res }); this.done(); return; }
+    if (m.t === 'fin' && this.phase === 'race' && p.racing) { p.racing = false; const time = +m.time, score = +m.score; if (!(time > 5 && time < 3600) || !(score >= 0 && score < 2e7)) return; this.res.push({ i, n: p.n, time: Math.round(time * 100) / 100, score: Math.floor(score) }); this.res.sort((a, b) => a.time - b.time); this.all({ t: 'res', list: this.res }); this.done(); return; }
     if (m.t === 'again' && i === this.host()) { this.phase = 'lobby'; this.res = []; this.all(this.room()); return; }
     if (m.t === 'me') { p.r = m.r === 1 ? 1 : 0; this.all(this.room()); }
   }
