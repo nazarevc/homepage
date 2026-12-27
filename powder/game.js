@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 54;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 55;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -1676,7 +1676,7 @@
     var rec; try { rec = new MediaRecorder(cv.captureStream(30), { mimeType: type, videoBitsPerSecond: 2500000 }); } catch (e) { return false; }
     var parts = []; rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
     rec.onstop = function () { var ext = type.indexOf('mp4') > 0 ? 'mp4' : 'webm', b = new Blob(parts, { type: type.split(';')[0] }); film = null; if (!b.size) { el('clip').textContent = 'The clip did not record'; return; } filmFile = new File([b], 'powder-run.' + ext, { type: b.type }); el('clip').textContent = 'Share the clip'; };
-    film = { cv: cv, g: cv.getContext('2d'), rec: rec }; filmFile = null; rec.start(); return true;
+    film = { cv: cv, g: cv.getContext('2d'), rec: rec, n: 0 }; filmFile = null; return true;      // the recorder starts in filmFrame, once a frame of the game is on the clip's canvas
   }
   function filmFrame() {
     var g = film.g, w = film.cv.width, h = film.cv.height, sw = canvas.width, sh = canvas.height, k = Math.max(w / sw, h / sh);
@@ -1685,8 +1685,9 @@
     g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '600 26px Georgia, serif'; g.fillText('Powder Run', w / 2, 44);
     g.font = '700 46px system-ui, sans-serif'; g.fillStyle = '#e8c56a'; g.fillText(fmt(filmTotal), w / 2, h - 86);
     g.font = '20px system-ui, sans-serif'; g.fillStyle = '#dbe6f2'; g.fillText(clips[rp.i] ? clips[rp.i].cap : '', w / 2, h - 52); g.fillText('nazare.io/powder', w / 2, h - 22);
+    if (++film.n === 3 && film.rec.state === 'inactive') film.rec.start();      // the clip opens on the game, not on an empty frame: that first frame is the preview where it is shared
   }
-  function filmStop() { if (film && film.rec.state !== 'inactive') film.rec.stop(); }
+  function filmStop() { if (!film) return; if (film.rec.state !== 'inactive') film.rec.stop(); else { film = null; if (el('clip')) el('clip').textContent = 'The clip did not record'; } }
   if (el('clip')) el('clip').addEventListener('click', function (e) {
     e.stopPropagation(); this.blur(); if (state !== 'done' || rp) return;
     if (filmFile) { var d = { files: [filmFile], title: 'Powder Run', text: 'My run on Powder Run: ' + fmt(filmTotal) + ' points' };
@@ -1794,7 +1795,7 @@
     state: function () { return state; }, start: start, draw: draw, tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) tick(dt); },
     info: function () { return { lane: lastNI, pen: egg.pen ? egg.pen.s : 0, got: Object.keys(egg.got).join(','), x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
     glance: function () { glance = 1.6; }, close: function (dx, dy, dz, fov) { camera.position.set(x + dx, y + dy, -s + dz); camera.lookAt(x, y + 1.15, -s); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } draw(); },
-    rider: function (i) { setRider(i); }, tap: function () { ev.idle = 1; airNext(); }, net: function () { return net && { open: net.open, you: net.you, host: net.host, phase: net.phase, list: net.list, racing: net.racing, res: net.res, hold: netHold }; }, join: netJoin, go: go, film: function () { return [film ? film.cv.toDataURL('image/jpeg', 0.8) : '', filmFile ? filmFile.size : 0, filmFile ? filmFile.type : '']; }, rivXY: function () { return RIV.map(function (r) { return [r.x, r.s, r.down, r.tk || 0, r.tt || 0]; }); }, weather: function (i) { setWx(i); }, ghost: function () { return ghost ? [ghost.t, ghost.p.length / 3, ghostFig.visible] : null; }, mode: function (m) { setMode(m); }, riv: function () { return RIV.map(function (r) { return [r.n, Math.round(r.s), +r.v.toFixed(1), r.done ? +r.done.toFixed(1) : 0]; }); }, ev: function () { return ev; }, clips: function () { return clips.map(function (c) { return [c.f.length, Math.round(c.val), c.cap]; }); }, rp: function () { return rp ? [rp.i, rp.k, rp.n] : null; }, view: function (i) { setView(i); },
+    rider: function (i) { setRider(i); }, tap: function () { ev.idle = 1; airNext(); }, net: function () { return net && { open: net.open, you: net.you, host: net.host, phase: net.phase, list: net.list, racing: net.racing, res: net.res, hold: netHold }; }, join: netJoin, go: go, filmFile: function () { return filmFile; }, film: function () { return [film ? film.cv.toDataURL('image/jpeg', 0.8) : '', filmFile ? filmFile.size : 0, filmFile ? filmFile.type : '']; }, rivXY: function () { return RIV.map(function (r) { return [r.x, r.s, r.down, r.tk || 0, r.tt || 0]; }); }, weather: function (i) { setWx(i); }, ghost: function () { return ghost ? [ghost.t, ghost.p.length / 3, ghostFig.visible] : null; }, mode: function (m) { setMode(m); }, riv: function () { return RIV.map(function (r) { return [r.n, Math.round(r.s), +r.v.toFixed(1), r.done ? +r.done.toFixed(1) : 0]; }); }, ev: function () { return ev; }, clips: function () { return clips.map(function (c) { return [c.f.length, Math.round(c.val), c.cap]; }); }, rp: function () { return rp ? [rp.i, rp.k, rp.n] : null; }, view: function (i) { setView(i); },
     bot: function (f) { bot = f; }, renderInfo: function () { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }, tilt: tilt, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, eggs: { gold: [GS, GX], yeti: [YS, YX] }, lanes: LANES, LO: LO, edge: edge, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
     goto: function (q, vel) { if (vel) { v = vel; sp = vel; } hd = 0; s = q; x = cx(q); y = ground(x, q); vx = (cx(q + 1) - cx(q - 1)) / 2 * v; vy = (ground(x, q + 0.5) - ground(x, q - 0.5)) * v; grounded = true; rail = null; camY = y; camX = x; trkClear(); }
   };
