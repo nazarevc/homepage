@@ -1,4 +1,5 @@
 // Score store for the nazare.io games (Sleigh Surf, Powder Run). Runs on nazare.io/api/scores/*.
+// The same Worker passes nazare.io/api/room/<code> to the race rooms in room.js.
 //   GET  /api/scores/<game>   the top 20, one row per player: [{n, s, d, u}]
 //   POST /api/scores/<game>   body {rows: [{n, s, d, u}]} (up to 20 rows); answers with the new top 20
 // The store only adds. A post can add a player or raise a player's score. Nothing a client sends can
@@ -44,8 +45,12 @@ async function allowed(env, req, count, now) {
   return !r || r.c <= MAX_ROWS_PER_WINDOW;
 }
 
+export { Room } from './room.js';
+
 export default {
   async fetch(req, env) {
+    const rm = /^\/api\/room\/([a-z0-9]{4,8})\/?$/.exec(new URL(req.url).pathname);
+    if (rm) return env.ROOMS.get(env.ROOMS.idFromName(rm[1])).fetch(req);
     const m = /^\/api\/scores\/([a-z]+)\/?$/.exec(new URL(req.url).pathname);
     const game = m && Object.prototype.hasOwnProperty.call(CAPS, m[1]) ? m[1] : '';
     if (!game) return reply({ error: 'not found' }, 404, req);
