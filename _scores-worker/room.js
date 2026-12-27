@@ -24,7 +24,7 @@ export class Room {
     if (i < 0) return new Response('full', { status: 409 });
     const pair = new WebSocketPair(), ws = pair[1]; ws.accept();
     if (this.host() < 0) { this.mt = q.get('mt') === '1' ? 1 : 0; this.phase = 'lobby'; this.res = []; }
-    const p = { ws, n: clean(q.get('n')), r: q.get('r') === '1' ? 1 : 0, n0: 0, w0: 0, racing: false };
+    const p = { ws, n: clean(q.get('n')), r: ['1', '2', '3'].includes(q.get('r')) ? +q.get('r') : 0, n0: 0, w0: 0, racing: false };
     this.slots[i] = p;
     this.send(p, Object.assign(this.room(), { t: 'hi', you: i })); this.all(this.room(), i);
     ws.addEventListener('message', (e) => this.got(i, p, e.data));
@@ -41,7 +41,7 @@ export class Room {
     if (m.t === 'go' && i === this.host() && this.phase !== 'race') { this.phase = 'race'; this.res = []; this.slots.forEach((x) => { if (x) x.racing = true; }); this.all({ t: 'go', wait: 4000, list: this.list() }); return; }
     if (m.t === 'fin' && this.phase === 'race' && p.racing) { p.racing = false; const time = +m.time, score = +m.score; if (!(time > 5 && time < 3600) || !(score >= 0 && score < 2e7)) return; this.res.push({ i, n: p.n, time: Math.round(time * 100) / 100, score: Math.floor(score) }); this.res.sort((a, b) => a.time - b.time); this.all({ t: 'res', list: this.res }); this.done(); return; }
     if (m.t === 'again' && i === this.host()) { this.phase = 'lobby'; this.res = []; this.all(this.room()); return; }
-    if (m.t === 'me') { p.r = m.r === 1 ? 1 : 0; this.all(this.room()); }
+    if (m.t === 'me') { p.r = [1, 2, 3].includes(m.r) ? m.r : 0; this.all(this.room()); }
   }
   done() { if (this.phase === 'race' && !this.slots.some((x) => x && x.racing)) { this.phase = 'lobby'; this.all(this.room()); } }
 }
