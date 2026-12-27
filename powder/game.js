@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 48;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 49;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -1199,13 +1199,22 @@
   function nRacers() { return raceN; }
   function netSend(m) { if (net && net.open && net.ws.readyState === 1) try { net.ws.send(JSON.stringify(m)); } catch (e) {} }
   function netName(slot) { var n = 'A rider'; if (net) net.list.forEach(function (p) { if (p.i === slot) n = clean(p.n); }); return n; }
-  function netJoin(code) {
-    if (net) netLeave(); if (!window.WebSocket) return; if (setMode('race', code) === false) return;
+  // A phone drops the connection when the browser goes to the background, for example to send the link. So the game joins the room again by itself,
+  // and keeps the room code in the address, so a reload of the page comes back to the same room.
+  var rejoin = null;
+  function roomURL(code) { try { history.replaceState(null, '', location.pathname + (code ? '?room=' + code : '')); } catch (e) {} }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (!net && rejoin) netJoin(rejoin.code, 1); else if (net && net.ws.readyState > 1 && !(net.racing && state === 'play')) { var c = net.code; netLeave(); netJoin(c, 1); } });
+  function netJoin(code, retry) {
+    if (net) netLeave(); rejoin = null; if (!window.WebSocket) return; if (setMode('race', code) === false) return; roomURL(code);
     var ws; try { ws = new WebSocket(ROOM_URL + code + '?n=' + encodeURIComponent(who) + '&r=' + riderI + '&mt=' + MT); } catch (e) { return; }
-    var me = net = { ws: ws, code: code, open: false, you: -1, host: -1, phase: 'lobby', list: [], racing: false, count: 1, res: [], note: 'Joining the room' };
-    ws.onopen = function () { me.open = true; me.note = ''; netUI(); };
+    var me = net = { ws: ws, code: code, open: false, you: -1, host: -1, phase: 'lobby', list: [], racing: false, count: 1, res: [], note: 'Joining the room', retry: retry || 0 };
+    ws.onopen = function () { me.open = true; me.note = ''; me.retry = 0; netUI(); };
     ws.onmessage = function (e) { var m; try { m = JSON.parse(e.data); } catch (x) { return; } if (net === me && m) netGot(m); };
-    ws.onclose = function () { if (net !== me) return; var was = me.open; me.open = false; if (me.racing && state === 'play') { toast('Connection lost', 'You ride on alone', 'bad'); RIV.forEach(function (r) { if (r.net) r.net.gone = true; }); me.dead = true; } else { netClear(); net = null; } netUI(was ? 'The room closed' : 'The room is full or could not be reached'); };
+    ws.onclose = function () { if (net !== me) return; var was = me.open; me.open = false;
+      if (me.racing && state === 'play') { toast('Connection lost', 'You ride on alone', 'bad'); RIV.forEach(function (r) { if (r.net) r.net.gone = true; }); me.dead = true; netUI(); return; }
+      netClear(); net = null;
+      if ((was || me.retry) && me.retry < 5) { var n = me.retry + 1; rejoin = { code: code }; netUI('Connection lost. Joining room ' + code.toUpperCase() + ' again.'); setTimeout(function () { if (!net && rejoin && rejoin.code === code && !document.hidden) netJoin(code, n); }, 700 * n); return; }
+      roomURL(''); netUI(was || me.retry ? 'The room could not be reached. Make a new room or open the link again.' : 'The room is full or could not be reached'); };
     netUI();
   }
   function netClear() { RIV.forEach(function (r) { if (r.n0) r.n = r.n0; r.net = null; if (r.gAI) { scene.remove(r.g); r.g = r.gAI; r.gAI = null; } }); }
@@ -1222,12 +1231,12 @@
     inner.scale.setScalar(r.model.k || r.k || 1); inner.add(m); inner.add(new T.Mesh(new T.BoxGeometry(0.3, 0.04, 1.5), lam(k ? 0x2f9e6b : 0x3b8fd6))); inner.children[1].position.y = 0.04; grp.add(inner); casts(grp);
     if (keep !== k) setRider(keep); baking = false; pose(0.016); r.statue = grp; return grp.clone();
   }
-  function netLeave() { if (!net) return; var w = net.ws; netClear(); net = null; try { w.close(); } catch (e) {} netUI(); }
+  function netLeave() { rejoin = null; if (!net) return; var w = net.ws; netClear(); net = null; roomURL(''); try { w.close(); } catch (e) {} netUI(); }
   function netGot(m) {
     if (m.t === 'hi' || m.t === 'room') {
       if (m.t === 'hi') { net.you = m.you; if (m.mt !== MT) { try { localStorage.setItem('nz-powder-mt', String(m.mt)); } catch (e) {} location.replace(location.pathname + '?ev=race&mt=' + m.mt + '&room=' + net.code); return; } }
-      var was = net.list || [], now = m.list || [], had = net.met; net.met = true;
-      net.host = m.host; net.phase = m.phase; net.list = now;
+      var was = net.list || [], now = m.list || [], had = net.met, hostWas = net.host; net.met = true;
+      net.host = m.host; if (had && hostWas !== m.host && m.host === net.you && state !== 'play') toast('You are the host now', 'You start the race', 'hint'); net.phase = m.phase; net.list = now;
       if (had) now.forEach(function (p) { if (p.i !== net.you && !was.some(function (q) { return q.i === p.i; })) {      // a rider came in: say so, with a chime
         toast(clean(p.n) + ' joined', now.length + ' riders in the room', 'hint'); [659, 880, 1319].forEach(function (f, i) { tone(f, 0.25, 'triangle', 0.2, 0, AC && AC.currentTime + i * 0.09); }); try { if (navigator.vibrate) navigator.vibrate([60, 40, 60]); } catch (e) {} } });
       if (had) was.forEach(function (q) { if (q.i !== net.you && state !== 'play' && !now.some(function (p) { return p.i === q.i; })) toast(clean(q.n) + ' left the room', '', 'hint'); });
@@ -1276,8 +1285,8 @@
     line('Room ' + net.code.toUpperCase() + (net.open ? '' : ': ' + (net.note || 'not connected')), 'head');
     net.list.forEach(function (p) { line(clean(p.n) + (p.i === net.you ? ' (you)' : '') + (p.i === net.host ? ', host' : ''), p.i === net.you ? 'me' : ''); });
     if (net.res.length) { line('Last race', 'head'); net.res.forEach(function (r, i) { line(ord(i + 1) + '  ' + clean(r.n) + '  ' + mmss(r.time), r.i === net.you ? 'me' : ''); }); }
-    line(net.phase === 'race' ? 'A race is on. The next one starts when all riders are down.' : net.list.length < 2 ? 'Share the link. The race can start when a friend is in the room. Up to 4 riders.' : host ? 'All here? Start the race.' : 'The host starts the race.', 'dim');
-    btn('Share the link', function (b) { var url = 'https://nazare.io/powder/?room=' + net.code, d = { title: 'Powder Run', text: 'Race me on Powder Run', url: url };
+    line(net.phase === 'race' ? (host ? 'A race is on.' : 'A race is on. You are in the next one. It starts when the riders are down and the host presses start.') : net.list.length < 2 ? 'Share the link. The race can start when a friend is in the room. Up to 4 riders.' : host ? 'All here? Start the race.' : 'The host starts the race.', 'dim');
+    btn('Share the link', function (b) { var url = 'https://nazare.io/powder/?room=' + net.code, d = { url: url };
       if (navigator.share) { navigator.share(d).catch(function () {}); return; } if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { b.textContent = 'Link copied'; }); });
     btn('Leave the room', netLeave);
     el('go').textContent = net.list.length < 2 ? 'Wait for a friend to join' : host ? (net.phase === 'race' ? 'Start a new race now' : 'Start the race') : net.phase === 'race' ? 'Wait for the race to end' : 'Wait for the host';
@@ -1377,7 +1386,7 @@
     if (clipDue) cut();
     if (!grounded && !rail) { endGrab(); if (aligned()) { rotTricks(); chain = chain.concat(airTricks); } airTricks = []; }
     if (rail) { addGrind(); rail = null; } bank();
-    wasNet = netRace(); myPlace = mode === 'race' ? place() : 0;
+    wasNet = netRace(); if (net && net.dead) { var dc = net.code; net = null; netClear(); netJoin(dc, 1); } myPlace = mode === 'race' ? place() : 0;
     if (mode === 'race' && !wasNet) { GRUDGE = GRUDGE.map(function (g, i) { return pushedNow[i] ? g : Math.max(0, g - 1); }); grudgeSave(); } if (myPlace) { score += PLACE_PTS[myPlace]; if (netRace()) netSend({ t: 'fin', time: time, score: score }); else ghostSave(); } ghostFig.visible = false;
     if (mapC) mapC.hidden = true;
     state = 'done'; doneT = 0; S.finish(); S.crowd(mode === 'race' ? [0, 1, 0.6, 0.3, 0.1][myPlace] || 0.3 : 0.5); seen = true; try { localStorage.setItem('nz-powder-seen', '1'); } catch (e) {}
