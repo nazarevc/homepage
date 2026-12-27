@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 47;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 48;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -1226,7 +1226,11 @@
   function netGot(m) {
     if (m.t === 'hi' || m.t === 'room') {
       if (m.t === 'hi') { net.you = m.you; if (m.mt !== MT) { try { localStorage.setItem('nz-powder-mt', String(m.mt)); } catch (e) {} location.replace(location.pathname + '?ev=race&mt=' + m.mt + '&room=' + net.code); return; } }
-      net.host = m.host; net.phase = m.phase; net.list = m.list || [];
+      var was = net.list || [], now = m.list || [], had = net.met; net.met = true;
+      net.host = m.host; net.phase = m.phase; net.list = now;
+      if (had) now.forEach(function (p) { if (p.i !== net.you && !was.some(function (q) { return q.i === p.i; })) {      // a rider came in: say so, with a chime
+        toast(clean(p.n) + ' joined', now.length + ' riders in the room', 'hint'); [659, 880, 1319].forEach(function (f, i) { tone(f, 0.25, 'triangle', 0.2, 0, AC && AC.currentTime + i * 0.09); }); try { if (navigator.vibrate) navigator.vibrate([60, 40, 60]); } catch (e) {} } });
+      if (had) was.forEach(function (q) { if (q.i !== net.you && state !== 'play' && !now.some(function (p) { return p.i === q.i; })) toast(clean(q.n) + ' left the room', '', 'hint'); });
       RIV.forEach(function (r) { if (r.net && !net.list.some(function (p) { return p.i === r.net.slot; })) { if (!r.net.gone && state === 'play') toast(r.n + ' left the race', '', 'hint'); r.net.gone = true; } });
       if (m.phase === 'lobby' && net.racing && state !== 'play') { net.racing = false; netClear(); }
       netUI(); return;
