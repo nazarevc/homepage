@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 39;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 40;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -928,7 +928,7 @@
   var GRABS = { '': ['Mitten Grab', 250], l: ['Tinsel Grab', 300], r: ['Mistletoe Grab', 300], u: ['Star Topper', 350], d: ['Stocking Stuffer', 350] };
   var UBERS = { '': ['Sleigh Ride', 1600], l: ['Reindeer Games', 1800], r: ['Reindeer Games', 1800], u: ['Chimney Dive', 2000], d: ['Chimney Dive', 2000] };
   var grabAt0 = -9;                                           // when Grab was last pressed in the air: two quick presses make the signature move
-  var SIGS = ['Midnight Delivery', 'Tinsel Twister', 'Birch Switch', 'Meltdown'];                  // one per rider: Grab while you hold Boost, in the air
+  var SIGS = ['Dash Away', 'Tinsel Twister', 'Birch Switch', 'Meltdown'];                  // one per rider: Grab while you hold Boost, in the air
   function endGrab() {
     if (!grab) return; grab = false;
     if (grabKind.charAt(0) === 'G') { if (grabT >= 0.4) addTrick(airTricks, 'G', SIGS[riderI] || SIGS[0], 2600 + grabT * 1800); return; }
@@ -1327,7 +1327,7 @@
     clock += dt;
     var gy = ground(x, s), sl = (ground(x, s + 0.6) - ground(x, s - 0.6)) / 1.2;
     rider.position.set(x, y, -s);
-    var onSnow = grounded || !!rail, playing = state === 'play' || !!rp, dcx = bendAt(x, s), k = grabKind.slice(1), uber = grab && !grounded && grabKind.charAt(0) !== 'N';
+    var onSnow = grounded || !!rail, playing = state === 'play' || !!rp, dcx = bendAt(x, s), k = grabKind.slice(1), sig1 = grab && !grounded && grabKind === 'Gu' && riderI === 0, uber = grab && !grounded && grabKind.charAt(0) !== 'N' && !sig1;   // sig1: Santa's own move, he sits on the board and drives it like a sleigh
     var leanT = grounded && playing ? clamp(Math.atan(latA / G) * 0.8, -0.62, 0.62) - brk * 0.42 : 0; leanS += (leanT - leanS) * Math.min(1, dt * 9);
     if (tumble > 0 && playing) spin.rotation.set(tumble * 13, tumble * 8, 0);
     else spin.rotation.set((onSnow ? Math.atan(sl) : Math.atan(sl) * 0.3) + pitch * Math.PI / 180,
@@ -1335,11 +1335,12 @@
     // the board in his hands
     var dz = 0, dy = 0, dx2 = 0, dpy = 0;
     if (tumble > 0 && playing) { dx2 = tumble * 17; dy = tumble * 11; dpy = Math.sin(Math.min(1, tumble) * 3.14) * 1.1; rider.position.y += Math.abs(Math.sin(tumble * 8)) * 0.55 * Math.min(1, tumble * 1.5); }   // a real tumble: he bounces, and the board flies off his feet
+    else if (sig1) { dpy = 0.34; dz = Math.sin(clock * 5) * 0.12; }
     else if (grab && !grounded) { if (uber) { dpy = 1.75; dy = clock * 14; if (k === 'u' || k === 'd') dx2 = 1.2; } else if (k === 'l') dy = 0.6; else if (k === 'r') dy = -0.6; else if (k === 'u') dx2 = -0.5; else if (k === 'd') dz = 0.5; else dx2 = 0.3; }
     deckG.rotation.set(dx2, dy, dz); deckG.position.y += (dpy - deckG.position.y) * Math.min(1, dt * 14);
     // how low he rides: 1 is standing tall
     var cT = 0.8 - Math.abs(leanS) * 0.16 - Math.min(0.1, sp * 0.003);
-    if (!playing) cT = state === 'done' ? 0.9 : 0.84; else if (tumble > 0) cT = 0.6; else if (charging) cT = 0.52; else if (!onSnow) cT = grab ? 0.5 : 0.66; else if (tuck > 0.3) cT = 0.5;
+    if (!playing) cT = state === 'done' ? 0.9 : 0.84; else if (tumble > 0) cT = 0.6; else if (charging) cT = 0.52; else if (sig1) cT = 0.44; else if (!onSnow) cT = grab ? 0.5 : 0.66; else if (tuck > 0.3) cT = 0.5;
     cT -= Math.max(0, landT) * 0.34; crouchS += (clamp(cT, 0.42, 1) - crouchS) * Math.min(1, dt * (cT > crouchS ? 9 : 16));
     var heel = Math.max(0, -leanS), hipY = 0.13 + DM.legK * crouchS, hipX = 0.03 - (1 - crouchS) * 0.2 - heel * 0.1 + Math.max(0, leanS) * 0.06;
     var bend = 0.12 + (1 - crouchS) * 1.25 * (1 - Math.max(0, leanS) * 1.1) + tuck * 0.35 + heel * 0.2, twist = onSnow ? 0.35 - tuck * 0.2 : 0.15;
@@ -1349,16 +1350,18 @@
     var lwant = (playing ? (glance > 0 && tumble <= 0 && !(grab && !grounded) ? 1 : 0) : 1) * clamp((2.5 - Math.abs(lyaw)) / 0.5, 0, 1);
     lookW += (lwant - lookW) * Math.min(1, dt * (lwant > lookW ? 7 : 5)); var lw = smooth(lookW);
     twist = lerp(twist, clamp(lyaw * 0.35, -0.5, 0.5), lw * (playing ? 1 : 0.5));
+    if (sig1) { bend = -0.38; twist = 0; }
     torso.position.set(hipX, hipY, 0); torso.rotation.set(0, twist, -bend);
     head.rotation.set(0, lerp(1.15 - twist, clamp(lyaw, -1.45, 1.45), lw), lerp(bend * 0.75, clamp(lpit, -0.45, 0.75), lw));
     if (RD.blob) { blob.position.set(hipX * 0.7, (hipY + 0.14) / 2, 0); blob.scale.set(0.3, (hipY + 0.02) / 2, 0.31); }
     legs.forEach(function (L) {
-      if (uber) L.foot.set(0.12, hipY - 0.5, L.sd * 0.16); else L.foot.set(0, 0.11, L.sd * 0.27).applyEuler(deckG.rotation);
+      if (sig1) L.foot.set(0.8, hipY - 0.12 + Math.sin(clock * 9 + L.sd) * 0.05, L.sd * 0.13); else if (uber) L.foot.set(0.12, hipY - 0.5, L.sd * 0.16); else L.foot.set(0, 0.11, L.sd * 0.27).applyEuler(deckG.rotation);
       L.hip.set(hipX, hipY, L.sd * DM.hipW); var e = limb(L.thigh, L.shin, L.hip, L.foot, DM.l1, DM.l2, KNEE, L.k); L.e.copy(e); L.knee.position.copy(L.k); L.boot.position.copy(e); L.boot.position.x += 0.03; L.fur.position.copy(e).lerp(L.k, 0.24);
     });
     arms.forEach(function (A) {
       var sd = A.sd; A.sh.set(DM.shX, DM.shY, sd * DM.shW).applyEuler(torso.rotation).add(torso.position); A.sho.position.copy(A.sh);
       if (tumble > 0 && playing) A.to.set(0.2, hipY + 0.6 + Math.sin(clock * 20 + sd) * 0.2, sd * 0.55);
+      else if (sig1) A.to.set(0.6, hipY + 0.34 + Math.sin(clock * 11 + sd * 2) * 0.07, sd * 0.15);            // hands on the reins
       else if (uber) A.to.set(0.05, dpy - 0.08, sd * 0.2);
       else if (pushT > 0 && playing) A.to.set(pushSide * 0.75, hipY + DM.shY * 0.75, sd * 0.2);                 // the shove: both hands out to the side he pushes
       else if (state === 'done' && sd < 0) A.to.set(0.2, hipY + 0.92, sd * 0.42 + Math.sin(clock * 8) * 0.16);   // a wave at the finish
