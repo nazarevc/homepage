@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 36;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 37;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -1236,17 +1236,27 @@
   function setWx(i) { wx = i; var w = WX[i]; scene.fog.near = w.near; scene.fog.far = w.far; flakes.m.material.size = w.size; }
   // Big Air
   var ev = { i: 0, s0: 0, h: 0, wait: 0, res: [] };
+  var AIR_RUN = [300, 300, 300];                              // metres of run-in before each jump: room to line up and wind up
   function airPlace() {
-    var g = gaps[ev.i]; s = g.s - (ev.i === 2 ? 60 : 170); x = cx(s); y = ground(x, s); v = sp = 34; hd = 0; vx = (cx(s + 1) - cx(s - 1)) / 2 * v; vy = 0; grounded = true; rail = null; yaw = 0; pitch = 0; tumble = 0; safe = 1.5; camY = y; camX = x; trkClear(); lastNI = -1;
+    var g = gaps[ev.i]; s = g.s - AIR_RUN[ev.i]; x = cx(s); y = ground(x, s); v = sp = 24; hd = 0; vx = (cx(s + 1) - cx(s - 1)) / 2 * v; vy = 0; grounded = true; rail = null; yaw = 0; pitch = 0; tumble = 0; safe = 1.5; camY = y; camX = x; trkClear(); lastNI = -1;
     ev.s0 = score; ev.h = 0; ev.wait = 0; meter = 1; toast('Jump ' + (ev.i + 1) + ' of 3', g.name, 'gold');
   }
+  function airIdle(dt) {                                      // between jumps: the replay, then wait for a tap
+    if (ev.phase === 'replay') { if (rp) rpStep(dt); if (!rp) { ev.phase = 'wait'; ev.idle = 0; } return; }
+    ev.idle += dt; if (toastT <= 0.05 && ev.idle > 0.3) toast(ev.i >= 3 ? 'Tap for your score' : 'Tap for jump ' + (ev.i + 1), ev.i >= 3 ? '' : gaps[ev.i].name, 'gold');
+    v *= Math.pow(0.2, dt); sp = v; if (ev.idle > 0.5 && (pad.jump || keys[' '] || keys.Enter)) airNext();
+  }
+  function airNext() { if (state !== 'play' || mode !== 'air' || ev.phase !== 'wait') return; ev.phase = ''; if (ev.i >= 3) { rpSeen = true; finish(); } else airPlace(); }
   function airStep(dt) {
     var g = gaps[ev.i]; if (s > g.s - 5 && !grounded) ev.h = Math.max(ev.h, y - ground(x, s));
     var over = s > g.s + 12 && (grounded || rail) && tumble <= 0 && !airTricks.length; ev.wait = over ? ev.wait + dt : 0;
     if (ev.wait > 0.7 || s > g.far + 420) {
       if (rail) { addGrind(); rail = null; } if (tumble <= 0) bank(); chain = []; airTricks = []; showChain();
       var pts = score - ev.s0 + Math.round(ev.h * 150); score = ev.s0 + pts; ev.res.push({ n: g.name, p: pts, h: ev.h });
-      ev.i++; if (ev.i >= 3) finish(); else { airPlace(); toast(g.name + ': ' + fmt(pts), 'Jump ' + (ev.i + 1) + ' of 3 is next: ' + gaps[ev.i].name, 'gold'); }
+      ev.i++; toast(g.name + ': ' + fmt(pts), Math.round(ev.h) + ' m high', 'gold');
+      // the replay of this jump, then a tap takes the rider to the next one
+      if (clipDue) cut(); var nc = lastClip !== ev.shown ? lastClip : null; ev.shown = lastClip;
+      ev.phase = 'wait'; ev.idle = 0; if (nc) { rp = { c: nc, i: 0, k: 0, t: 0, ct: 0, keep: snap(), again: true, n: 0, one: true }; rpClip(); ev.phase = 'replay'; }
     }
   }
   // Replays. The run keeps the last seconds of the rider's state on a tape. A clean big air cuts a clip from it,
@@ -1258,19 +1268,20 @@
     tape.push({ d: dt, a: snap() }); if (tape.length > 480) tape.shift();
     if (clipDue && time >= clipDue.at) cut();
   }
+  var lastClip = null;
   function cut() {
     var t = 0, i = tape.length; while (i > 0 && t < clipDue.len) { i--; t += tape[i].d; }
-    clips.push({ f: tape.slice(i), val: clipDue.val, cap: clipDue.cap }); clips.sort(function (a, b) { return b.val - a.val; }); if (clips.length > 3) clips.length = 3; clipDue = null;
+    lastClip = { f: tape.slice(i), val: clipDue.val, cap: clipDue.cap }; clips.push(lastClip); clips.sort(function (a, b) { return b.val - a.val; }); if (clips.length > 3) clips.length = 3; clipDue = null;
   }
   function rpStart(again) { if (!clips.length) return false; rp = { i: clips.length - 1, k: 0, t: 0, ct: 0, keep: snap(), again: again, n: 0 }; rpSeen = true; safe = 0; rpClip(); return true; }
-  function rpClip() { var c = clips[rp.i]; rp.k = 0; rp.t = 0; rp.ct = 0; rp.n++; unsnap(c.f[0].a); trkClear(); camY = y; camX = x; toast('Replay ' + rp.n + ' of ' + clips.length, c.cap + (coarse ? '. Tap to skip' : '. Space to skip'), 'gold'); }
+  function rpClip() { var c = rp.c || clips[rp.i]; rp.k = 0; rp.t = 0; rp.ct = 0; rp.n++; unsnap(c.f[0].a); trkClear(); camY = y; camX = x; toast(rp.one ? 'Replay' : 'Replay ' + rp.n + ' of ' + clips.length, c.cap + (coarse ? '. Tap to skip' : '. Space to skip'), 'gold'); }
   function rpStep(dt) {
-    var c = clips[rp.i]; rp.ct += dt; rp.t += dt * clamp(c.f.length / 60 / 6.5, 0.5, 0.85);              // half speed, a little faster for a long air
+    var c = rp.c || clips[rp.i]; rp.ct += dt; rp.t += dt * clamp(c.f.length / 60 / 6.5, 0.5, 0.85);              // half speed, a little faster for a long air
     while (rp.k < c.f.length - 1 && rp.t >= c.f[rp.k].d) { rp.t -= c.f[rp.k].d; rp.k++; }
     unsnap(c.f[rp.k].a);
-    if (rp.k >= c.f.length - 1) { if (rp.i > 0) { rp.i--; rpClip(); } else rpEnd(); }
+    if (rp.k >= c.f.length - 1) { if (rp.i > 0 && !rp.one) { rp.i--; rpClip(); } else rpEnd(); }
   }
-  function rpEnd() { if (!rp) return; filmStop(); var again = rp.again; unsnap(rp.keep); rp = null; trkClear(); camY = y; camX = x; toastT = 0.01; if (again) el('panel').hidden = false; else sheet(); }
+  function rpEnd() { if (!rp) return; if (rp.one) { unsnap(rp.keep); rp = null; trkClear(); camY = y; camX = x; toastT = 0.01; return; } filmStop(); var again = rp.again; unsnap(rp.keep); rp = null; trkClear(); camY = y; camX = x; toastT = 0.01; if (again) el('panel').hidden = false; else sheet(); }
   function finish() {
     if (clipDue) cut();
     if (!grounded && !rail) { endGrab(); if (aligned()) { rotTricks(); chain = chain.concat(airTricks); } airTricks = []; }
@@ -1295,7 +1306,7 @@
     sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; filmTotal = total; filmFile = null; if (el('clip')) { el('clip').hidden = !filmOK(); el('clip').textContent = 'Make a replay clip to share'; } el('go').textContent = 'Ride again'; el('panel').hidden = false; if (net) { if (net.dead) { netClear(); net = null; } netUI(); } el('dare').hidden = true; offerShare(total); if (!air) record(total);
   }
   function start() {
-    raceN = 4; audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [] }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
+    raceN = 4; audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [], phase: '', idle: 0, shown: lastClip }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
   }
   var secI = 0;
 
@@ -1341,11 +1352,11 @@
       else if (pushT > 0 && playing) A.to.set(pushSide * 0.75, hipY + DM.shY * 0.75, sd * 0.2);                 // the shove: both hands out to the side he pushes
       else if (state === 'done' && sd < 0) A.to.set(0.2, hipY + 0.92, sd * 0.42 + Math.sin(clock * 8) * 0.16);   // a wave at the finish
       else if (grab && !grounded && ((k === 'l' || k === 'u') ? sd < 0 : sd > 0)) { if (k === 'l') A.to.set(0, 0.1, -0.62); else if (k === 'r') A.to.set(0, 0.1, 0.62); else if (k === 'u') A.to.set(-0.17, 0.08, -0.05); else if (k === 'd') A.to.set(0.17, 0.08, 0.42); else A.to.set(0.17, 0.08, 0.05); A.to.applyEuler(deckG.rotation); }
-      else if (grab && !grounded) A.to.set(0.05, hipY + 0.75, sd * 0.5);                                // the free arm goes up, for style
-      else if (tuck > 0.3 && grounded) A.to.set(0.34, hipY + 0.02, sd * 0.1);
-      else if (!onSnow) A.to.set(0.16, hipY + 0.3 + Math.sin(clock * 9 + sd) * 0.04, sd * 0.56);
-      else A.to.set(0.2 + leanS * 0.14 + brk * 0.1, hipY + 0.13 - sd * 0.05 - Math.abs(leanS) * (leanS * sd > 0 ? 0.05 : 0.3) + brk * 0.2, sd * (0.5 - tuck * 0.2));
-      A.now.lerp(A.to, Math.min(1, dt * 12));
+      else if (grab && !grounded) A.to.set(0.12, hipY + 0.2, sd * 0.3);                                 // the free arm stays low and loose
+      else if (tuck > 0.3 && grounded) A.to.set(-0.16, hipY + 0.04, sd * 0.1);                          // a tuck: hands behind the back
+      else if (!onSnow) A.to.set(0.14, hipY + 0.04, sd * 0.3);
+      else A.to.set(0.1 + leanS * 0.06 + brk * 0.08, hipY - 0.1 - Math.abs(leanS) * (leanS * sd > 0 ? 0.02 : 0.1) + brk * 0.12, sd * (0.25 - tuck * 0.1));   // arms hang loose by the hips; a carve moves them only a little
+      A.now.lerp(A.to, Math.min(1, dt * 7));
       var e = limb(A.up, A.fore, A.sh, A.now, DM.a1, DM.a2, ELBOW, A.k); A.e.copy(e); A.hand.position.copy(e); A.cuff.position.copy(e).lerp(A.k, 0.25);
     });
     if (RD.mesh) rig(RD);
@@ -1415,7 +1426,7 @@
       if (grounded || rail) slowLeft = 1.4; else if (huge) slowLeft -= dt;
       slowK += ((huge ? 0.4 : 1) - slowK) * Math.min(1, dt * (huge ? 5 : 3.5));
       if (netHold > 0) { var n0 = Math.ceil(netHold); netHold -= dt; var n1 = Math.ceil(netHold); if (n1 !== n0 || toastT <= 0) toast(netHold > 0 ? String(n1) : 'Go', netHold > 0 ? 'Get ready' : '', 'gold'); if (netHold > 0) { netStep(dt); mapDraw(); } }
-      if (netHold <= 0) { var dtp = dt * slowK; play(dtp); time += dt - dtp; rivalsStep(dtp); netStep(dt); ghostStep(); mapDraw(); if (state === 'play' && mode !== 'air') { while (secI + 1 < SECTIONS.length && s > SECTIONS[secI + 1][0]) { secI++; toast(SECTIONS[secI][1], '', 'gold'); } } } }
+      if (mode === 'air' && ev.phase) airIdle(dt); else if (netHold <= 0) { var dtp = dt * slowK; play(dtp); time += dt - dtp; rivalsStep(dtp); netStep(dt); ghostStep(); mapDraw(); if (state === 'play' && mode !== 'air') { while (secI + 1 < SECTIONS.length && s > SECTIONS[secI + 1][0]) { secI++; toast(SECTIONS[secI][1], '', 'gold'); } } } }
     else if (state === 'done') { if (rp) rpStep(dt); else { coast(dt); rivalsStep(dt); netStep(dt); } }
     else { x = cx(8); s = 8; y = ground(x, s); steer = Math.sin(clock) * 0.2; }
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) el('toast').className = 'toast'; }
@@ -1476,6 +1487,7 @@
   function stickMove(e) { var dx = clamp((e.clientX - sx0) / 46, -1, 1), dy = clamp((e.clientY - sy0) / 46, -1, 1); pad.sx = Math.abs(dx) < 0.12 ? 0 : dx; pad.sy = Math.abs(dy) < 0.3 ? 0 : dy; knob.style.transform = 'translate(' + dx * 34 + 'px,' + dy * 34 + 'px)'; }
   canvas.addEventListener('pointerdown', function (e) {
     if (rp) { if (rp.ct > 0.4 || rp.n > 1) rpEnd(); return; }
+    if (state === 'play' && mode === 'air' && ev.phase === 'wait' && ev.idle > 0.3) { airNext(); return; }
     if (state !== 'play' || e.pointerType === 'mouse') return;
     if (e.clientX < window.innerWidth * 0.55 && stickId === null) { stickId = e.pointerId; sx0 = e.clientX; sy0 = e.clientY; stickEl.style.left = (sx0 - 60) + 'px'; stickEl.style.top = (sy0 - 60) + 'px'; stickEl.style.bottom = 'auto'; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} stickMove(e); }
   });
@@ -1550,7 +1562,7 @@
     state: function () { return state; }, start: start, draw: draw, tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) tick(dt); },
     info: function () { return { lane: lastNI, pen: egg.pen ? egg.pen.s : 0, got: Object.keys(egg.got).join(','), x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
     glance: function () { glance = 1.6; }, close: function (dx, dy, dz, fov) { camera.position.set(x + dx, y + dy, -s + dz); camera.lookAt(x, y + 1.15, -s); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } draw(); },
-    rider: function (i) { setRider(i); }, net: function () { return net && { open: net.open, you: net.you, host: net.host, phase: net.phase, list: net.list, racing: net.racing, res: net.res, hold: netHold }; }, join: netJoin, go: go, film: function () { return [film ? film.cv.toDataURL('image/jpeg', 0.8) : '', filmFile ? filmFile.size : 0, filmFile ? filmFile.type : '']; }, rivXY: function () { return RIV.map(function (r) { return [r.x, r.s, r.down]; }); }, weather: function (i) { setWx(i); }, ghost: function () { return ghost ? [ghost.t, ghost.p.length / 3, ghostFig.visible] : null; }, mode: function (m) { setMode(m); }, riv: function () { return RIV.map(function (r) { return [r.n, Math.round(r.s), +r.v.toFixed(1), r.done ? +r.done.toFixed(1) : 0]; }); }, ev: function () { return ev; }, clips: function () { return clips.map(function (c) { return [c.f.length, Math.round(c.val), c.cap]; }); }, rp: function () { return rp ? [rp.i, rp.k, rp.n] : null; }, view: function (i) { setView(i); },
+    rider: function (i) { setRider(i); }, tap: function () { ev.idle = 1; airNext(); }, net: function () { return net && { open: net.open, you: net.you, host: net.host, phase: net.phase, list: net.list, racing: net.racing, res: net.res, hold: netHold }; }, join: netJoin, go: go, film: function () { return [film ? film.cv.toDataURL('image/jpeg', 0.8) : '', filmFile ? filmFile.size : 0, filmFile ? filmFile.type : '']; }, rivXY: function () { return RIV.map(function (r) { return [r.x, r.s, r.down]; }); }, weather: function (i) { setWx(i); }, ghost: function () { return ghost ? [ghost.t, ghost.p.length / 3, ghostFig.visible] : null; }, mode: function (m) { setMode(m); }, riv: function () { return RIV.map(function (r) { return [r.n, Math.round(r.s), +r.v.toFixed(1), r.done ? +r.done.toFixed(1) : 0]; }); }, ev: function () { return ev; }, clips: function () { return clips.map(function (c) { return [c.f.length, Math.round(c.val), c.cap]; }); }, rp: function () { return rp ? [rp.i, rp.k, rp.n] : null; }, view: function (i) { setView(i); },
     bot: function (f) { bot = f; }, renderInfo: function () { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }, tilt: tilt, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, eggs: { gold: [GS, GX], yeti: [YS, YX] }, lanes: LANES, LO: LO, edge: edge, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
     goto: function (q, vel) { if (vel) { v = vel; sp = vel; } hd = 0; s = q; x = cx(q); y = ground(x, q); vx = (cx(q + 1) - cx(q - 1)) / 2 * v; vy = (ground(x, q + 0.5) - ground(x, q - 0.5)) * v; grounded = true; rail = null; camY = y; camX = x; trkClear(); }
   };
