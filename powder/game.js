@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 52;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 53;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -19,7 +19,8 @@
   // ================= Scoreboard (same store and same player name as Sleigh Surf) =================
   // Three boards. Presents: points (the first table of the game). Big Air: points. Solo race: the fastest time, one table per mountain;
   // the store keeps the highest number, so a time is stored as 1,000,000 minus hundredths of a second. A live race with friends posts nothing.
-  var DAY = /[?&]mt=1/.test(location.search) || (!/[?&]mt=0/.test(location.search) && (function () { try { return localStorage.getItem('nz-powder-mt') === '1'; } catch (e) { return false; } })());
+  var MT0 = (function () { var m = /[?&]mt=([012])/.exec(location.search); if (m) return +m[1]; try { return +localStorage.getItem('nz-powder-mt') || 0; } catch (e) { return 0; } })(); if (MT0 > 2) MT0 = 0;
+  var DAY = ['', 'day', 'canyon'][MT0];      // the name the boards and saved bests carry for this mountain
   var API = '/api/scores/', PV = /preview/.test(location.pathname) || /[?&]manual/.test(location.search) ? 'pv' : '';   // the 'pv' boards are for tests
   // Daily run: one setup a day (mountain and weather from the date, UTC), Presents rules, and a board of its own for that day.
   var DSTR = new Date().toISOString().slice(0, 10).replace(/-/g, ''), DH = (function () { var h = 7; for (var i = 0; i < DSTR.length; i++) h = (h * 31 + DSTR.charCodeAt(i)) % 100003; return h; })(), DMT = DH % 2, DWX = (DH >> 1) % 3;
@@ -27,12 +28,12 @@
   var DAILY = !SCHOOL && /[?&]daily=1/.test(location.search), DURL = location.pathname + '?daily=1&mt=' + DMT + '&ev=gifts' + (PV ? '&manual' : '');
   if (DAILY && (location.search.indexOf('mt=' + DMT) < 0 || location.search.indexOf('ev=gifts') < 0)) { location.replace(DURL); return; }
   if (DAILY) try { if (localStorage.getItem('nz-powder-daily-date') !== DSTR) { localStorage.removeItem('nz-powder-daily-rows'); localStorage.removeItem('nz-powder-daily-board'); localStorage.setItem('nz-powder-daily-date', DSTR); } } catch (e) {}
-  var BOARDS = { run: DAILY ? { game: 'powderd' + PV + DSTR, rows: 'nz-powder-daily-rows', key: 'nz-powder-daily-board', snap: '-', shared: [] } : { game: 'powder' + PV, rows: 'nz-powder-rows' + (PV ? '-pv' : ''), key: 'nz-powder2-board', snap: 'powder', shared: [] }, race: { game: 'powderrace' + (DAY ? 'day' : '') + PV, rows: 'nz-powder-race-rows' + (DAY ? '-day' : '') + (PV ? '-pv' : ''), key: 'nz-powder-race-board' + (DAY ? '-day' : ''), snap: 'powderrace' + (DAY ? 'day' : ''), shared: [], time: true }, air: { game: 'powderair' + PV, rows: 'nz-powder-air-rows' + (PV ? '-pv' : ''), key: 'nz-powder-air-board', snap: 'powderair', shared: [] } };
+  var BOARDS = { run: DAILY ? { game: 'powderd' + PV + DSTR, rows: 'nz-powder-daily-rows', key: 'nz-powder-daily-board', snap: '-', shared: [] } : { game: 'powder' + PV, rows: 'nz-powder-rows' + (PV ? '-pv' : ''), key: 'nz-powder2-board', snap: 'powder', shared: [] }, race: { game: 'powderrace' + DAY + PV, rows: 'nz-powder-race-rows' + (DAY ? '-' + DAY : '') + (PV ? '-pv' : ''), key: 'nz-powder-race-board' + (DAY ? '-' + DAY : ''), snap: 'powderrace' + DAY, shared: [], time: true }, air: { game: 'powderair' + PV, rows: 'nz-powder-air-rows' + (PV ? '-pv' : ''), key: 'nz-powder-air-board', snap: 'powderair', shared: [] } };
   Object.keys(BOARDS).forEach(function (k) { var b = BOARDS[k]; b.board = []; try { b.board = JSON.parse(localStorage.getItem(b.key)) || []; } catch (e) {} });
   // a Big Air best from before this board existed counts as a run
   try { var ab0 = +localStorage.getItem('nz-powder-air-best') || 0, ab1 = +localStorage.getItem('nz-powder-air-best-day') || 0; if (!BOARDS.air.board.length && Math.max(ab0, ab1) > 0) { BOARDS.air.board = [{ s: Math.floor(Math.max(ab0, ab1)), d: Date.now() }]; localStorage.setItem(BOARDS.air.key, JSON.stringify(BOARDS.air.board)); } } catch (e) {}
   // the fastest race saved on this phone before the time board existed counts as a run
-  try { var g0 = JSON.parse(localStorage.getItem('nz-powder-ghost' + (DAY ? '-day' : '')) || 'null'); if (!BOARDS.race.board.length && g0 && g0.t > 30 && g0.t < 3600) { BOARDS.race.board = [{ s: Math.round(1000000 - g0.t * 100), d: Date.now() }]; localStorage.setItem(BOARDS.race.key, JSON.stringify(BOARDS.race.board)); } } catch (e) {}
+  try { var g0 = JSON.parse(localStorage.getItem('nz-powder-ghost' + (DAY ? '-' + DAY : '')) || 'null'); if (!BOARDS.race.board.length && g0 && g0.t > 30 && g0.t < 3600) { BOARDS.race.board = [{ s: Math.round(1000000 - g0.t * 100), d: Date.now() }]; localStorage.setItem(BOARDS.race.key, JSON.stringify(BOARDS.race.board)); } } catch (e) {}
   var BD = BOARDS.run, GAME = BD.game, ROWS = BD.rows;
   function useBoard(m) { var b = m === 'air' ? BOARDS.air : m === 'race' ? BOARDS.race : BOARDS.run; if (b === BD) return; BD.shared = shared; BD.board = board; BD = b; GAME = b.game; ROWS = b.rows; shared = b.shared; board = b.board; view(); sync(); }
   var state = 'ready';
@@ -147,8 +148,7 @@
   // ================= The course =================
   // Two mountains. 0: Lantern Village, at night. 1: Bluebird Ridge, by day: steeper between the drops, wider, and the bends run the other way.
   // The world is built once, so a change of mountain loads the page again.
-  var MT = 0; try { if (localStorage.getItem('nz-powder-mt') === '1') MT = 1; } catch (e) {}
-  (function (m) { if (m) MT = +m[1]; })(/[?&]mt=([01])/.exec(location.search));
+  var MT = MT0, CANYON = MT === 2;                             // 0 Lantern Village by night, 1 Bluebird Ridge by day, 2 Ember Canyon at sunset
   // Medals: bronze 1, silver 2, gold 3, the best per event and mountain, kept on this phone. Golds unlock two more riders.
   var MEDALS = {}; try { MEDALS = JSON.parse(localStorage.getItem('nz-powder-medals') || '{}') || {}; } catch (e) { MEDALS = {}; }
   var MEDN = ['', 'Bronze', 'Silver', 'Gold'], baking = false;
@@ -158,13 +158,14 @@
   // Like the mountain, this is fixed when the world is built, so a change to or from Big Air loads the page again.
   var EV0 = (/[?&]ev=(race|air|gifts)/.exec(location.search) || [])[1] || ''; if (!EV0) try { EV0 = localStorage.getItem('nz-powder-mode') || ''; } catch (e) {}
   var AIRW = EV0 === 'air';
-  var LEN = 3040, FINISH = 2900, STEP = 2, N = LEN / STEP + 1, PAR = MT ? 118 : 125;
+  var LEN = 3040, FINISH = 2900, STEP = 2, N = LEN / STEP + 1, PAR = CANYON ? 120 : MT ? 118 : 125;
   // [from, slope]: how steep the hill is from this point on (drop per metre).
   var SLOPES = [[0, 0.34], [150, 0.41], [396, 0.71], [520, 0.35], [800, 0.69], [900, 0.37], [1296, 0.76], [1410, 0.35], [1800, 0.69], [1900, 0.39], [2296, 0.78], [2420, 0.33], [2780, 0.15], [2900, -0.02], [2960, -0.12]];   // 19 to 38 degrees
   // [from, half width of the piste]
   var WIDTHS = [[0, 15], [150, 17], [520, 24], [800, 16], [900, 10], [1290, 20], [1410, 22], [1800, 16], [1900, 19], [2420, 21], [2850, 26]];
-  if (MT) { SLOPES.forEach(function (a) { if (a[0] < 2780 && a[1] < 0.5) a[1] += 0.09; }); WIDTHS.forEach(function (a) { a[1] += a[1] < 14 ? 5 : 3; }); }
-  var SECTIONS = MT ? [[0, 'Drop In'], [520, 'Sugar Bowl'], [900, 'The Narrows'], [1410, 'Larch Meadows'], [1900, 'Whoop Alley'], [2420, 'Bluebird Lodge']] : [[0, 'Drop In'], [520, 'Candy Cane Park'], [900, 'Icicle Canyon'], [1410, 'Reindeer Glades'], [1900, 'The Rollers'], [2420, 'Lantern Village']];
+  if (CANYON) { SLOPES.forEach(function (a) { if (a[0] < 2780 && a[1] < 0.5) a[1] += 0.05; }); WIDTHS.forEach(function (a) { if (a[0] < 2850) a[1] = Math.max(8.5, a[1] * 0.56); }); }      // Ember Canyon: half as wide
+  else if (MT) { SLOPES.forEach(function (a) { if (a[0] < 2780 && a[1] < 0.5) a[1] += 0.09; }); WIDTHS.forEach(function (a) { a[1] += a[1] < 14 ? 5 : 3; }); }
+  var SECTIONS = CANYON ? [[0, 'Drop In'], [520, 'Ember Park'], [900, 'The Slot'], [1410, 'Red Wall'], [1900, 'Echo Rollers'], [2420, 'Canyon Camp']] : MT ? [[0, 'Drop In'], [520, 'Sugar Bowl'], [900, 'The Narrows'], [1410, 'Larch Meadows'], [1900, 'Whoop Alley'], [2420, 'Bluebird Lodge']] : [[0, 'Drop In'], [520, 'Candy Cane Park'], [900, 'Icicle Canyon'], [1410, 'Reindeer Glades'], [1900, 'The Rollers'], [2420, 'Lantern Village']];
   function stepAt(list, s) { var v = list[0][1]; for (var i = 0; i < list.length; i++) if (s >= list[i][0]) v = list[i][1]; return v; }
   var Hs = new Float32Array(N), Cx = new Float32Array(N), Wd = new Float32Array(N), Sl = new Float32Array(N);
   (function () {
@@ -179,7 +180,7 @@
     for (i = 0; i < N; i++) {
       var s = i * STEP; Hs[i] = h; h -= Sl[i] * STEP;
       var amp = smooth((s - 120) / 200) * (1 - smooth((s - 2700) / 150));
-      Cx[i] = (MT ? -amp * (25 * Math.sin(s / 300 + 0.7) + 7 * Math.sin(s / 118 + 2.1)) : amp * (20 * Math.sin(s / 235) + 9 * Math.sin(s / 97 + 1.3))) + (MT ? -1 : 1) * (s > 900 && s < 1290 ? 9 * Math.sin((s - 900) / 62 * Math.PI) * smooth((s - 900) / 40) * smooth((1290 - s) / 40) : 0);
+      Cx[i] = (CANYON ? amp * (15 * Math.sin(s / 150 + 2) + 6 * Math.sin(s / 68 + 0.4)) : MT ? -amp * (25 * Math.sin(s / 300 + 0.7) + 7 * Math.sin(s / 118 + 2.1)) : amp * (20 * Math.sin(s / 235) + 9 * Math.sin(s / 97 + 1.3))) + (MT ? -1 : 1) * (s > 900 && s < 1290 ? 9 * Math.sin((s - 900) / 62 * Math.PI) * smooth((s - 900) / 40) * smooth((1290 - s) / 40) : 0);
     }
   })();
   function samp(arr, s) { var f = clamp(s / STEP, 0, N - 1.001), i = f | 0; return arr[i] + (arr[i + 1] - arr[i]) * (f - i); }
@@ -199,7 +200,7 @@
   function bendAt(x, s) { edge(x, s); var b = (cx(s + 1) - cx(s - 1)) / 2; return NI < 0 ? b : b + (LO(NI, s + 1) - LO(NI, s - 1)) / 2; }   // how the route he is on bends, sideways metres per metre
   // Features. Kickers launch; rollers are smooth bumps; all are measured from the piste center line.
   var kickers = [], rollers = [], rails = [], solids = [], gifts = [], gaps = [], arcs = [], KH = 0.55;   // KH: ramps are sized for real gravity
-  var MF = MT ? -1 : 1, pads = [];                             // MF: Bluebird Ridge carries every feature on the other side
+  var MF = CANYON ? 0.56 : MT ? -1 : 1, pads = [];              // the canyon pulls every feature in toward the center line                             // MF: Bluebird Ridge carries every feature on the other side
   function pad(s, off) { pads.push({ s: s, off: off * MF, hit: 0 }); }                            // a hidden boost strip: ride over it
   function kicker(s1, off, w, len, h, name) { off *= MF; var k = { s0: s1 - len, s1: s1, off: off, w: w, len: len, h: h * KH, name: name || '' }; kickers.push(k); return k; }
   function arc(s1, off, n, f) { arcs.push({ s1: s1, off: off, n: n, f: f || 0.93 }); }   // presents along the flight from a ramp; placed below, once the snow is known
@@ -251,8 +252,8 @@
     solid('rock', 208, 8.3, 1); solid('rock', 208, 13.7, 1); pad(216, 11);
     solid('rock', 1530, 16.3, 1); solid('rock', 1530, 21.7, 1); pad(1538, 19);
     // The side routes. Offsets are taken from the route itself, so each thing sits on its center line.
-    function lk(i, s1, w, len, h) { kicker(s1, LO(i, s1) * MF, w, len, h); }
-    function lr(i, a, b, lift) { rail(a, b, LO(i, a) * MF, LO(i, b) * MF, lift); giftLine(a + 5, Math.floor((b - a - 6) / 10), function (n) { return LO(i, a + 5 + n * 10) * MF; }, 10, 2.4 + (lift || 0) * 0.8); }
+    function lk(i, s1, w, len, h) { kicker(s1, LO(i, s1) / MF, w, len, h); }
+    function lr(i, a, b, lift) { rail(a, b, LO(i, a) / MF, LO(i, b) / MF, lift); giftLine(a + 5, Math.floor((b - a - 6) / 10), function (n) { return LO(i, a + 5 + n * 10) / MF; }, 10, 2.4 + (lift || 0) * 0.8); }
     function lg(i, a, b, gap) { for (var q = a; q < b; q += gap) gifts.push({ s: q, off: LO(i, q), up: 1.1, hit: false }); }
     lg(0, 950, 1050, 11); lk(0, 1062, 7, 8, 1.7); lg(0, 1090, 1125, 11); lk(0, 1136, 7, 8, 1.9); lg(0, 1165, 1235, 11);                    // Frost Chute
     lg(1, 965, 1020, 11); lk(1, 1030, 6, 8, 1.6); lr(1, 1042, 1150, 2.4); lg(1, 1170, 1225, 11);                                            // Icefall
@@ -302,12 +303,12 @@
   // ================= The world =================
   var canvas = el('c');
   var renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
-  var FOG = MT ? 0xb9d3ec : 0x10213c;
-  var scene = new T.Scene(); scene.background = new T.Color(MT ? 0x8fbbe8 : 0x050a14); scene.fog = new T.Fog(FOG, 90, 430);
+  var FOG = CANYON ? 0xd9a184 : MT ? 0xb9d3ec : 0x10213c;
+  var scene = new T.Scene(); scene.background = new T.Color(CANYON ? 0xe39a6c : MT ? 0x8fbbe8 : 0x050a14); scene.fog = new T.Fog(FOG, 90, 430);
   var camera = new T.PerspectiveCamera(64, 1, 0.3, 4000);
-  scene.add(MT ? new T.HemisphereLight(0xcfe2ff, 0x7f93b0, 0.6) : new T.HemisphereLight(0xa9c4ff, 0x1c2a44, 0.46));
+  scene.add(CANYON ? new T.HemisphereLight(0xffd2b0, 0x6a5a80, 0.58) : MT ? new T.HemisphereLight(0xcfe2ff, 0x7f93b0, 0.6) : new T.HemisphereLight(0xa9c4ff, 0x1c2a44, 0.46));
   // The moon is the one hard light. It throws shadows over the ground near the rider.
-  var moonLight = new T.DirectionalLight(MT ? 0xfff1d8 : 0xe6eeff, MT ? 0.78 : 0.92); scene.add(moonLight); scene.add(moonLight.target);
+  var moonLight = new T.DirectionalLight(CANYON ? 0xffb37a : MT ? 0xfff1d8 : 0xe6eeff, MT ? 0.78 : 0.92); scene.add(moonLight); scene.add(moonLight.target);
   var MOON = new T.Vector3(-0.56, 0.6, -0.5).normalize(), SHADOWS = !/[?&]noshadow/.test(location.search);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; moonLight.castShadow = SHADOWS;
   (function (sh) { var m = coarse ? 1024 : 2048; sh.mapSize.set(m, m); sh.camera.left = -58; sh.camera.right = 58; sh.camera.top = 58; sh.camera.bottom = -58; sh.camera.near = 20; sh.camera.far = 420; sh.bias = -0.0012; sh.normalBias = 0.35; sh.camera.updateProjectionMatrix(); })(moonLight.shadow);
@@ -322,7 +323,7 @@
   var back = new T.Group(); scene.add(back);
   var auroras = [];
   (function () {
-    var g = new T.SphereGeometry(2400, 24, 16), col = [], p = g.attributes.position, top = new T.Color(MT ? 0x1f5fb8 : 0x040812), mid = new T.Color(MT ? 0x6fa8e2 : 0x0b1830), low = new T.Color(FOG), c = new T.Color();
+    var g = new T.SphereGeometry(2400, 24, 16), col = [], p = g.attributes.position, top = new T.Color(CANYON ? 0x2a2f72 : MT ? 0x1f5fb8 : 0x040812), mid = new T.Color(CANYON ? 0xe07f58 : MT ? 0x6fa8e2 : 0x0b1830), low = new T.Color(FOG), c = new T.Color();
     for (var i = 0; i < p.count; i++) { var t = p.getY(i) / 2400; if (t > 0.12) c.copy(mid).lerp(top, smooth((t - 0.12) / 0.6)); else c.copy(low).lerp(mid, smooth((t + 0.1) / 0.22)); col.push(c.r, c.g, c.b); }
     g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
     back.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, fog: false, depthWrite: false })));
@@ -887,7 +888,7 @@
   // Music: an original boom-bap track, built from notes at run time. 96 beats a minute with a swing, four sections of four bars:
   // verse, hook, verse with scratches, hook. Drums, a bass riff, horn stabs, record scratches made from filtered noise, and a crowd
   // that shouts "hey" and "ho", made from two formant filters. Nothing is sampled and no tune or words come from another song.
-  var nextNote = 0, stepN = 0, SPB = 60 / 96 / 4, TR = MT ? 3 : 0;
+  var nextNote = 0, stepN = 0, SPB = 60 / 96 / 4, TR = [0, 3, -2][MT];
   var ROOTS = [40, 40, 43, 45], RIFF = [0, -1, -1, 0, -1, -1, 12, -1, 0, -1, -1, 7, -1, -1, 10, -1], RIFF2 = [0, -1, 0, -1, -1, 12, -1, 10, -1, 7, -1, -1, 0, -1, 3, 5];
   var KICK = [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0], KICK2 = [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0];
   function hz(m) { return 440 * Math.pow(2, (m + TR - 69) / 12); }
@@ -1142,6 +1143,19 @@
     else { tt = tW.clone(true); hh = hW.clone(true); h.position.set(0.0, 0.5, 0); h.rotation.z = -0.15; var bl = part(jointGeo, Q.snow, 0, 0.36, 0, f); bl.scale.set(0.3, 0.3, 0.31); [-1, 1].forEach(function (sd) { tube(Q.wood, 0.022, [0.05, 0.95, sd * 0.2], [0.2, 0.75, sd * 0.55]); }); }
     tt.visible = hh.visible = true; hh.position.set(0.03, 0.72, 0); hh.rotation.y = 0.9; h.add(tt); h.add(hh); f.add(h); return g;
   }
+  // Ember Canyon: red rock walls on both sides of the piste. Where a side route leaves, the wall steps out behind it.
+  if (CANYON && !AIRW) (function () {
+    [-1, 1].forEach(function (sd) {
+      var P = [], I = [], n = 0, q, rnd = (function () { var t = sd > 0 ? 7 : 91; return function () { t = (t * 16807) % 2147483647; return t / 2147483647; }; })();
+      for (q = 100; q <= 2840; q += 7) {
+        var off = samp(Wd, q) + 7; LANES.forEach(function (L, i) { if (L.D * sd > 0 && q > L.s0 - 30 && q < L.s1 + 30) off = Math.max(off, Math.abs(LO(i, q)) + L.w + 7); });
+        var wx = cx(q) + sd * (off + rnd() * 2.5), gy = ground(wx, q), h = (13 + rnd() * 10) * smooth((q - 100) / 60) * smooth((2840 - q) / 60), lean = sd * (2 + rnd() * 5);
+        P.push(wx, gy - 3, -q, wx + lean, gy + h, -q + rnd() * 3); if (n) { var b = n * 2; I.push(b - 2, b - 1, b, b - 1, b + 1, b); } n++;
+      }
+      var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g = g.toNonIndexed(); g.computeVertexNormals();
+      var m = new T.Mesh(g, new T.MeshLambertMaterial({ color: 0xa5523a, side: T.DoubleSide, flatShading: true })); m.frustumCulled = false; scene.add(m);
+    });
+  })();
   var RIV = [{ n: 'Krampus', T: 80, A: 5, L: 150, ph: 0.6, o: -3.5, mean: 0.9 }, { n: 'Frostwick', T: 86, A: 6, L: 120, ph: 2.1, o: 3.5, mean: 0.5 }, { n: 'Pip the penguin', T: 92, A: 4, L: 95, ph: 4, o: 7, mean: 0.3 }];
   (function () { var T0 = 0, q; for (q = 8; q < FINISH; q += 2) T0 += 2 / Math.max(8, samp(Vn, q)); RIV.forEach(function (r, i) { r.pace = 91.83 / r.T;                                     // 91.83: the plain ride time of the night mountain, so rivals are as much faster by day as the hill is
     r.g = casts(rivalFig(i)); r.g.visible = false; scene.add(r.g); }); })();
@@ -1344,8 +1358,8 @@
   function place() { var p = 1; RIV.forEach(function (r) { if (r.done || r.s > s) p++; }); return p; }
   var myPlace = 0, PLACE_PTS = [0, 10000, 5000, 2000, 0];
   // Ghost: your fastest race on this phone, as a pale rider on the same clock.
-  var AKEY = 'nz-powder-air-best' + (MT ? '-day' : '');
-  var ghost = null, ghostRec = [], ghostNew = false, GKEY = 'nz-powder-ghost' + (MT ? '-day' : '');
+  var AKEY = 'nz-powder-air-best' + (DAY ? '-' + DAY : '');
+  var ghost = null, ghostRec = [], ghostNew = false, GKEY = 'nz-powder-ghost' + (DAY ? '-' + DAY : '');
   try { ghost = JSON.parse(localStorage.getItem(GKEY) || 'null'); if (!ghost || !ghost.p || ghost.p.length < 30) ghost = null; } catch (e) { ghost = null; }
   var ghostFig = new T.Group(), ghostMat = new T.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.3, depthWrite: false });
   part(new T.BoxGeometry(0.3, 0.04, 1.3), ghostMat, 0, 0.04, 0, ghostFig); part(new T.CylinderGeometry(0.2, 0.26, 0.95, 10), ghostMat, 0.03, 0.75, 0, ghostFig).rotation.z = -0.25; part(new T.SphereGeometry(0.2, 12, 8), ghostMat, 0.16, 1.42, 0, ghostFig);
@@ -1454,7 +1468,7 @@
   }
   var EVN = { race: 'Race', air: 'Big Air', gifts: 'Presents' };
   function medalLine() {
-    var L = el('medals'); if (!L) return; var d = MT ? '-day' : '';
+    var L = el('medals'); if (!L) return; var d = DAY ? '-' + DAY : '';
     L.textContent = 'Medals here: ' + MODES.map(function (m) { return EVN[m] + ' ' + (MEDN[MEDALS[m + d] || 0] || 'none').toLowerCase(); }).join(', ') + '. ' + (unlocked() < 3 ? 'One gold unlocks Krampus.' : unlocked() < 4 ? 'Three golds unlock Frostwick.' : '');
     var bs = el('riders'); if (bs) [].forEach.call(bs.children, function (b, j) { b.hidden = j >= unlocked(); });
   }
@@ -1475,7 +1489,7 @@
     if (air) { rows = ev.res.map(function (r) { return [r.n + ', ' + Math.round(r.h) + ' m high', fmt(r.p)]; }); var ab = 0; try { ab = +localStorage.getItem(AKEY) || 0; if (total > ab) localStorage.setItem(AKEY, String(total)); } catch (e) {} rows.push(['Your best Big Air', fmt(Math.max(ab, total))], ['Total', fmt(total)]); }
     else rows = (myPlace ? [['Place', ord(myPlace) + ' of ' + nRacers() + '' + (PLACE_PTS[myPlace] ? ', +' + fmt(PLACE_PTS[myPlace]) : '')], ['Tricks and place', fmt(score)], ['Time', mmss(time) + (ghostNew ? ', your best' : '')], ['Your best time', ghost ? mmss(ghost.t) : mmss(time)]] : [['Tricks and presents', fmt(score)], ['Time', mmss(time)]]).concat([['Time bonus', '+' + fmt(bonus)], ['Best combo', fmt(bestCombo)], ['Presents', giftsGot + ' of ' + gifts.length], ['Wipeouts', wipes], ['Total', fmt(total)]]).filter(function (r) { return mode === 'gifts' || r[0] !== 'Presents'; });
     // medals, unlocks and the circuit
-    var md = medalOf(total), mk = mode + (MT ? '-day' : ''), was = unlocked(), newBest = md > (MEDALS[mk] || 0);
+    var md = medalOf(total), mk = mode + (DAY ? '-' + DAY : ''), was = unlocked(), newBest = md > (MEDALS[mk] || 0);
     if (newBest) MEDALS[mk] = md;
     if (!wasNet) rows.push(['Medal', md ? MEDN[md] + (newBest ? ', your first here' : '') : mode === 'race' ? 'None. Finish in the top three' : 'None. Bronze is ' + fmt(mode === 'air' ? 100000 : 40000)]);
     if (circ && !wasNet) { circ.pts[circ.i] = md; var cp = circ.pts.reduce(function (a, v) { return a + (v || 0); }, 0);
