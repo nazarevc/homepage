@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 44;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 45;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -193,11 +193,13 @@
   function bendAt(x, s) { edge(x, s); var b = (cx(s + 1) - cx(s - 1)) / 2; return NI < 0 ? b : b + (LO(NI, s + 1) - LO(NI, s - 1)) / 2; }   // how the route he is on bends, sideways metres per metre
   // Features. Kickers launch; rollers are smooth bumps; all are measured from the piste center line.
   var kickers = [], rollers = [], rails = [], solids = [], gifts = [], gaps = [], arcs = [], KH = 0.55;   // KH: ramps are sized for real gravity
-  function kicker(s1, off, w, len, h, name) { var k = { s0: s1 - len, s1: s1, off: off, w: w, len: len, h: h * KH, name: name || '' }; kickers.push(k); return k; }
+  var MF = MT ? -1 : 1, pads = [];                             // MF: Bluebird Ridge carries every feature on the other side
+  function pad(s, off) { pads.push({ s: s, off: off * MF, hit: 0 }); }                            // a hidden boost strip: ride over it
+  function kicker(s1, off, w, len, h, name) { off *= MF; var k = { s0: s1 - len, s1: s1, off: off, w: w, len: len, h: h * KH, name: name || '' }; kickers.push(k); return k; }
   function arc(s1, off, n, f) { arcs.push({ s1: s1, off: off, n: n, f: f || 0.93 }); }   // presents along the flight from a ramp; placed below, once the snow is known
-  function rail(s0, s1, off0, off1, lift) { rails.push({ s0: s0, s1: s1, off0: off0, off1: off1, lift: lift || 0 }); }
-  function giftLine(s0, n, off, gapS, up) { for (var i = 0; i < n; i++) gifts.push({ s: s0 + i * gapS, off: typeof off === 'function' ? off(i) : off, up: typeof up === 'function' ? up(i) : (up || 1.1), hit: false }); }
-  function solid(kind, s, off, r) { solids.push({ kind: kind, s: s, off: off, r: r || 1, x: 0, y: 0 }); }
+  function rail(s0, s1, off0, off1, lift, fast) { rails.push({ s0: s0, s1: s1, off0: off0 * MF, off1: off1 * MF, lift: lift || 0, fast: !!fast }); }
+  function giftLine(s0, n, off, gapS, up) { for (var i = 0; i < n; i++) gifts.push({ s: s0 + i * gapS, off: (typeof off === 'function' ? off(i) : off) * MF, up: typeof up === 'function' ? up(i) : (up || 1.1), hit: false }); }
+  function solid(kind, s, off, r) { off *= MF; solids.push({ kind: kind, s: s, off: off, r: r || 1, x: 0, y: 0 }); }
   (function () {
     // The three big ones. Each sits where the hill falls away, so the landing is long and steep.
     kicker(396, 0, 60, 16, 3.4, 'First Light'); kicker(1296, 0, 60, 18, 4.2, 'Reindeer Leap'); kicker(2296, 0, 60, 20, 5, 'North Pole Drop');
@@ -210,14 +212,14 @@
     solid('rock', 232, 4, 1.3); solid('snowman', 300, -9, 1); solid('rock', 352, 9, 1.2); solid('tree', 245, -11, 1); solid('tree', 310, 12, 1);
     arc(396, 0, 6);
     // Candy Cane Park: rails and kickers side by side.
-    rail(560, 618, -14, -14); rail(566, 640, 0, 0, 1.6); rail(560, 610, 14, 12);
-    kicker(596, -7, 7, 8, 1.8); kicker(600, 7, 7, 8, 1.8);
+    if (MT) { kicker(585, 0, 16, 11, 2.9); kicker(640, -12, 9, 9, 2.3); kicker(640, 12, 9, 9, 2.3); }                                  // Sugar Bowl: big kickers in place of the first rails
+    else { rail(560, 618, -14, -14); rail(566, 640, 0, 0, 1.6); rail(560, 610, 14, 12); kicker(596, -7, 7, 8, 1.8); kicker(600, 7, 7, 8, 1.8); }
     rail(668, 740, -9, -5, 2); rail(676, 730, 10, 10); kicker(700, 0, 9, 9, 2.1); kicker(760, -15, 8, 8, 1.8); kicker(764, 15, 8, 8, 1.8);
     giftLine(570, 8, 0, 9, 3.2); giftLine(672, 7, function (i) { return -9 + i * 0.57; }, 10, 3.4); giftLine(566, 5, -14, 10, 2.6); giftLine(680, 5, 10, 10, 2.6);
     solid('snowman', 648, -18, 1); solid('snowman', 650, 18, 1); solid('gifts', 745, 6, 1.3);
     arc(800, 0, 5);
     // Icicle Canyon: narrow, fast, weaving.
-    for (var s = 1032; s < 1270; s += 34) { var side = (Math.round(s / 34) % 2 ? 1 : -1); solid(R() < 0.5 ? 'rock' : 'ice', s, side * rr(4.5, 7.5), 1.3); if (R() < 0.6) gifts.push({ s: s + 4, off: -side * 4, up: 1.1, hit: false }); }
+    for (var s = 1032; s < 1270; s += 34) { var side = (Math.round(s / 34) % 2 ? 1 : -1); solid(R() < 0.5 ? 'rock' : 'ice', s, side * rr(4.5, 7.5), 1.3); if (R() < 0.6) gifts.push({ s: s + 4, off: -side * 4 * MF, up: 1.1, hit: false }); }
     kicker(1010, 0, 8, 8, 1.6); kicker(1120, 0, 8, 8, 1.8); kicker(1196, 0, 9, 9, 1.5); rail(1056, 1100, 0, 0, 1.2); rail(1160, 1200, 0, 0, 1.2);
     giftLine(1060, 5, 0, 9, 3); giftLine(1164, 4, 0, 9, 3);
     arc(1296, 0, 7, 0.9);
@@ -231,13 +233,20 @@
     giftLine(1480, 4, -17, 9, 1.1); giftLine(1640, 4, 16, 9, 1.1);
     arc(1800, 0, 5);
     // The Rollers: rhythm. Pump, pop, chain.
-    for (s = 1930; s < 2240; s += 44) { rollers.push({ s0: s, len: 26, h: 2.3 }); giftLine(s + 16, 3, (Math.round(s / 44) % 3 - 1) * 7, 6, function (i) { return 2.3 - (i - 1) * (i - 1) * 0.7; }); }
-    rail(1946, 1990, -13, -13, 1.5); rail(2034, 2078, 13, 13, 1.5); rail(2122, 2166, -13, -13, 1.5); rail(2200, 2250, 12, 8, 1.5);
+    if (MT) { for (s = 1940; s < 2230; s += 66) rollers.push({ s0: s, len: 38, h: 3.3 }); rail(1975, 2130, 0, 0, 3.4); }            // Whoop Alley: fewer, bigger waves and one long rail over them
+    else for (s = 1930; s < 2240; s += 44) { rollers.push({ s0: s, len: 26, h: 2.3 }); giftLine(s + 16, 3, (Math.round(s / 44) % 3 - 1) * 7, 6, function (i) { return 2.3 - (i - 1) * (i - 1) * 0.7; }); }
+    if (!MT) { rail(1946, 1990, -13, -13, 1.5); rail(2034, 2078, 13, 13, 1.5); rail(2122, 2166, -13, -13, 1.5); } rail(2200, 2250, 12, 8, 1.5);
     solid('snowman', 2010, 10.5, 1); solid('gifts', 2098, -11, 1.3); solid('snowman', 2186, 11, 1);
     arc(2296, 0, 9, 0.68);
+    // Hidden lines. Two express rails: high, at the very edge, each with its own small ramp; the grind gains speed and ends on a boost strip.
+    // Two needles: a boost strip between two rocks with 3 m of clear snow.
+    kicker(624, 22, 4, 7, 2.2); rail(630, 760, 22, 22, 4, true); pad(778, 22);
+    kicker(2439, -17, 4, 7, 2.2); rail(2445, 2575, -17, -17, 4, true); pad(2592, -17);
+    solid('rock', 208, 8.3, 1); solid('rock', 208, 13.7, 1); pad(216, 11);
+    solid('rock', 1530, 16.3, 1); solid('rock', 1530, 21.7, 1); pad(1538, 19);
     // The side routes. Offsets are taken from the route itself, so each thing sits on its center line.
-    function lk(i, s1, w, len, h) { kicker(s1, LO(i, s1), w, len, h); }
-    function lr(i, a, b, lift) { rail(a, b, LO(i, a), LO(i, b), lift); giftLine(a + 5, Math.floor((b - a - 6) / 10), function (n) { return LO(i, a + 5 + n * 10); }, 10, 2.4 + (lift || 0) * 0.8); }
+    function lk(i, s1, w, len, h) { kicker(s1, LO(i, s1) * MF, w, len, h); }
+    function lr(i, a, b, lift) { rail(a, b, LO(i, a) * MF, LO(i, b) * MF, lift); giftLine(a + 5, Math.floor((b - a - 6) / 10), function (n) { return LO(i, a + 5 + n * 10) * MF; }, 10, 2.4 + (lift || 0) * 0.8); }
     function lg(i, a, b, gap) { for (var q = a; q < b; q += gap) gifts.push({ s: q, off: LO(i, q), up: 1.1, hit: false }); }
     lg(0, 950, 1050, 11); lk(0, 1062, 7, 8, 1.7); lg(0, 1090, 1125, 11); lk(0, 1136, 7, 8, 1.9); lg(0, 1165, 1235, 11);                    // Frost Chute
     lg(1, 965, 1020, 11); lk(1, 1030, 6, 8, 1.6); lr(1, 1042, 1150, 2.4); lg(1, 1170, 1225, 11);                                            // Icefall
@@ -491,6 +500,12 @@
     } else return;
     near(casts(g), o.s - 80, o.s + 420);
   });
+  // Boost strips of the hidden lines: a glowing chevron on the snow.
+  var padTex = tex(64, 128, function (g) { g.clearRect(0, 0, 64, 128); g.strokeStyle = '#9fe0ff'; g.lineWidth = 9; g.lineJoin = 'round'; for (var i = 0; i < 3; i++) { g.beginPath(); g.moveTo(8, 34 + i * 38); g.lineTo(32, 10 + i * 38); g.lineTo(56, 34 + i * 38); g.stroke(); } });
+  pads.forEach(function (p) { p.x = cx(p.s) + p.off; p.y = base(p.x, p.s); var m = new T.Mesh(new T.PlaneGeometry(3, 7), new T.MeshBasicMaterial({ map: padTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); m.rotation.x = -Math.PI / 2 + Math.atan(slopeAt(p.s)); m.position.set(p.x, p.y + 0.12, -p.s); near(m, p.s - 420, p.s + 30); });
+  var padFound = false;
+  function padStep() { if (!(grounded && tumble <= 0)) return; for (var i = 0; i < pads.length; i++) { var p = pads[i]; if (p.hit !== runN && Math.abs(p.s - s) < 4 && Math.abs(p.x - x) < 1.8) { p.hit = runN; sp += 9; v = sp; score += 400; meter = Math.min(1, meter + 0.15); S.santa(); toast('Hidden line', padFound ? '+400 and a kick of speed' : 'A boost strip. There are four on each mountain', 'gold'); padFound = true; } } }
+  var runN = 1;
   // Presents to collect.
   var giftTex = tex(64, 64, function (g) { g.fillStyle = '#b9b9b9'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#fff'; g.fillRect(26, 0, 12, 64); g.fillRect(0, 26, 64, 12); });
   var giftCols = [0xe2504a, 0x3b9eda, 0x35b27a, 0xf2c14e].map(function (c) { return new T.Color(c); });
@@ -902,7 +917,7 @@
   var inp = { sx: 0, sy: 0, jump: false, grab: false, boost: false }, keys = {}, pad = { sx: 0, sy: 0, jump: false, grab: false, boost: false }, bot = null;
   function reset() {
     x = cx(8); s = 8; y = ground(x, s); v = 0; vx = 0; vy = 0; sp = 0; hd = 0; latA = 0; brk = 0; tuck = 0; landT = 0; crouchS = 0.8; leanS = 0; grounded = true; rail = null; steer = 0; yaw = 0; pitch = 0; airT = 0; airH = 0; tumble = 0; safe = 0;
-    sigN = 0; freeB = false; meter = 0.25; santa = 0; score = 0; time = 0; chain = []; chainT = 0; airTricks = []; stale = {}; wipes = 0; bestCombo = 0; giftsGot = 0; tricksDone = 0;
+    runN++; sigN = 0; freeB = false; meter = 0.25; santa = 0; score = 0; time = 0; chain = []; chainT = 0; airTricks = []; stale = {}; wipes = 0; bestCombo = 0; giftsGot = 0; tricksDone = 0;
     tape = []; clips = []; clipDue = null; rp = null; rpSeen = false; airZ = 0; slowK = 1; slowLeft = 1.4;
     railLock = 0; charge = 0; charging = false; grab = false; grabT = 0; grabKind = ''; grindT = 0; gap = null; camY = y; camX = x; fov = 64; shake = 0; doneT = 0; hinted = {};
     gifts.forEach(function (g) { g.hit = false; }); solids.forEach(function (o) { o.hop = 0; }); lastNI = -1; laneSeen = {}; egg.got = {}; egg.pen = null; egg.men = 0; penguin.visible = false; gold.visible = true; surfLook(); trkClear(); showChain(); hud();
@@ -1022,7 +1037,7 @@
     var onSnow = grounded && live;
     brk += ((onSnow && inp.sy > 0.6 ? 1 : 0) - brk) * Math.min(1, dt * 7); tuck += ((onSnow && inp.sy < -0.6 ? 1 : 0) - tuck) * Math.min(1, dt * 6);
     if (rail) {
-      var rs = slopeAt(s); sp = Math.max(9, sp + (G * rs / Math.sqrt(1 + rs * rs) - 0.25 - DRAG * sp * sp + (boosting ? 4 : 0)) * dt); hd = 0; latA = 0; v = sp; vx = dcx * v;
+      var rs = slopeAt(s); sp = Math.max(9, sp + (G * rs / Math.sqrt(1 + rs * rs) - 0.25 - DRAG * sp * sp + (boosting ? 4 : 0) + (rail.fast ? 3.2 : 0)) * dt); hd = 0; latA = 0; v = sp; vx = dcx * v;
       var s2 = s + v * dt;
       if (s2 >= rail.s1) { s = s2; rail = null; vy += 2; takeoff(); addGrind(); }
       else { var ry = railY(rail, s2); vy = (ry - y) / dt; y = ry; s = s2; x += (railX(rail, s) - x) * Math.min(1, dt * 14); grindT += dt; meter = Math.min(1, meter + dt * 0.04);
@@ -1081,7 +1096,7 @@
     if (safe <= 0) for (i = 0; i < solids.length; i++) { var o = solids[i]; if (Math.abs(o.s - s) < v * dt + o.r * 0.8 && Math.abs(o.x - x) < o.r + 0.35 && y - o.y < 2.3) { if (o.kind === 'snowman') egg.men = (egg.men || 0) + 1; wipeout(o.kind === 'snowman' ? (egg.men === 3 ? 'The snowmen will remember this' : 'Sorry, snowman') : 'Wipeout'); break; } }
     if (mode === 'gifts') for (i = 0; i < gifts.length; i++) { var g = gifts[i]; if (!g.hit && Math.abs(g.s - s) < v * dt + 1.5 && Math.abs(g.x - x) < 1.9 && Math.abs(g.y - y - 1) < 2.4) { g.hit = true; giftsGot++; score += santa > 0 ? 200 : 100; meter = Math.min(1, meter + 0.025); S.gift(); } }
     if (!seen) { hint('a', 20, coarse ? 'Left thumb steers' : 'Arrows steer', coarse ? 'Hold Jump, let go at the lip' : 'Hold Space, let go at the lip'); hint('b', 150, 'In the air', coarse ? 'Stick spins and flips. Hold Grab.' : 'Arrows spin and flip. Hold Z to grab.'); hint('c', 420, 'Chain tricks', 'Land, then jump again fast. The chain multiplies.'); hint('d', 535, 'Candy canes', 'Land on a rail to grind it'); hint('f', 905, 'Icicle Canyon', coarse ? 'Pull the stick down to brake' : 'Down arrow brakes'); hint('e', 830, 'Boost', coarse ? 'Hold Boost when the bar has charge' : 'Hold Shift when the bar has charge'); }
-    record0(dt); pushStep(dt);
+    record0(dt); pushStep(dt); if (!AIRW) padStep();
     if (mode === 'air') airStep(dt);
     if (state === 'play' && s >= FINISH) finish();
   }
