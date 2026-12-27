@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 38;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 39;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -17,14 +17,18 @@
   function rr(a, b) { return a + R() * (b - a); }
 
   // ================= Scoreboard (same store and same player name as Sleigh Surf) =================
-  // Two boards: one for the race and the Presents run, one for Big Air. The start screen shows the board of the event that is picked.
+  // Three boards. Presents: points (the first table of the game). Big Air: points. Solo race: the fastest time, one table per mountain;
+  // the store keeps the highest number, so a time is stored as 1,000,000 minus hundredths of a second. A live race with friends posts nothing.
+  var DAY = /[?&]mt=1/.test(location.search) || (!/[?&]mt=0/.test(location.search) && (function () { try { return localStorage.getItem('nz-powder-mt') === '1'; } catch (e) { return false; } })());
   var API = '/api/scores/', PV = /preview/.test(location.pathname) || /[?&]manual/.test(location.search) ? 'pv' : '';   // the 'pv' boards are for tests
-  var BOARDS = { run: { game: 'powder' + PV, rows: 'nz-powder-rows' + (PV ? '-pv' : ''), key: 'nz-powder2-board', snap: 'powder', shared: [] }, air: { game: 'powderair' + PV, rows: 'nz-powder-air-rows' + (PV ? '-pv' : ''), key: 'nz-powder-air-board', snap: 'powderair', shared: [] } };
+  var BOARDS = { run: { game: 'powder' + PV, rows: 'nz-powder-rows' + (PV ? '-pv' : ''), key: 'nz-powder2-board', snap: 'powder', shared: [] }, race: { game: 'powderrace' + (DAY ? 'day' : '') + PV, rows: 'nz-powder-race-rows' + (DAY ? '-day' : '') + (PV ? '-pv' : ''), key: 'nz-powder-race-board' + (DAY ? '-day' : ''), snap: 'powderrace' + (DAY ? 'day' : ''), shared: [], time: true }, air: { game: 'powderair' + PV, rows: 'nz-powder-air-rows' + (PV ? '-pv' : ''), key: 'nz-powder-air-board', snap: 'powderair', shared: [] } };
   Object.keys(BOARDS).forEach(function (k) { var b = BOARDS[k]; b.board = []; try { b.board = JSON.parse(localStorage.getItem(b.key)) || []; } catch (e) {} });
   // a Big Air best from before this board existed counts as a run
   try { var ab0 = +localStorage.getItem('nz-powder-air-best') || 0, ab1 = +localStorage.getItem('nz-powder-air-best-day') || 0; if (!BOARDS.air.board.length && Math.max(ab0, ab1) > 0) { BOARDS.air.board = [{ s: Math.floor(Math.max(ab0, ab1)), d: Date.now() }]; localStorage.setItem(BOARDS.air.key, JSON.stringify(BOARDS.air.board)); } } catch (e) {}
+  // the fastest race saved on this phone before the time board existed counts as a run
+  try { var g0 = JSON.parse(localStorage.getItem('nz-powder-ghost' + (DAY ? '-day' : '')) || 'null'); if (!BOARDS.race.board.length && g0 && g0.t > 30 && g0.t < 3600) { BOARDS.race.board = [{ s: Math.round(1000000 - g0.t * 100), d: Date.now() }]; localStorage.setItem(BOARDS.race.key, JSON.stringify(BOARDS.race.board)); } } catch (e) {}
   var BD = BOARDS.run, GAME = BD.game, ROWS = BD.rows;
-  function useBoard(air) { var b = air ? BOARDS.air : BOARDS.run; if (b === BD) return; BD.shared = shared; BD.board = board; BD = b; GAME = b.game; ROWS = b.rows; shared = b.shared; board = b.board; view(); sync(); }
+  function useBoard(m) { var b = m === 'air' ? BOARDS.air : m === 'race' ? BOARDS.race : BOARDS.run; if (b === BD) return; BD.shared = shared; BD.board = board; BD = b; GAME = b.game; ROWS = b.rows; shared = b.shared; board = b.board; view(); sync(); }
   var state = 'ready';
   var uid = ''; try { uid = localStorage.getItem('nz-sleigh-id') || ''; } catch (e) {}
   if (!uid) { uid = Math.random().toString(36).slice(2, 8); try { localStorage.setItem('nz-sleigh-id', uid); } catch (e) {} }
@@ -74,7 +78,7 @@
     if (at >= 5) top[4] = { r: rows[at], rank: at + 1 };
     top.forEach(function (o) {
       var li = document.createElement('li'), k = document.createElement('i'), a = document.createElement('span'), b = document.createElement('span');
-      k.textContent = o.rank; a.textContent = clean(o.r.n); b.textContent = fmt(o.r.s); li.appendChild(k); li.appendChild(a); li.appendChild(b);
+      k.textContent = o.rank; a.textContent = clean(o.r.n); b.textContent = BD.time ? mmss((1000000 - o.r.s) / 100) : fmt(o.r.s); li.appendChild(k); li.appendChild(a); li.appendChild(b);
       if (isMe(o.r)) li.className = 'me'; ol.appendChild(li);
     });
   }
@@ -1062,7 +1066,7 @@
   var MODES = ['race', 'air', 'gifts'], mode = 'race'; try { var m0 = localStorage.getItem('nz-powder-mode'); if (MODES.indexOf(m0) >= 0) mode = m0; } catch (e) {}
   [].forEach.call(document.querySelectorAll('#mts button'), function (b, j) { b.className = j === MT ? 'on' : ''; b.addEventListener('click', function () { if (j === MT || state === 'play' || net) return; try { localStorage.setItem('nz-powder-mt', String(j)); } catch (e) {} location.replace(location.pathname + '?mt=' + j); }); });
   function setMode(m) {
-    mode = m; useBoard(m === 'air'); try { localStorage.setItem('nz-powder-mode', m); } catch (e) {}
+    mode = m; useBoard(m); try { localStorage.setItem('nz-powder-mode', m); } catch (e) {}
     var bs = el('modes'); if (bs) [].forEach.call(bs.children, function (b, j) { b.className = MODES[j] === m ? 'on' : ''; });
     if (el('blurb')) el('blurb').textContent = m === 'race' ? 'Race three rivals down the mountain, 2.9 km. Push them over before they push you. Or make a room and race friends live.' : m === 'gifts' ? 'The mountain to yourself. Collect the presents, chain tricks, fill the boost, beat the clock.' : 'Three huge jumps. Only points count: height and tricks. Land it clean or the jump counts for little.';
     if (state !== 'play') RIV.forEach(function (r) { r.g.visible = false; });
@@ -1127,7 +1131,7 @@
   // Up to four riders race at the same time. Each phone works out its own rider and tells the room where he is, ten times a second.
   // The other riders are drawn from what they last said, carried forward at their speed, so a late message does not freeze them.
   // A push is decided by the rider who pushes, a crash by whoever sees it first; the room passes the word and the other rider falls on his own phone.
-  var net = null, netHold = 0, netBeat = 0;
+  var net = null, netHold = 0, netBeat = 0, wasNet = false;
   var ROOM_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + ((/^localhost$|^127\./.test(location.hostname) && (/[?&]roomhost=([\w.:-]+)/.exec(location.search) || [])[1]) || location.host) + '/api/room/';
   function netRace() { return !!(net && net.racing); }
   var raceN = 4;                                              // riders in the race that is on or just ended
@@ -1293,7 +1297,7 @@
     if (clipDue) cut();
     if (!grounded && !rail) { endGrab(); if (aligned()) { rotTricks(); chain = chain.concat(airTricks); } airTricks = []; }
     if (rail) { addGrind(); rail = null; } bank();
-    myPlace = mode === 'race' ? place() : 0; if (myPlace) { score += PLACE_PTS[myPlace]; if (netRace()) netSend({ t: 'fin', time: time, score: score }); else ghostSave(); } ghostFig.visible = false;
+    wasNet = netRace(); myPlace = mode === 'race' ? place() : 0; if (myPlace) { score += PLACE_PTS[myPlace]; if (netRace()) netSend({ t: 'fin', time: time, score: score }); else ghostSave(); } ghostFig.visible = false;
     if (mapC) mapC.hidden = true;
     state = 'done'; doneT = 0; S.finish(); seen = true; try { localStorage.setItem('nz-powder-seen', '1'); } catch (e) {}
     el('pads').className = 'pads'; toast(mode === 'air' ? 'Big Air done' : myPlace === 1 ? 'You win' : 'Finish', mode === 'air' ? fmt(score) + ' points' : (myPlace ? ord(myPlace) + ' of ' + nRacers() + ', ' : '') + mmss(time), 'gold');
@@ -1310,7 +1314,7 @@
     if (air) { rows = ev.res.map(function (r) { return [r.n + ', ' + Math.round(r.h) + ' m high', fmt(r.p)]; }); var ab = 0; try { ab = +localStorage.getItem(AKEY) || 0; if (total > ab) localStorage.setItem(AKEY, String(total)); } catch (e) {} rows.push(['Your best Big Air', fmt(Math.max(ab, total))], ['Total', fmt(total)]); }
     else rows = (myPlace ? [['Place', ord(myPlace) + ' of ' + nRacers() + '' + (PLACE_PTS[myPlace] ? ', +' + fmt(PLACE_PTS[myPlace]) : '')], ['Tricks and place', fmt(score)], ['Time', mmss(time) + (ghostNew ? ', your best' : '')], ['Your best time', ghost ? mmss(ghost.t) : mmss(time)]] : [['Tricks and presents', fmt(score)], ['Time', mmss(time)]]).concat([['Time bonus', '+' + fmt(bonus)], ['Best combo', fmt(bestCombo)], ['Presents', giftsGot + ' of ' + gifts.length], ['Wipeouts', wipes], ['Total', fmt(total)]]).filter(function (r) { return mode === 'gifts' || r[0] !== 'Presents'; });
     var sh = el('sheet'); sh.textContent = ''; rows.forEach(function (r) { var d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = r[0]; b.textContent = r[1]; d.appendChild(a); d.appendChild(b); sh.appendChild(d); });
-    sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; filmTotal = total; filmFile = null; if (el('clip')) { el('clip').hidden = !filmOK(); el('clip').textContent = 'Make a replay clip to share'; } el('go').textContent = 'Ride again'; el('panel').hidden = false; if (net) { if (net.dead) { netClear(); net = null; } netUI(); } el('dare').hidden = true; offerShare(total); record(total);
+    sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; filmTotal = total; filmFile = null; if (el('clip')) { el('clip').hidden = !filmOK(); el('clip').textContent = 'Make a replay clip to share'; } el('go').textContent = 'Ride again'; el('panel').hidden = false; if (net) { if (net.dead) { netClear(); net = null; } netUI(); } el('dare').hidden = true; offerShare(total); if (mode !== 'race') record(total); else if (!wasNet && time > 30) record(Math.round(1000000 - time * 100));
   }
   function start() {
     raceN = 4; audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [], phase: '', idle: 0, shown: lastClip }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);

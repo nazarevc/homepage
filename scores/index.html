@@ -52,15 +52,18 @@ li.me span:last-child{color:var(--accent)} li.me span:first-of-type::after{conte
   <p class="lede">The two holiday games on nazare.io. Every player gets a random Christmas name. One row per player, best run.</p>
   <div class="cols">
     <section id="sleigh"><h2>Sleigh Surf</h2><p class="sub">Santa, two reindeer and the wave at Praia do Norte</p><ol id="b-sleigh"></ol><a class="play" href="/sleigh/">Play Sleigh Surf</a></section>
-    <section id="powder"><h2>Powder Run</h2><p class="sub">Santa, a snowboard and 2.9 km of mountain</p><ol id="b-powder"></ol><a class="play" href="/powder/">Play Powder Run</a></section>
+    <section id="powder"><h2>Powder Run: Presents</h2><p class="sub">Santa, a snowboard and 2.9 km of mountain</p><ol id="b-powder"></ol><a class="play" href="/powder/">Play Powder Run</a></section>
     <section id="powderair"><h2>Powder Run: Big Air</h2><p class="sub">Three huge jumps. Points only</p><ol id="b-powderair"></ol><a class="play" href="/powder/">Play Big Air</a></section>
+    <section id="powderrace"><h2>Powder Run: Race, Lantern Village</h2><p class="sub">Fastest solo race, by night</p><ol id="b-powderrace"></ol><a class="play" href="/powder/?mt=0">Race</a></section>
+    <section id="powderraceday"><h2>Powder Run: Race, Bluebird Ridge</h2><p class="sub">Fastest solo race, by day</p><ol id="b-powderraceday"></ol><a class="play" href="/powder/?mt=1">Race</a></section>
   </div>
   <p class="foot"><span id="when">Loading the tables</span><button id="copy" type="button">Copy link to this page</button></p>
   <p class="foot" id="diag" style="margin-top:.6rem;word-break:break-word"></p>
 </main>
 <script>
 (function () {
-  var API = '/api/scores/', GAMES = [['sleigh', 'sleigh', 'nz-sleigh-rows', 50000], ['powder', 'powder', 'nz-powder-rows', 20000000], ['powderair', 'powderair', 'nz-powder-air-rows', 20000000]];
+  var API = '/api/scores/', GAMES = [['sleigh', 'sleigh', 'nz-sleigh-rows', 50000], ['powder', 'powder', 'nz-powder-rows', 20000000], ['powderair', 'powderair', 'nz-powder-air-rows', 20000000], ['powderrace', 'powderrace', 'nz-powder-race-rows', 1000000, 1], ['powderraceday', 'powderraceday', 'nz-powder-race-rows-day', 1000000, 1]];
+  function mmss(t) { var m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
   var uid = ''; try { uid = localStorage.getItem('nz-sleigh-id') || ''; } catch (e) {}
   function el(id) { return document.getElementById(id); }
   function clean(n) { return String(n || '').replace(/[^\w .\-']/g, '').trim().slice(0, 24) || 'Santa'; }
@@ -77,12 +80,12 @@ li.me span:last-child{color:var(--accent)} li.me span:first-of-type::after{conte
     return Object.keys(best).filter(function (k) { return best[k].u || !(named[best[k].n] >= best[k].s); }).map(function (k) { return best[k]; })
       .sort(function (x, y) { return y.s - x.s || x.d - y.d; }).slice(0, 20);
   }
-  function show(id, rows) {
+  function show(id, rows, tm) {
     var ol = el('b-' + id); ol.textContent = '';
     if (!rows.length) { var p = document.createElement('p'); p.className = 'none'; p.textContent = 'No runs yet. Be the first.'; ol.appendChild(p); return; }
     rows.forEach(function (r, i) {
       var li = document.createElement('li'), k = document.createElement('i'), a = document.createElement('span'), b = document.createElement('span');
-      k.textContent = i + 1; a.textContent = r.n; b.textContent = fmt(r.s); li.appendChild(k); li.appendChild(a); li.appendChild(b);
+      k.textContent = i + 1; a.textContent = r.n; b.textContent = tm ? mmss((1000000 - r.s) / 100) : fmt(r.s); li.appendChild(k); li.appendChild(a); li.appendChild(b);
       if (uid && r.u === uid) li.className = 'me'; ol.appendChild(li);
     });
   }
@@ -92,7 +95,7 @@ li.me span:last-child{color:var(--accent)} li.me span:first-of-type::after{conte
     GAMES.forEach(function (g) {
       var kept = []; try { kept = valid(JSON.parse(localStorage.getItem(g[2]) || '[]'), g[3]); } catch (e) {}
       (LIVE ? fetch(API + g[1] + '?t=' + Date.now()).then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('status ' + r.status)); }) : Promise.reject(new Error('paused')))
-        .then(function (t) { show(g[0], merge(valid(t, g[3]), [])); }, function (e) { bad++; why = e && e.message ? e.message : 'no answer'; return fetch('/scores/snapshot.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { snapAt = j.at; show(g[0], merge(valid(j[g[0]], g[3]), kept)); }).catch(function () { show(g[0], merge([], kept)); }); })
+        .then(function (t) { show(g[0], merge(valid(t, g[3]), []), g[4]); }, function (e) { bad++; why = e && e.message ? e.message : 'no answer'; return fetch('/scores/snapshot.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { snapAt = j.at; show(g[0], merge(valid(j[g[0]], g[3]), kept), g[4]); }).catch(function () { show(g[0], merge([], kept)); }); })
         .then(function () { if (++done === GAMES.length) if (bad && LIVE) diagnose(why); el('when').textContent = bad ? (LIVE ? 'The live score store did not answer on this device. ' : 'Live updates are paused while the scores move to a new store. ') + (snapAt ? 'These are the tables as saved on ' + new Date(snapAt).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '.' : 'Showing what this browser last saw.') : 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '. The tables refresh every 15 seconds.'; });
     });
   }
