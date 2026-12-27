@@ -4,7 +4,7 @@
 //   POST /api/scores/<game>   body {rows: [{n, s, d, u}]} (up to 20 rows); answers with the new top 20
 // The store only adds. A post can add a player or raise a player's score. Nothing a client sends can
 // lower a score, remove a row or replace the list.
-const CAPS = { sleigh: 50000, powder: 20000000, sleighpv: 50000, powderpv: 20000000 };   // "pv" boards are for tests
+const CAPS = { sleigh: 50000, powder: 20000000, sleighpv: 50000, powderpv: 20000000, powderair: 20000000, powderairpv: 20000000 };   // "pv" boards are for tests
 const ORIGINS = ['https://nazare.io', 'https://www.nazare.io'];
 const WINDOW = 600000, MAX_ROWS_PER_WINDOW = 80;
 
