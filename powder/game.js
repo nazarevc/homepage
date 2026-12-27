@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 41;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 42;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -854,25 +854,34 @@
     crash: function () { hiss(0.5, 300, 0.4, 0, null, 'lowpass'); tone(160, 0.4, 'sawtooth', 0.16, 40); },
     santa: function () { [392, 523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.3, 'square', 0.08, 0, AC && AC.currentTime + i * 0.07); }); },
     rail: function () { tone(1900, 0.12, 'square', 0.05, 1500); },
-    finish: function () { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.35, 'triangle', 0.16, 0, AC && AC.currentTime + i * 0.12); }); }
+    finish: function () { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.35, 'triangle', 0.16, 0, AC && AC.currentTime + i * 0.12); }); },
+    crowd: function (k) { if (!AC) return; for (var i = 0; i < 5 + k * 9; i++) hiss(0.5 + Math.random() * 0.5, 900 + Math.random() * 900, 0.05 + k * 0.05, AC.currentTime + i * 0.22 * (1 + Math.random() * 0.4), null, 'bandpass'); }   // the crowd at the line: louder and longer for a better place
   };
   // Music: an original loop, built from notes at run time. 138 beats a minute, eight bars.
   var nextNote = 0, stepN = 0, SPB = 60 / 138 / 4;
-  var CH = [[57, 60, 64, 69], [57, 60, 64, 69], [53, 57, 60, 65], [53, 57, 60, 65], [48, 55, 60, 64], [48, 55, 60, 64], [55, 59, 62, 67], [52, 56, 59, 64]];
+  // Three sections of eight bars: A, B, A, C. The day mountain plays it three semitones up. A full boost bar adds a high line.
+  var CHA = [[57, 60, 64, 69], [57, 60, 64, 69], [53, 57, 60, 65], [53, 57, 60, 65], [48, 55, 60, 64], [48, 55, 60, 64], [55, 59, 62, 67], [52, 56, 59, 64]];
+  var CHB = [[53, 57, 60, 65], [53, 57, 60, 65], [48, 52, 55, 60], [48, 52, 55, 60], [55, 59, 62, 67], [55, 59, 62, 67], [57, 60, 64, 69], [52, 56, 59, 64]];
+  var CHC = [[50, 53, 57, 62], [50, 53, 57, 62], [57, 60, 64, 69], [57, 60, 64, 69], [53, 57, 60, 65], [53, 57, 60, 65], [55, 59, 62, 67], [55, 59, 62, 67]];
+  var SONG = [CHA, CHB, CHA, CHC], TR = MT ? 3 : 0;
   var ARP = [0, 2, 1, 3, 2, 1, 3, 2, 0, 3, 1, 2, 3, 1, 2, 3], BASS = [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1];
-  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  var LEAD = [3, -1, 2, -1, 3, 2, -1, 1, 2, -1, -1, 3, 2, -1, 1, -1];                                  // the tune of section B: chord notes, -1 is a rest
+  function hz(m) { return 440 * Math.pow(2, (m + TR - 69) / 12); }
   function music() {
     if (!AC || muted) return;
     if (nextNote < AC.currentTime - 0.3) nextNote = AC.currentTime + 0.05;
     while (nextNote < AC.currentTime + 0.14) {
-      var st = stepN % 16, bar = Math.floor(stepN / 16) % 8, ch = CH[bar], t = nextNote, hot = state === 'play';
-      if (st % 4 === 0) tone(150, 0.14, 'sine', 0.5, 42, t, musicBus);
-      if (st % 8 === 4) { hiss(0.13, 1500, 0.3, t, musicBus); tone(190, 0.08, 'triangle', 0.16, 120, t, musicBus); }
-      if (st % 2 === 0) hiss(0.03, 7000, st % 4 === 2 ? 0.13 : 0.06, t, musicBus);
+      var st = stepN % 16, bar = Math.floor(stepN / 16) % 8, sec = Math.floor(stepN / 128) % 4, ch = SONG[sec][bar], t = nextNote, hot = state === 'play', full = hot && (meter >= 0.98 || santa > 0 || freeB);
+      var thin = sec === 3 && bar < 4;                                                                // section C opens with no drums
+      if (st % 4 === 0 && !thin) tone(150, 0.14, 'sine', 0.5, 42, t, musicBus);
+      if (st % 8 === 4 && !thin) { hiss(0.13, 1500, 0.3, t, musicBus); tone(190, 0.08, 'triangle', 0.16, 120, t, musicBus); }
+      if (st % 2 === 0 || full) hiss(0.03, 7000, st % 4 === 2 ? 0.13 : 0.06, t, musicBus);
       if (st % 4 === 2 || st === 15) hiss(0.06, 9000, 0.07, t, musicBus, 'bandpass');                                   // sleigh bells
       if (BASS[st]) tone(hz(ch[0] - 24 + (st === 13 ? 12 : 0)), SPB * 1.7, 'sawtooth', 0.2, 0, t, musicBus);
       if (hot || st % 2 === 0) tone(hz(ch[ARP[st]] + 12), SPB * 0.95, 'square', 0.06, 0, t, musicBus);
       if (hot && st % 8 === 0) { tone(hz(ch[2] + 12), SPB * 7, 'triangle', 0.07, 0, t, musicBus); tone(hz(ch[3] + 12), SPB * 7, 'triangle', 0.05, 0, t, musicBus); }
+      if ((sec === 1 || sec === 3) && LEAD[st] >= 0 && !(thin && st % 4)) tone(hz(ch[LEAD[st]] + 24), SPB * 1.8, 'triangle', 0.09, 0, t, musicBus);
+      if (full) tone(hz(ch[ARP[15 - st]] + 24), SPB * 0.6, 'square', 0.035, 0, t, musicBus);            // the boost bar is full: a bright line on top
       nextNote += SPB; stepN++;
     }
   }
@@ -887,7 +896,7 @@
   var inp = { sx: 0, sy: 0, jump: false, grab: false, boost: false }, keys = {}, pad = { sx: 0, sy: 0, jump: false, grab: false, boost: false }, bot = null;
   function reset() {
     x = cx(8); s = 8; y = ground(x, s); v = 0; vx = 0; vy = 0; sp = 0; hd = 0; latA = 0; brk = 0; tuck = 0; landT = 0; crouchS = 0.8; leanS = 0; grounded = true; rail = null; steer = 0; yaw = 0; pitch = 0; airT = 0; airH = 0; tumble = 0; safe = 0;
-    meter = 0.25; santa = 0; score = 0; time = 0; chain = []; chainT = 0; airTricks = []; stale = {}; wipes = 0; bestCombo = 0; giftsGot = 0; tricksDone = 0;
+    sigN = 0; freeB = false; meter = 0.25; santa = 0; score = 0; time = 0; chain = []; chainT = 0; airTricks = []; stale = {}; wipes = 0; bestCombo = 0; giftsGot = 0; tricksDone = 0;
     tape = []; clips = []; clipDue = null; rp = null; rpSeen = false; airZ = 0; slowK = 1; slowLeft = 1.4;
     railLock = 0; charge = 0; charging = false; grab = false; grabT = 0; grabKind = ''; grindT = 0; gap = null; camY = y; camX = x; fov = 64; shake = 0; doneT = 0; hinted = {};
     gifts.forEach(function (g) { g.hit = false; }); solids.forEach(function (o) { o.hop = 0; }); lastNI = -1; laneSeen = {}; egg.got = {}; egg.pen = null; egg.men = 0; penguin.visible = false; gold.visible = true; surfLook(); trkClear(); showChain(); hud();
@@ -903,9 +912,12 @@
     el('bGrab').textContent = mode === 'race' && (grounded || rail) ? 'Push' : 'Grab';
     if (el('again')) el('again').hidden = state !== 'play' || netRace(); if (el('back')) el('back').hidden = state === 'play';
     if (el('place')) el('place').textContent = state !== 'play' ? '' : mode === 'air' ? 'Jump ' + Math.min(3, ev.i + 1) + ' of 3' : mode === 'gifts' ? giftsGot + ' presents' : ord(place()) + ' of ' + nRacers() + '';
-    el('prog').style.width = clamp(s / FINISH * 100, 0, 100) + '%'; el('bBoost').className = (pad.boost ? 'down ' : '') + (meter > 0.05 || santa > 0 ? 'ready' : '');
+    el('prog').style.width = clamp(s / FINISH * 100, 0, 100) + '%'; el('bBoost').className = (pad.boost ? 'down ' : '') + (meter > 0.05 || santa > 0 || freeB ? 'ready' : ''); lights();
   }
   var CHAIN_T = 2.6;
+  // The ladder: each signature move landed clean lights one of six lights. Six lights: boost is free to the end of the run.
+  var sigN = 0, freeB = false;
+  function lights() { var L = el('lights'); if (!L) return; for (var i = 0; i < 6; i++) L.children[i].className = freeB ? 'on all' : i < sigN ? 'on' : ''; }
   function chainSum() { var t = 0; chain.concat(airTricks).forEach(function (c) { t += c.pts; }); return t; }
   function showChain(cls, text) {
     var all = chain.concat(airTricks), c = el('chain');
@@ -950,6 +962,7 @@
     if (mode === 'air' && gap && state === 'play') { vy += 7; v *= 1.12; sp = v; } }                // Big Air: the three kickers throw much higher and farther
   function closeAir() {                                       // a clean end to an air: move its tricks into the chain
     endGrab(); rotTricks();
+    if (!freeB && airTricks.some(function (t) { return t.key === 'G'; })) { sigN++; if (sigN >= 6) { freeB = true; S.santa(); toast('All six lights', 'Boost is free to the finish', 'gold'); } else toast('Light ' + sigN + ' of 6', 'Six signature moves give free boost', 'gold'); lights(); }
     var kinds = {}; airTricks.forEach(function (t) { var c = t.key.charAt(0); kinds[c === 'S' ? 's' : c === 'B' || c === 'F' ? 'f' : c === 'N' || c === 'U' || c === 'G' ? 'g' : 'o'] = 1; }); var nk = (kinds.s || 0) + (kinds.f || 0) + (kinds.g || 0);
     if (nk === 3) addTrick(airTricks, 'mix3', 'Full Stocking', 1500); else if (nk === 2) addTrick(airTricks, 'mix2', kinds.g ? 'Gift Wrapped' : 'Corkscrew', 500);
     if (airT > 2) addTrick(airTricks, 'air', 'Big Air', Math.round(airT * 180));
@@ -971,6 +984,7 @@
     closeAir();
   }
   function jump() {
+    if (state === 'play' && tumble > 0.25) { tumble = Math.max(0.25, tumble - 0.16); safe = Math.max(0.8, safe - 0.16); S.trick(1); return; }   // down: each tap of Jump gets him up sooner
     if (state !== 'play' || tumble > 0) return;
     var pow = 3.1 + 2.2 * clamp(charge / 0.5, 0, 1); charge = 0; charging = false;                   // an ollie: 0.5 to 1.7 m of lift
     var cf = (pow - 3.1) / 2.2, gain = sp < 38 ? 1.4 + 2.4 * cf : 0, kk = (sp + gain) / Math.max(sp, 1);   // an ollie is a push too: 5 to 14 km/h, more with a full wind-up
@@ -990,7 +1004,7 @@
     time += dt; readInput();
     var live = tumble <= 0; if (tumble > 0) { tumble -= dt; if (grounded) puff(x, y + 0.2, -s, 3, 5); } if (safe > 0) safe -= dt; if (santa > 0) santa -= dt; if (landT > 0) landT -= dt * 2.2;
     steer += ((live ? inp.sx : 0) - steer) * Math.min(1, dt * 7);
-    var boosting = live && inp.boost && (meter > 0 || santa > 0); if (boosting && santa <= 0) meter = Math.max(0, meter - 0.22 * dt);
+    var boosting = live && inp.boost && (meter > 0 || santa > 0 || freeB); if (boosting && santa <= 0 && !freeB) meter = Math.max(0, meter - 0.22 * dt);
     boostNow = boosting;
     // jump: hold to charge, release to pop
     if (inp.jump && live) { if (!charging) { charging = true; charge = 0; } charge += dt; } else if (charging) jump();
@@ -1098,13 +1112,13 @@
   function rivalsStep(dt) {
     if (mode !== 'race' || dt <= 0 || netRace()) return;
     RIV.forEach(function (r, ri) {
-      var band = clamp((s - r.s) / 250, -0.1, 0.12), tv = r.s > FINISH + 25 ? 0 : r.down > 0 ? 4 : samp(Vn, r.s) * r.pace * (1 + band);
+      var gr = GRUDGE[ri], band = clamp((s - r.s) / (gr > 0 ? 120 : 250), -0.1 - gr * 0.05, 0.12 + gr * 0.05), tv = r.s > FINISH + 25 ? 0 : r.down > 0 ? 4 : samp(Vn, r.s) * r.pace * (1 + band);
       r.v += (tv - r.v) * Math.min(1, dt * (r.down > 0 ? 4 : 1.8)); r.s += r.v * dt; if (r.down > 0) r.down -= dt; if (r.safe > 0) r.safe -= dt;
       // a rival close beside you drifts in, then winds up a shove: you have a moment to move off or to push first
       var dxp = x - r.x, reach = state === 'play' && Math.abs(r.s - s) < 2.4 && Math.abs(dxp) < 2.5 && Math.abs(r.y - y) < 1.6 && r.down <= 0;
-      if (state === 'play' && r.down <= 0 && Math.abs(r.s - s) < 5 && Math.abs(dxp) > 1.9 && Math.abs(dxp) < 6 && Math.random() < r.mean * dt) r.pv = (dxp > 0 ? 1 : -1) * 3;
-      if (r.wind > 0) { r.wind -= dt; if (r.wind <= 0) { r.arm = 0.35; if (reach && safe <= 0 && tumble <= 0) { r.safe = 2; wipeout(r.n + ' pushes you over'); } } }
-      else if (reach && r.safe <= 0 && safe <= 0 && tumble <= 0 && Math.random() < r.mean * 0.9 * dt) r.wind = 0.45;
+      if (state === 'play' && r.down <= 0 && Math.abs(r.s - s) < 5 && Math.abs(dxp) > 1.9 && Math.abs(dxp) < 6 + gr * 3 && Math.random() < r.mean * (1 + gr * 1.5) * dt) r.pv = (dxp > 0 ? 1 : -1) * 3;
+      if (r.wind > 0) { r.wind -= dt; if (r.wind <= 0) { r.arm = 0.35; if (reach && safe <= 0 && tumble <= 0) { r.safe = 2; wipeout(r.n + ' pushes you over'); if (gr > 0) { GRUDGE[ri] = Math.max(0, gr - 1); grudgeSave(); (function (i) { setTimeout(function () { if (state === 'play') toast(EVEN[i], '', 'bad'); }, 1300); })(ri); } } } }
+      else if (reach && r.safe <= 0 && safe <= 0 && tumble <= 0 && Math.random() < r.mean * (0.9 + gr * 1.2) * dt) r.wind = 0.45;
       if (r.arm > 0) r.arm -= dt;
       r.push += r.pv * dt; r.pv *= Math.pow(0.12, dt); r.push *= Math.pow(0.55, dt);
       var w = Math.max(2, samp(Wd, r.s) - 3), k = smooth((r.s - 9) / 60), off = clamp(lerp(r.o, r.A * Math.sin(r.s / r.L + r.ph), k) + r.push, -w, w), rx = cx(r.s) + off, gy = ground(rx, r.s);
@@ -1123,6 +1137,13 @@
       if (state === 'play' && time > 6) { if (r.ahead && s > r.s + 3) { r.ahead = false; toast('You pass ' + r.n, ord(place()) + ' of ' + nRacers() + '', 'gold'); } else if (!r.ahead && r.s > s + 3) { r.ahead = true; toast(r.n + ' passes you', ord(place()) + ' of ' + nRacers() + '', 'bad'); } }
     });
   }
+  // Grudges. A rival you push remembers it: he hunts you for the rest of the race and starts the next ones angry.
+  // It fades by one step for each race you leave him alone, and when he gets you back.
+  var GRUDGE = [0, 0, 0]; try { var g1 = JSON.parse(localStorage.getItem('nz-powder-grudge') || '[]'); if (g1.length === 3) GRUDGE = g1.map(function (v) { return clamp(+v || 0, 0, 3); }); } catch (e) {}
+  var pushedNow = [0, 0, 0];
+  function grudgeSave() { try { localStorage.setItem('nz-powder-grudge', JSON.stringify(GRUDGE)); } catch (e) {} }
+  var TAUNT = [['Krampus: "I will remember that."', 'Krampus: "Birch for you, boy."', 'Krampus: "Run. It will not help."'], ['Frostwick: "That was cold."', 'Frostwick: "I never melt. I never forget."', 'Frostwick: "Mind the carrot."'], ['Pip: "Rude!"', 'Pip: "I bite, you know."', 'Pip: "Flippers up. It is on."']];
+  var EVEN = ['Krampus: "Now we are even."', 'Frostwick: "Chill out down there."', 'Pip: "Ha! Belly slide!"'];
   function rivalDown(r, sg) { r.down = 1.5; r.safe = 3.5; r.pv = sg * 4; r.wind = 0; if (Math.abs(r.s - s) < 80) puff(r.x, r.y + 0.3, -r.s, 18, 6); }
   // Your push: on the snow the Grab button shoves the nearest rider in reach. He falls, you stay up.
   var pushT = 0, pushCd = 0, pushSide = 1, grabWas = false;
@@ -1132,7 +1153,7 @@
     if (!edge || mode !== 'race' || !(grounded || rail) || tumble > 0 || pushCd > 0) return;
     var best = null, bd = 1e9; RIV.forEach(function (r) { var d = Math.abs(r.s - s) + Math.abs(r.x - x); if (r.down <= 0 && Math.abs(r.s - s) < 2.6 && Math.abs(r.x - x) < 2.7 && Math.abs(r.y - y) < 1.6 && d < bd) { bd = d; best = r; } });
     pushT = 0.32; pushCd = 0.7; pushSide = best ? (best.x > x ? 1 : -1) : pushSide; S.jump();
-    if (best) { rivalDown(best, best.x > x ? 1 : -1); if (best.net) netSend({ t: 'push', to: best.net.slot }); score += 500; meter = Math.min(1, meter + 0.1); shake = 0.4; S.land(0.5); toast('You push over ' + best.n, '+500', 'gold'); }
+    if (best) { rivalDown(best, best.x > x ? 1 : -1); if (best.net) netSend({ t: 'push', to: best.net.slot }); else { var bi = RIV.indexOf(best); GRUDGE[bi] = Math.min(3, GRUDGE[bi] + 1.5); pushedNow[bi] = 1; grudgeSave(); setTimeout(function () { if (state === 'play') toast(TAUNT[bi][Math.floor(Math.random() * 3)], '', 'bad'); }, 1100); } score += 500; meter = Math.min(1, meter + 0.1); shake = 0.4; S.land(0.5); toast('You push over ' + best.n, '+500', 'gold'); }
   }
   // ================= Live rooms =================
   // Up to four riders race at the same time. Each phone works out its own rider and tells the room where he is, ten times a second.
@@ -1304,9 +1325,10 @@
     if (clipDue) cut();
     if (!grounded && !rail) { endGrab(); if (aligned()) { rotTricks(); chain = chain.concat(airTricks); } airTricks = []; }
     if (rail) { addGrind(); rail = null; } bank();
-    wasNet = netRace(); myPlace = mode === 'race' ? place() : 0; if (myPlace) { score += PLACE_PTS[myPlace]; if (netRace()) netSend({ t: 'fin', time: time, score: score }); else ghostSave(); } ghostFig.visible = false;
+    wasNet = netRace(); myPlace = mode === 'race' ? place() : 0;
+    if (mode === 'race' && !wasNet) { GRUDGE = GRUDGE.map(function (g, i) { return pushedNow[i] ? g : Math.max(0, g - 1); }); grudgeSave(); } if (myPlace) { score += PLACE_PTS[myPlace]; if (netRace()) netSend({ t: 'fin', time: time, score: score }); else ghostSave(); } ghostFig.visible = false;
     if (mapC) mapC.hidden = true;
-    state = 'done'; doneT = 0; S.finish(); seen = true; try { localStorage.setItem('nz-powder-seen', '1'); } catch (e) {}
+    state = 'done'; doneT = 0; S.finish(); S.crowd(mode === 'race' ? [0, 1, 0.6, 0.3, 0.1][myPlace] || 0.3 : 0.5); seen = true; try { localStorage.setItem('nz-powder-seen', '1'); } catch (e) {}
     el('pads').className = 'pads'; toast(mode === 'air' ? 'Big Air done' : myPlace === 1 ? 'You win' : 'Finish', mode === 'air' ? fmt(score) + ' points' : (myPlace ? ord(myPlace) + ' of ' + nRacers() + ', ' : '') + mmss(time), 'gold');
   }
   function coast(dt) {                                        // after the line: slow down, fireworks, then the score sheet
@@ -1324,7 +1346,8 @@
     sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; filmTotal = total; filmFile = null; if (el('clip')) { el('clip').hidden = !filmOK(); el('clip').textContent = 'Make a replay clip to share'; } el('go').textContent = 'Ride again'; el('panel').hidden = false; if (net) { if (net.dead) { netClear(); net = null; } netUI(); } el('dare').hidden = true; offerShare(total); if (mode !== 'race') record(total); else if (!wasNet && time > 30) record(Math.round(1000000 - time * 100));
   }
   function start() {
-    raceN = 4; audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [], phase: '', idle: 0, shown: lastClip }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
+    raceN = 4; pushedNow = [0, 0, 0]; audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [], phase: '', idle: 0, shown: lastClip }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'race') { var ang = RIV.filter(function (r, i) { return GRUDGE[i] >= 1; }).map(function (r) { return r.n0 || r.n; }); if (ang.length) setTimeout(function () { if (state === 'play' && !netRace()) toast(ang.join(' and ') + (ang.length > 1 ? ' have' : ' has') + ' not forgotten', 'Watch your sides', 'bad'); }, 5200); }
+    if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
   }
   var secI = 0;
 
