@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 43;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 44;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -145,7 +145,7 @@
   (function (m) { if (m) MT = +m[1]; })(/[?&]mt=([01])/.exec(location.search));
   // Medals: bronze 1, silver 2, gold 3, the best per event and mountain, kept on this phone. Golds unlock two more riders.
   var MEDALS = {}; try { MEDALS = JSON.parse(localStorage.getItem('nz-powder-medals') || '{}') || {}; } catch (e) { MEDALS = {}; }
-  var MEDN = ['', 'Bronze', 'Silver', 'Gold'];
+  var MEDN = ['', 'Bronze', 'Silver', 'Gold'], baking = false;
   function golds() { var n = 0; Object.keys(MEDALS).forEach(function (k) { if (MEDALS[k] >= 3) n++; }); return n; }
   function unlocked() { var g = golds(); return g >= 3 ? 4 : g >= 1 ? 3 : 2; }                    // Krampus at one gold, Frostwick at three
   // Big Air has its own bare hill: the three big kickers and nothing else. No rocks, trees, rails, rollers or small ramps.
@@ -723,6 +723,7 @@
     if (md) { legs.forEach(function (L) { L.thigh.visible = L.shin.visible = L.knee.visible = L.fur.visible = L.boot.visible = false; }); blob.visible = false; }
     arms.forEach(function (A) { A.up.visible = A.fore.visible = A.hand.visible = A.sho.visible = !md; if (md) A.cuff.visible = false; });
     try { localStorage.setItem('nz-powder-rider', String(i)); } catch (e) {}
+    if (typeof netSend === 'function' && !baking) netSend({ t: 'me', r: i });
     var bs = el('riders'); if (bs) [].forEach.call(bs.children, function (b, j) { b.className = j === i ? 'on' : ''; });
   }
   var _u = new T.Vector3(), _p = new T.Vector3(), _e = new T.Vector3(), _m = new T.Vector3(), KNEE = new T.Vector3(1, 0.25, 0), ELBOW = new T.Vector3(-0.5, -1, 0);
@@ -1180,7 +1181,20 @@
     ws.onclose = function () { if (net !== me) return; var was = me.open; me.open = false; if (me.racing && state === 'play') { toast('Connection lost', 'You ride on alone', 'bad'); RIV.forEach(function (r) { if (r.net) r.net.gone = true; }); me.dead = true; } else { netClear(); net = null; } netUI(was ? 'The room closed' : 'The room is full or could not be reached'); };
     netUI();
   }
-  function netClear() { RIV.forEach(function (r) { if (r.n0) r.n = r.n0; r.net = null; }); }
+  function netClear() { RIV.forEach(function (r) { if (r.n0) r.n = r.n0; r.net = null; if (r.gAI) { scene.remove(r.g); r.g = r.gAI; r.gAI = null; } }); }
+  // A friend's rider in a live race: a still copy of the modeled rider in a riding stance, with a board. Made once per rider.
+  var _sv = new T.Vector3(), _sa = new T.Vector3();
+  function statue(k) {
+    if (k === 2 || k === 3) { var c = RIV[k - 2].gAI || RIV[k - 2].g; return c.clone(); }      // Krampus and Frostwick are built figures already
+    var r = RIDERS[k]; if (!r || !r.mesh) return null; if (r.statue) return r.statue.clone();
+    var keep = riderI; baking = true; if (keep !== k) setRider(k); pose(0.016); pose(0.016);
+    var g0 = r.mesh.geometry, P = g0.attributes.position, SI = g0.attributes.skinIndex, SW = g0.attributes.skinWeight, out = new Float32Array(P.count * 3), inv = r.mesh.skeleton.boneInverses, mats = r.bones.map(function (b, i) { return new T.Matrix4().multiplyMatrices(b.matrix, inv[i]); });
+    for (var i = 0; i < P.count; i++) { _sa.set(0, 0, 0); for (var j = 0; j < 4; j++) { var w = SW.getComponent(i, j); if (w > 0) { _sv.fromBufferAttribute(P, i).applyMatrix4(mats[SI.getComponent(i, j)]); _sa.addScaledVector(_sv, w); } } out[i * 3] = _sa.x; out[i * 3 + 1] = _sa.y; out[i * 3 + 2] = _sa.z; }
+    var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(out, 3)); g.setAttribute('uv', g0.attributes.uv); g.setIndex(g0.index); g.computeVertexNormals();
+    var tx = r.mesh.material.map, m = new T.Mesh(g, new T.MeshLambertMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.3 })), grp = new T.Group(), inner = new T.Group();
+    inner.scale.setScalar(r.model.k || r.k || 1); inner.add(m); inner.add(new T.Mesh(new T.BoxGeometry(0.3, 0.04, 1.5), lam(k ? 0x2f9e6b : 0x3b8fd6))); inner.children[1].position.y = 0.04; grp.add(inner); casts(grp);
+    if (keep !== k) setRider(keep); baking = false; pose(0.016); r.statue = grp; return grp.clone();
+  }
   function netLeave() { if (!net) return; var w = net.ws; netClear(); net = null; try { w.close(); } catch (e) {} netUI(); }
   function netGot(m) {
     if (m.t === 'hi' || m.t === 'room') {
@@ -1194,8 +1208,10 @@
     if (m.t === 'go') {
       net.list = m.list || net.list; net.phase = 'race'; net.res = []; net.dead = false; netClear();
       var others = net.list.filter(function (p) { return p.i !== net.you; }); net.count = others.length + 1;
-      RIV.forEach(function (r, k) { var p = others[k]; r.n0 = r.n0 || r.n; if (p) { r.n = clean(p.n); r.net = { slot: p.i, d: null, at: 0, seen: false, gone: false, fl: 0 }; } });
-      net.racing = true; if (rp) rpEnd(); start(); raceN = net.count; setWx(0); x = cx(s) + (net.you - 1.5) * 3.4; y = ground(x, s); camY = y; camX = x; grounded = true; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; yaw = 0; pitch = 0; safe = 3; netHold = (m.wait || 4000) / 1000; netUI(); return;
+      RIV.forEach(function (r, k) { var p = others[k]; r.n0 = r.n0 || r.n; if (p) { r.n = clean(p.n); r.net = { slot: p.i, d: null, at: 0, seen: false, gone: false, fl: 0 }; r.rk = p.r | 0; } });
+      net.racing = true; if (rp) rpEnd(); start(); raceN = net.count;
+      RIV.forEach(function (r) { if (!r.net) return; var st = null; try { st = statue(r.rk); } catch (e) { st = null; } if (st) { r.gAI = r.g; r.gAI.visible = false; r.g = st; scene.add(st); } });   // friends ride as the rider they picked
+      setWx(0); x = cx(s) + (net.you - 1.5) * 3.4; y = ground(x, s); camY = y; camX = x; grounded = true; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; yaw = 0; pitch = 0; safe = 3; netHold = (m.wait || 4000) / 1000; netUI(); return;
     }
     if ((m.t === 'push' || m.t === 'crash') && state === 'play' && netHold <= 0 && safe <= 0 && tumble <= 0) { wipeout(m.t === 'push' ? netName(m.from) + ' pushes you over' : 'You and ' + netName(m.from) + ' crash'); return; }
     if (m.t === 'res') { net.res = m.list || []; var last = net.res[net.res.length - 1]; if (state === 'play' && last && last.i !== net.you) toast(clean(last.n) + ' finishes', mmss(last.time), 'hint'); netUI(); }
