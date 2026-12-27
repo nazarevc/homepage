@@ -18,6 +18,7 @@
 
   // ================= Scoreboard (same store and same player name as Sleigh Surf) =================
   var API = '/api/scores/', GAME = 'powder' + (/preview/.test(location.pathname) || /[?&]manual/.test(location.search) ? 'pv' : '');   // the 'pv' board is for tests
+  var ROWS = 'nz-powder-rows' + (GAME.slice(-2) === 'pv' ? '-pv' : '');   // the last list this browser saw; tests keep their own
   var state = 'ready';
   var uid = ''; try { uid = localStorage.getItem('nz-sleigh-id') || ''; } catch (e) {}
   if (!uid) { uid = Math.random().toString(36).slice(2, 8); try { localStorage.setItem('nz-sleigh-id', uid); } catch (e) {} }
@@ -77,12 +78,12 @@
   function sync() {
     return pull().then(function (rows) {
       // Each browser keeps the last list it saw. Rows the store does not have (from the days of the old store) are posted once.
-      var kept = []; try { kept = valid(JSON.parse(localStorage.getItem('nz-powder-rows') || '[]')); } catch (e) {}
+      var kept = []; try { kept = valid(JSON.parse(localStorage.getItem(ROWS) || '[]')); } catch (e) {}
       function covered(r) { return rows.some(function (f) { return f.s >= r.s && (r.u ? f.u === r.u : f.n === r.n); }); }
       var send = kept.filter(function (r) { return !covered(r); });
       var mine = mineRows().sort(function (a, b) { return b.s - a.s; })[0];
       if (mine && !rows.some(function (r) { return r.u === uid && r.s >= mine.s && r.n === who; })) send.unshift(mine);
-      function keep(list) { shared = list; try { localStorage.setItem('nz-powder-rows', JSON.stringify(list)); } catch (e) {} if (state !== 'play') view(); }
+      function keep(list) { shared = list; try { localStorage.setItem(ROWS, JSON.stringify(list)); } catch (e) {} if (state !== 'play') view(); }
       shared = rows; if (state !== 'play') view();
       send = send.filter(function (r) { return !sent[tag(r)]; });
       if (!send.length) { keep(rows); return; }
