@@ -53,13 +53,14 @@ li.me span:last-child{color:var(--accent)} li.me span:first-of-type::after{conte
   <div class="cols">
     <section id="sleigh"><h2>Sleigh Surf</h2><p class="sub">Santa, two reindeer and the wave at Praia do Norte</p><ol id="b-sleigh"></ol><a class="play" href="/sleigh/">Play Sleigh Surf</a></section>
     <section id="powder"><h2>Powder Run</h2><p class="sub">Santa, a snowboard and 2.9 km of mountain</p><ol id="b-powder"></ol><a class="play" href="/powder/">Play Powder Run</a></section>
+    <section id="powderair"><h2>Powder Run: Big Air</h2><p class="sub">Three huge jumps. Points only</p><ol id="b-powderair"></ol><a class="play" href="/powder/">Play Big Air</a></section>
   </div>
   <p class="foot"><span id="when">Loading the tables</span><button id="copy" type="button">Copy link to this page</button></p>
   <p class="foot" id="diag" style="margin-top:.6rem;word-break:break-word"></p>
 </main>
 <script>
 (function () {
-  var API = '/api/scores/', GAMES = [['sleigh', 'sleigh', 'nz-sleigh-rows', 50000], ['powder', 'powder', 'nz-powder-rows', 20000000]];
+  var API = '/api/scores/', GAMES = [['sleigh', 'sleigh', 'nz-sleigh-rows', 50000], ['powder', 'powder', 'nz-powder-rows', 20000000], ['powderair', 'powderair', 'nz-powder-air-rows', 20000000]];
   var uid = ''; try { uid = localStorage.getItem('nz-sleigh-id') || ''; } catch (e) {}
   function el(id) { return document.getElementById(id); }
   function clean(n) { return String(n || '').replace(/[^\w .\-']/g, '').trim().slice(0, 24) || 'Santa'; }

@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 37;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 38;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -17,8 +17,14 @@
   function rr(a, b) { return a + R() * (b - a); }
 
   // ================= Scoreboard (same store and same player name as Sleigh Surf) =================
-  var API = '/api/scores/', GAME = 'powder' + (/preview/.test(location.pathname) || /[?&]manual/.test(location.search) ? 'pv' : '');   // the 'pv' board is for tests
-  var ROWS = 'nz-powder-rows' + (GAME.slice(-2) === 'pv' ? '-pv' : '');   // the last list this browser saw; tests keep their own
+  // Two boards: one for the race and the Presents run, one for Big Air. The start screen shows the board of the event that is picked.
+  var API = '/api/scores/', PV = /preview/.test(location.pathname) || /[?&]manual/.test(location.search) ? 'pv' : '';   // the 'pv' boards are for tests
+  var BOARDS = { run: { game: 'powder' + PV, rows: 'nz-powder-rows' + (PV ? '-pv' : ''), key: 'nz-powder2-board', snap: 'powder', shared: [] }, air: { game: 'powderair' + PV, rows: 'nz-powder-air-rows' + (PV ? '-pv' : ''), key: 'nz-powder-air-board', snap: 'powderair', shared: [] } };
+  Object.keys(BOARDS).forEach(function (k) { var b = BOARDS[k]; b.board = []; try { b.board = JSON.parse(localStorage.getItem(b.key)) || []; } catch (e) {} });
+  // a Big Air best from before this board existed counts as a run
+  try { var ab0 = +localStorage.getItem('nz-powder-air-best') || 0, ab1 = +localStorage.getItem('nz-powder-air-best-day') || 0; if (!BOARDS.air.board.length && Math.max(ab0, ab1) > 0) { BOARDS.air.board = [{ s: Math.floor(Math.max(ab0, ab1)), d: Date.now() }]; localStorage.setItem(BOARDS.air.key, JSON.stringify(BOARDS.air.board)); } } catch (e) {}
+  var BD = BOARDS.run, GAME = BD.game, ROWS = BD.rows;
+  function useBoard(air) { var b = air ? BOARDS.air : BOARDS.run; if (b === BD) return; BD.shared = shared; BD.board = board; BD = b; GAME = b.game; ROWS = b.rows; shared = b.shared; board = b.board; view(); sync(); }
   var state = 'ready';
   var uid = ''; try { uid = localStorage.getItem('nz-sleigh-id') || ''; } catch (e) {}
   if (!uid) { uid = Math.random().toString(36).slice(2, 8); try { localStorage.setItem('nz-sleigh-id', uid); } catch (e) {} }
@@ -39,21 +45,21 @@
   var LIVE = true;
   function pull() {
     if (!LIVE) return Promise.reject();
-    return fetch(API + GAME + '?t=' + Date.now()).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(valid);
+    var g = GAME; return fetch(API + g + '?t=' + Date.now()).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (l) { return g === GAME ? valid(l) : Promise.reject('moved'); });
   }
   // Post rows to the store. It answers with the new list. Each row is sent at most once per page load.
   // After three failed posts the page stops posting, so a store that refuses does not get a request every few seconds.
   var sent = {}, fails = 0;
-  function tag(r) { return r.u + '|' + r.n + '|' + r.s; }
+  function tag(r) { return GAME + '|' + r.u + '|' + r.n + '|' + r.s; }
   function push(rows) {
     rows = rows.filter(function (r) { return !sent[tag(r)]; }).slice(0, 20);
     if (!LIVE || !rows.length || fails >= 3) return Promise.resolve(null);
     var lean = rows.map(function (r) { var o = { n: r.n, s: r.s, d: r.d }; if (r.u) o.u = r.u; return o; });
-    return fetch(API + GAME, { method: 'POST', body: JSON.stringify({ rows: lean }) })
+    var g = GAME; return fetch(API + g, { method: 'POST', body: JSON.stringify({ rows: lean }) })
       .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-      .then(function (list) { fails = 0; rows.forEach(function (r) { sent[tag(r)] = 1; }); return valid(list); }, function (e) { fails++; return Promise.reject(e); });
+      .then(function (list) { fails = 0; rows.forEach(function (r) { sent[g + '|' + r.u + '|' + r.n + '|' + r.s] = 1; }); return g === GAME ? valid(list) : null; }, function (e) { fails++; return Promise.reject(e); });
   }
-  var board = []; try { board = JSON.parse(localStorage.getItem('nz-powder2-board')) || []; } catch (e) {}
+  var board = BD.board;
   var FIRST = ['Jolly', 'Frosty', 'Merry', 'Snowy', 'Cozy', 'Twinkly', 'Minty', 'Starry', 'Sparkly', 'Tipsy', 'Nippy', 'Glittery', 'Toasty', 'Sleepy', 'Speedy', 'Fearless'];
   var SECOND = ['Reindeer', 'Elf', 'Snowflake', 'Mistletoe', 'Gingerbread', 'Sugarplum', 'Chimney', 'Stocking', 'Sleighbell', 'Nutcracker', 'Eggnog', 'Icicle', 'Pudding', 'Candy Cane', 'Snowball', 'Tinsel', 'Nutmeg', 'Penguin', 'Mince Pie', 'Yule Log'];
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -88,15 +94,16 @@
       send = send.filter(function (r) { return !sent[tag(r)]; });
       if (!send.length) { keep(rows); return; }
       return push(send).then(function (list) { if (list) keep(list); }, function () {});
-    }).catch(function () {
+    }).catch(function (why) {
+      if (why === 'moved') return;
       // The live store did not answer here. Show the copy saved on nazare.io, so the list is not empty.
       if (shared.length) return;
-      return fetch('/scores/snapshot.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { shared = valid(j.powder); if (state !== 'play') view(); }).catch(function () {});
+      return fetch('/scores/snapshot.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { shared = valid(j[BD.snap] || []); if (state !== 'play') view(); }).catch(function () {});
     });
   }
   function record(s) {
     board.push({ s: s, d: Date.now() }); board.sort(function (a, b) { return b.s - a.s; }); board = board.slice(0, 10);
-    try { localStorage.setItem('nz-powder2-board', JSON.stringify(board)); } catch (e) {}
+    try { localStorage.setItem(BD.key, JSON.stringify(board)); } catch (e) {}
     view(); sync().then(function () { setTimeout(sync, 2500); });
   }
   setInterval(function () { if (state !== 'play' && !document.hidden) sync(); }, 6000);
@@ -1055,7 +1062,7 @@
   var MODES = ['race', 'air', 'gifts'], mode = 'race'; try { var m0 = localStorage.getItem('nz-powder-mode'); if (MODES.indexOf(m0) >= 0) mode = m0; } catch (e) {}
   [].forEach.call(document.querySelectorAll('#mts button'), function (b, j) { b.className = j === MT ? 'on' : ''; b.addEventListener('click', function () { if (j === MT || state === 'play' || net) return; try { localStorage.setItem('nz-powder-mt', String(j)); } catch (e) {} location.replace(location.pathname + '?mt=' + j); }); });
   function setMode(m) {
-    mode = m; try { localStorage.setItem('nz-powder-mode', m); } catch (e) {}
+    mode = m; useBoard(m === 'air'); try { localStorage.setItem('nz-powder-mode', m); } catch (e) {}
     var bs = el('modes'); if (bs) [].forEach.call(bs.children, function (b, j) { b.className = MODES[j] === m ? 'on' : ''; });
     if (el('blurb')) el('blurb').textContent = m === 'race' ? 'Race three rivals down the mountain, 2.9 km. Push them over before they push you. Or make a room and race friends live.' : m === 'gifts' ? 'The mountain to yourself. Collect the presents, chain tricks, fill the boost, beat the clock.' : 'Three huge jumps. Only points count: height and tricks. Land it clean or the jump counts for little.';
     if (state !== 'play') RIV.forEach(function (r) { r.g.visible = false; });
@@ -1303,7 +1310,7 @@
     if (air) { rows = ev.res.map(function (r) { return [r.n + ', ' + Math.round(r.h) + ' m high', fmt(r.p)]; }); var ab = 0; try { ab = +localStorage.getItem(AKEY) || 0; if (total > ab) localStorage.setItem(AKEY, String(total)); } catch (e) {} rows.push(['Your best Big Air', fmt(Math.max(ab, total))], ['Total', fmt(total)]); }
     else rows = (myPlace ? [['Place', ord(myPlace) + ' of ' + nRacers() + '' + (PLACE_PTS[myPlace] ? ', +' + fmt(PLACE_PTS[myPlace]) : '')], ['Tricks and place', fmt(score)], ['Time', mmss(time) + (ghostNew ? ', your best' : '')], ['Your best time', ghost ? mmss(ghost.t) : mmss(time)]] : [['Tricks and presents', fmt(score)], ['Time', mmss(time)]]).concat([['Time bonus', '+' + fmt(bonus)], ['Best combo', fmt(bestCombo)], ['Presents', giftsGot + ' of ' + gifts.length], ['Wipeouts', wipes], ['Total', fmt(total)]]).filter(function (r) { return mode === 'gifts' || r[0] !== 'Presents'; });
     var sh = el('sheet'); sh.textContent = ''; rows.forEach(function (r) { var d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = r[0]; b.textContent = r[1]; d.appendChild(a); d.appendChild(b); sh.appendChild(d); });
-    sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; filmTotal = total; filmFile = null; if (el('clip')) { el('clip').hidden = !filmOK(); el('clip').textContent = 'Make a replay clip to share'; } el('go').textContent = 'Ride again'; el('panel').hidden = false; if (net) { if (net.dead) { netClear(); net = null; } netUI(); } el('dare').hidden = true; offerShare(total); if (!air) record(total);
+    sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; filmTotal = total; filmFile = null; if (el('clip')) { el('clip').hidden = !filmOK(); el('clip').textContent = 'Make a replay clip to share'; } el('go').textContent = 'Ride again'; el('panel').hidden = false; if (net) { if (net.dead) { netClear(); net = null; } netUI(); } el('dare').hidden = true; offerShare(total); record(total);
   }
   function start() {
     raceN = 4; audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [], phase: '', idle: 0, shown: lastClip }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
