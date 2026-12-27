@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 42;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 43;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -143,6 +143,11 @@
   // The world is built once, so a change of mountain loads the page again.
   var MT = 0; try { if (localStorage.getItem('nz-powder-mt') === '1') MT = 1; } catch (e) {}
   (function (m) { if (m) MT = +m[1]; })(/[?&]mt=([01])/.exec(location.search));
+  // Medals: bronze 1, silver 2, gold 3, the best per event and mountain, kept on this phone. Golds unlock two more riders.
+  var MEDALS = {}; try { MEDALS = JSON.parse(localStorage.getItem('nz-powder-medals') || '{}') || {}; } catch (e) { MEDALS = {}; }
+  var MEDN = ['', 'Bronze', 'Silver', 'Gold'];
+  function golds() { var n = 0; Object.keys(MEDALS).forEach(function (k) { if (MEDALS[k] >= 3) n++; }); return n; }
+  function unlocked() { var g = golds(); return g >= 3 ? 4 : g >= 1 ? 3 : 2; }                    // Krampus at one gold, Frostwick at three
   // Big Air has its own bare hill: the three big kickers and nothing else. No rocks, trees, rails, rollers or small ramps.
   // Like the mountain, this is fixed when the world is built, so a change to or from Big Air loads the page again.
   var EV0 = (/[?&]ev=(race|air|gifts)/.exec(location.search) || [])[1] || ''; if (!EV0) try { EV0 = localStorage.getItem('nz-powder-mode') || ''; } catch (e) {}
@@ -709,7 +714,7 @@
     { n: 'Krampus', t: tK, h: hK, k: 1.22, leg: X.fur, lr: 1.1, boot: Q.dark, fur: X.fur2, arm: X.fur, ar: 1.12, cuff: X.fur2, hand: Q.dark, shW: 0.25 },
     { n: 'Frostwick', t: tW, h: hW, k: 1.12, leg: Q.snow, lr: 1, boot: Q.dark, fur: Q.snow, arm: Q.wood, ar: 0.36, cuff: null, hand: Q.red, shW: 0.22, blob: 1 }
   ], riderI = 0, RD = RIDERS[0], DIM0 = { l1: 0.44, l2: 0.44, hipW: 0.1, shX: 0.02, shY: 0.5, shW: 0.21, a1: 0.3, a2: 0.29, nX: 0.03, nY: 0.72, legK: 0.76 }, DM = DIM0, PICK = 2;   // PICK: how many riders the start screen offers
-  try { riderI = clamp(parseInt(localStorage.getItem('nz-powder-rider'), 10) || 0, 0, PICK - 1); } catch (e) {}
+  try { riderI = clamp(parseInt(localStorage.getItem('nz-powder-rider'), 10) || 0, 0, unlocked() - 1); } catch (e) {}
   function setRider(i) {
     riderI = i; RD = RIDERS[i]; var md = !!RD.mesh; RIDERS.forEach(function (r) { r.t.visible = r.h.visible = r === RD && !md; if (r.mesh) r.mesh.visible = r === RD; });
     DM = md ? RD.dim : DIM0; if (!md) DM.shW = RD.shW; head.position.set(DM.nX, DM.nY, 0); spin.scale.setScalar(md && RD.model.k || RD.k); blob.visible = !!RD.blob;
@@ -1083,7 +1088,7 @@
   // ================= Events and rivals =================
   // Two events on the same mountain. Race: top to bottom against three rivals. Big Air: three tries at the three big gaps.
   var MODES = ['race', 'air', 'gifts'], mode = MODES.indexOf(EV0) >= 0 ? EV0 : 'race';
-  [].forEach.call(document.querySelectorAll('#mts button'), function (b, j) { b.className = j === MT ? 'on' : ''; b.addEventListener('click', function () { if (j === MT || state === 'play' || net) return; try { localStorage.setItem('nz-powder-mt', String(j)); } catch (e) {} location.replace(location.pathname + '?ev=' + mode + '&mt=' + j); }); });
+  [].forEach.call(document.querySelectorAll('#mts button'), function (b, j) { b.className = j === MT ? 'on' : ''; b.addEventListener('click', function () { if (j === MT || state === 'play' || net || circ) return; try { localStorage.setItem('nz-powder-mt', String(j)); } catch (e) {} location.replace(location.pathname + '?ev=' + mode + '&mt=' + j); }); });
   function setMode(m, room) {
     try { localStorage.setItem('nz-powder-mode', m); } catch (e) {}
     if ((m === 'air') !== AIRW) { location.replace(location.pathname + '?ev=' + m + '&mt=' + MT + (room ? '&room=' + room : '')); return false; }   // the other hill: load it
@@ -1106,7 +1111,7 @@
   var RIV = [{ n: 'Krampus', T: 80, A: 5, L: 150, ph: 0.6, o: -3.5, mean: 0.9 }, { n: 'Frostwick', T: 86, A: 6, L: 120, ph: 2.1, o: 3.5, mean: 0.5 }, { n: 'Pip the penguin', T: 92, A: 4, L: 95, ph: 4, o: 7, mean: 0.3 }];
   (function () { var T0 = 0, q; for (q = 8; q < FINISH; q += 2) T0 += 2 / Math.max(8, samp(Vn, q)); RIV.forEach(function (r, i) { r.pace = 91.83 / r.T;                                     // 91.83: the plain ride time of the night mountain, so rivals are as much faster by day as the hill is
     r.g = casts(rivalFig(i)); r.g.visible = false; scene.add(r.g); }); })();
-  if (el('modes')) [].forEach.call(el('modes').children, function (b, j) { b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state !== 'play' && !net) setMode(MODES[j]); }); });
+  if (el('modes')) [].forEach.call(el('modes').children, function (b, j) { b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state !== 'play' && !net && !circ) setMode(MODES[j]); }); });
   setMode(mode);
   function rivalsReset() { RIV.forEach(function (r, i) { r.s = 9 + i * 2.5; r.v = 11; r.vy = 0; r.push = 0; r.pv = 0; r.down = 0; r.safe = 0; r.wind = 0; r.arm = 0; r.off0 = r.o; r.dOff = 0; r.x = cx(r.s) + r.o; r.y = ground(cx(r.s) + r.o, r.s); r.gy0 = r.y; r.done = 0; r.ahead = true; r.g.visible = mode === 'race'; }); }
   function rivalsStep(dt) {
@@ -1337,13 +1342,45 @@
     if (Math.floor(doneT * 2.5) !== Math.floor((doneT - dt) * 2.5) && doneT < 9) { burst(cx(FINISH + 60) + (Math.random() - 0.5) * 90, y + 30 + Math.random() * 30, -(s + 40 + Math.random() * 80)); hiss(0.5, 500, 0.12, 0, null, 'lowpass'); }
     if (doneT > 2.4 && el('panel').hidden) { if (!rpSeen && rpStart(false)) return; sheet(); }
   }
+  function medalOf(total) {
+    if (mode === 'race') return wasNet ? 0 : [0, 3, 2, 1, 0][myPlace] || 0;
+    var T = mode === 'air' ? [100000, 200000, 320000] : [40000, 90000, 160000]; return total >= T[2] ? 3 : total >= T[1] ? 2 : total >= T[0] ? 1 : 0;
+  }
+  var EVN = { race: 'Race', air: 'Big Air', gifts: 'Presents' };
+  function medalLine() {
+    var L = el('medals'); if (!L) return; var d = MT ? '-day' : '';
+    L.textContent = 'Medals here: ' + MODES.map(function (m) { return EVN[m] + ' ' + (MEDN[MEDALS[m + d] || 0] || 'none').toLowerCase(); }).join(', ') + '. ' + (unlocked() < 3 ? 'One gold unlocks Krampus.' : unlocked() < 4 ? 'Three golds unlock Frostwick.' : '');
+    var bs = el('riders'); if (bs) [].forEach.call(bs.children, function (b, j) { b.hidden = j >= unlocked(); });
+  }
+  // The circuit: four events in a row, medal points added up. Each event may be on another hill, so the page loads between them.
+  var CIRC_EV = [['race', 0], ['air', 0], ['gifts', 1], ['race', 1]], circ = null; try { circ = JSON.parse(localStorage.getItem('nz-powder-circuit') || 'null'); } catch (e) { circ = null; }
+  if (circ && !/[?&]circuit=1/.test(location.search)) { circ = null; try { localStorage.removeItem('nz-powder-circuit'); } catch (e) {} }   // the circuit lives only while its own links are followed
+  function circGo(i) { circ = i === 0 ? { i: 0, pts: [] } : circ; circ.i = i; try { localStorage.setItem('nz-powder-circuit', JSON.stringify(circ)); localStorage.setItem('nz-powder-mode', CIRC_EV[i][0]); localStorage.setItem('nz-powder-mt', String(CIRC_EV[i][1])); } catch (e) {} location.replace(location.pathname + '?circuit=1&ev=' + CIRC_EV[i][0] + '&mt=' + CIRC_EV[i][1]); }
+  function circLine() {
+    var c = el('circ'); if (!c) return; c.textContent = '';
+    var b = document.createElement('button'); b.type = 'button';
+    if (circ) { var d = document.createElement('div'); d.textContent = 'Circuit, event ' + (circ.i + 1) + ' of 4: ' + EVN[CIRC_EV[circ.i][0]] + (CIRC_EV[circ.i][1] ? ', Bluebird Ridge' : ', Lantern Village') + '. Medal points so far: ' + circ.pts.reduce(function (a, v) { return a + v; }, 0); c.appendChild(d); b.textContent = 'Leave the circuit'; b.addEventListener('click', function (e) { e.stopPropagation(); circ = null; try { localStorage.removeItem('nz-powder-circuit'); } catch (x) {} location.replace(location.pathname + '?ev=' + mode + '&mt=' + MT); }); }
+    else { b.textContent = 'Circuit: 4 events, one total' + (MEDALS.circuit ? ' (best: ' + MEDN[MEDALS.circuit].toLowerCase() + ')' : ''); b.addEventListener('click', function (e) { e.stopPropagation(); if (state !== 'play' && !net) circGo(0); }); }
+    c.appendChild(b);
+  }
   function sheet() {
     var air = mode === 'air', bonus = air ? 0 : Math.max(0, Math.round((PAR - time) * 250)), total = score + bonus, rows;
     el('title').textContent = air ? 'Big Air' : myPlace === 1 ? 'You win' : time < 104 ? 'Sleigh fast' : 'Run complete'; el('intro').hidden = true;
     if (air) { rows = ev.res.map(function (r) { return [r.n + ', ' + Math.round(r.h) + ' m high', fmt(r.p)]; }); var ab = 0; try { ab = +localStorage.getItem(AKEY) || 0; if (total > ab) localStorage.setItem(AKEY, String(total)); } catch (e) {} rows.push(['Your best Big Air', fmt(Math.max(ab, total))], ['Total', fmt(total)]); }
     else rows = (myPlace ? [['Place', ord(myPlace) + ' of ' + nRacers() + '' + (PLACE_PTS[myPlace] ? ', +' + fmt(PLACE_PTS[myPlace]) : '')], ['Tricks and place', fmt(score)], ['Time', mmss(time) + (ghostNew ? ', your best' : '')], ['Your best time', ghost ? mmss(ghost.t) : mmss(time)]] : [['Tricks and presents', fmt(score)], ['Time', mmss(time)]]).concat([['Time bonus', '+' + fmt(bonus)], ['Best combo', fmt(bestCombo)], ['Presents', giftsGot + ' of ' + gifts.length], ['Wipeouts', wipes], ['Total', fmt(total)]]).filter(function (r) { return mode === 'gifts' || r[0] !== 'Presents'; });
+    // medals, unlocks and the circuit
+    var md = medalOf(total), mk = mode + (MT ? '-day' : ''), was = unlocked(), newBest = md > (MEDALS[mk] || 0);
+    if (newBest) MEDALS[mk] = md;
+    if (!wasNet) rows.push(['Medal', md ? MEDN[md] + (newBest ? ', your first here' : '') : mode === 'race' ? 'None. Finish in the top three' : 'None. Bronze is ' + fmt(mode === 'air' ? 100000 : 40000)]);
+    if (circ && !wasNet) { circ.pts[circ.i] = md; var cp = circ.pts.reduce(function (a, v) { return a + (v || 0); }, 0);
+      if (circ.i >= 3) { var cm = cp >= 10 ? 3 : cp >= 7 ? 2 : cp >= 4 ? 1 : 0; rows.push(['Circuit total', cp + ' of 12' + (cm ? ', ' + MEDN[cm] : '')]); if (cm > (MEDALS.circuit || 0)) MEDALS.circuit = cm; circ.done = true; }
+      else rows.push(['Circuit', 'Event ' + (circ.i + 1) + ' of 4, ' + cp + ' points']);
+      try { localStorage.setItem('nz-powder-circuit', JSON.stringify(circ)); } catch (e) {} }
+    try { localStorage.setItem('nz-powder-medals', JSON.stringify(MEDALS)); } catch (e) {}
+    if (unlocked() > was) setTimeout(function () { toast(unlocked() >= 4 && was < 4 ? 'Frostwick unlocked' : 'Krampus unlocked', 'Pick the new rider on the start screen', 'gold'); }, 600);
+    medalLine();
     var sh = el('sheet'); sh.textContent = ''; rows.forEach(function (r) { var d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = r[0]; b.textContent = r[1]; d.appendChild(a); d.appendChild(b); sh.appendChild(d); });
-    sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; filmTotal = total; filmFile = null; if (el('clip')) { el('clip').hidden = !filmOK(); el('clip').textContent = 'Make a replay clip to share'; } el('go').textContent = 'Ride again'; el('panel').hidden = false; if (net) { if (net.dead) { netClear(); net = null; } netUI(); } el('dare').hidden = true; offerShare(total); if (mode !== 'race') record(total); else if (!wasNet && time > 30) record(Math.round(1000000 - time * 100));
+    sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; filmTotal = total; filmFile = null; if (el('clip')) { el('clip').hidden = !filmOK(); el('clip').textContent = 'Make a replay clip to share'; } el('go').textContent = circ ? (circ.done ? 'Circuit done' : 'Next event') : 'Ride again'; el('panel').hidden = false; if (net) { if (net.dead) { netClear(); net = null; } netUI(); } el('dare').hidden = true; offerShare(total); if (mode !== 'race') record(total); else if (!wasNet && time > 30) record(Math.round(1000000 - time * 100));
   }
   function start() {
     raceN = 4; pushedNow = [0, 0, 0]; audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [], phase: '', idle: 0, shown: lastClip }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'race') { var ang = RIV.filter(function (r, i) { return GRUDGE[i] >= 1; }).map(function (r) { return r.n0 || r.n; }); if (ang.length) setTimeout(function () { if (state === 'play' && !netRace()) toast(ang.join(' and ') + (ang.length > 1 ? ' have' : ' has') + ' not forgotten', 'Watch your sides', 'bad'); }, 5200); }
@@ -1514,7 +1551,7 @@
   window.addEventListener('resize', resize);
 
   // ================= Input =================
-  function go() { if (rp) { rpEnd(); return; } if (state === 'play') return; if (net) { if (net.host === net.you && net.open) { if (net.phase !== 'lobby') netSend({ t: 'again' }); netSend({ t: 'go' }); } return; } if (state === 'done' && doneT < 3.2) return; if (tilt.on) { tilt.zero = null; tiltAsk().then(function (ok) { if (!ok) { tilt.on = false; tiltLabel('motion access was refused'); } }); } start(); }
+  function go() { if (rp) { rpEnd(); return; } if (state === 'play') return; if (net) { if (net.host === net.you && net.open) { if (net.phase !== 'lobby') netSend({ t: 'again' }); netSend({ t: 'go' }); } return; } if (state === 'done' && doneT < 3.2) return; if (circ && state === 'done') { if (circ.done) { circ = null; try { localStorage.removeItem('nz-powder-circuit'); } catch (e) {} location.replace(location.pathname + '?ev=' + mode + '&mt=' + MT); } else circGo(circ.i + 1); return; } if (tilt.on) { tilt.zero = null; tiltAsk().then(function (ok) { if (!ok) { tilt.on = false; tiltLabel('motion access was refused'); } }); } start(); }
   el('go').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); go(); });
   window.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1600,6 +1637,7 @@
     var raw = (now - last) / 1000 || 0.016, dt = Math.min(0.05, raw); last = now; tick(dt); draw(); requestAnimationFrame(frame);
     if (moonLight.castShadow && state === 'play' && raw < 0.2) { slowT += raw; if (++slowN === 150) { if (slowT / slowN > 1 / 40) moonLight.castShadow = false; slowN = 0; slowT = 0; } }   // under 40 frames a second: ride without shadows
   }
+  medalLine(); circLine();
   netUI(); (function (m) { if (m) netJoin(m[1].toLowerCase()); })(/[?&]room=([a-zA-Z0-9]{4,8})/.exec(location.search));
   if (manual) { tick(0.016); draw(); } else requestAnimationFrame(frame);
   window.__game = {
