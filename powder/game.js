@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 55;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 56;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -208,7 +208,7 @@
   }
   function bendAt(x, s) { edge(x, s); var b = (cx(s + 1) - cx(s - 1)) / 2; return NI < 0 ? b : b + (LO(NI, s + 1) - LO(NI, s - 1)) / 2; }   // how the route he is on bends, sideways metres per metre
   // Features. Kickers launch; rollers are smooth bumps; all are measured from the piste center line.
-  var kickers = [], rollers = [], rails = [], solids = [], gifts = [], gaps = [], arcs = [], KH = 0.55;   // KH: ramps are sized for real gravity
+  var kickers = [], rollers = [], rails = [], solids = [], gifts = [], gaps = [], arcs = [], KH = 0.63;   // KH: ramps are sized for real gravity
   var MF = CANYON ? 0.56 : MT ? -1 : 1, pads = [];              // the canyon pulls every feature in toward the center line                             // MF: Bluebird Ridge carries every feature on the other side
   function pad(s, off) { pads.push({ s: s, off: off * MF, hit: 0 }); }                            // a hidden boost strip: ride over it
   function kicker(s1, off, w, len, h, name) { off *= MF; var k = { s0: s1 - len, s1: s1, off: off, w: w, len: len, h: h * KH, name: name || '' }; kickers.push(k); return k; }
@@ -314,7 +314,10 @@
   var renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
   var FOG = CANYON ? 0xd9a184 : MT ? 0xb9d3ec : 0x10213c;
   var scene = new T.Scene(); scene.background = new T.Color(CANYON ? 0xe39a6c : MT ? 0x8fbbe8 : 0x050a14); scene.fog = new T.Fog(FOG, 90, 430);
-  var camera = new T.PerspectiveCamera(64, 1, 0.3, 4000);
+  var camera = new T.PerspectiveCamera(64, 1, 0.3, 4000); scene.add(camera);
+  // Speed streaks: thin lines round the edge of the picture that come in with speed and with boost.
+  var streaks = (function () { var P = [], n = 64; for (var i = 0; i < n; i++) { var a = i / n * 6.283 + Math.sin(i * 12.9) * 0.2, r0 = 0.5 + ((i * 7919) % 100) / 100 * 0.55, r1 = r0 * (1.12 + ((i * 104729) % 100) / 100 * 0.3); P.push(Math.cos(a) * r0, Math.sin(a) * r0, -1, Math.cos(a) * r1, Math.sin(a) * r1, -1); }
+    var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); var m = new T.LineSegments(g, new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false })); m.frustumCulled = false; m.renderOrder = 9; m.visible = false; camera.add(m); return m; })();
   scene.add(CANYON ? new T.HemisphereLight(0xffd2b0, 0x6a5a80, 0.58) : MT ? new T.HemisphereLight(0xcfe2ff, 0x7f93b0, 0.6) : new T.HemisphereLight(0xa9c4ff, 0x1c2a44, 0.46));
   // The moon is the one hard light. It throws shadows over the ground near the rider.
   var moonLight = new T.DirectionalLight(CANYON ? 0xffb37a : MT ? 0xfff1d8 : 0xe6eeff, MT ? 0.78 : 0.92); scene.add(moonLight); scene.add(moonLight.target);
@@ -829,7 +832,7 @@
   var dotTex = tex(32, 32, function (g) { var gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); });
   function points(n, size, color, add) { var p = new Float32Array(n * 3), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); var m = new T.Points(g, new T.PointsMaterial({ color: color, size: size, map: dotTex, transparent: true, opacity: 0.9, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending })); m.frustumCulled = false; scene.add(m); return { p: p, g: g, m: m, n: n }; }
   var flakes = points(500, 0.22, 0xffffff); for (var i = 0; i < flakes.n; i++) { flakes.p[i * 3] = (Math.random() - 0.5) * 70; flakes.p[i * 3 + 1] = Math.random() * 26 - 6; flakes.p[i * 3 + 2] = -Math.random() * 90 + 6; }
-  var spray = points(320, 0.36, 0xffffff), sprayV = new Float32Array(320 * 4), sprayI = 0;
+  var spray = points(720, 0.4, 0xffffff), sprayV = new Float32Array(720 * 4), sprayI = 0;
   var fire = points(360, 2.6, 0xffd98a, true), fireV = new Float32Array(360 * 4), fireI = 0; fire.m.material.fog = false; fire.m.material.vertexColors = false;
   function puff(x, y, z, n, pow, bx, bz) { n = Math.floor(n + Math.random()); for (var i = 0; i < n; i++) { var j = sprayI = (sprayI + 1) % spray.n; spray.p[j * 3] = x + (Math.random() - 0.5) * 0.5; spray.p[j * 3 + 1] = y; spray.p[j * 3 + 2] = z + (Math.random() - 0.5) * 0.9; sprayV[j * 4] = (Math.random() - 0.5) * pow + (bx || 0); sprayV[j * 4 + 1] = Math.random() * pow * 0.7; sprayV[j * 4 + 2] = (Math.random() - 0.2) * pow + (bz || 0); sprayV[j * 4 + 3] = 0.5 + Math.random() * 0.4; } }
   function burst(x, y, z) { for (var i = 0; i < 60; i++) { var j = fireI = (fireI + 1) % fire.n, a = Math.random() * 6.283, e = Math.random() * 3.14 - 1.57, v = 14 + Math.random() * 8; fire.p[j * 3] = x; fire.p[j * 3 + 1] = y; fire.p[j * 3 + 2] = z; fireV[j * 4] = Math.cos(a) * Math.cos(e) * v; fireV[j * 4 + 1] = Math.sin(e) * v; fireV[j * 4 + 2] = Math.sin(a) * Math.cos(e) * v; fireV[j * 4 + 3] = 1.4 + Math.random() * 0.6; } }
@@ -892,6 +895,7 @@
     santa: function () { [392, 523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.3, 'square', 0.08, 0, AC && AC.currentTime + i * 0.07); }); },
     rail: function () { tone(1900, 0.12, 'square', 0.05, 1500); },
     finish: function () { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.35, 'triangle', 0.16, 0, AC && AC.currentTime + i * 0.12); }); },
+    boost: function () { if (!AC) return; hiss(0.5, 700, 0.3, 0, null, 'bandpass'); tone(90, 0.45, 'sawtooth', 0.14, 260); tone(520, 0.3, 'sine', 0.06, 1400); },
     crowd: function (k) { if (!AC) return; for (var i = 0; i < 5 + k * 9; i++) hiss(0.5 + Math.random() * 0.5, 900 + Math.random() * 900, 0.05 + k * 0.05, AC.currentTime + i * 0.22 * (1 + Math.random() * 0.4), null, 'bandpass'); }   // the crowd at the line: louder and longer for a better place
   };
   // Music: an original boom-bap track, built from notes at run time. 96 beats a minute with a swing, four sections of four bars:
@@ -937,6 +941,8 @@
 
   // ================= The game =================
   // Riding is worked out from forces: gravity down the slope, snow friction, air drag, and the grip of the edge.
+  var liveS = 0, liveF = 0, airSide = 0;
+  var windX = 0, windY = 0, spinK = 1, yawMom = 0, pitchMom = 0, boostWas = false;      // the wind-up before a jump, and what it gives the air
   var G = 9.81, MU = 0.045, DRAG = 0.0030, DRAG_TUCK = 0.0019, GRIP = 15, HD_MAX = 1.15;
   var x, s, y, v, vx, vy, grounded, rail, steer, yaw, pitch, airT, airH, tumble, safe, meter, santa, score, time, chain, chainT, airTricks, stale, wipes, bestCombo, giftsGot, tricksDone;
   var railLock = 0, charge, charging, grab, grabT, grabKind, grindT, grindEntry, gap, camY, camX, fov, shake, doneT, hinted, clock = 0, lastBank = 0;
@@ -983,7 +989,7 @@
   function bank() {
     if (!chain.length) return;
     var mult = Math.min(chain.length, 12), total = Math.round(chainSum() * mult * (santa > 0 ? 2 : 1)); score += total; bestCombo = Math.max(bestCombo, total);
-    meter = Math.min(1, meter + total / 22000); chain = []; S.bank(); showChain('bank', '+' + fmt(total)); lastBank = clock;
+    meter = Math.min(1, meter + total / 22000); chain = []; S.bank(); showChain('bank', '+' + fmt(total)); lastBank = clock; if (total >= 8000) S.crowd(clamp(total / 60000, 0.25, 1)); if (total >= 20000 && state === 'play') toast(total >= 90000 ? 'Unreal' : total >= 45000 ? 'Massive' : 'Huge', '+' + fmt(total), 'gold');
     if (meter >= 1 && santa <= 0) { santa = 9; S.santa(); toast('Santa Mode', 'Free boost and double points for 9 seconds', 'gold'); }
     hud();
   }
@@ -1007,7 +1013,7 @@
     yaw = 0; pitch = 0;
   }
   function aligned() { return Math.abs(yaw - Math.round(yaw / 180) * 180) < 58 && Math.abs(pitch - Math.round(pitch / 360) * 360) < 78; }
-  function takeoff() { grabAt0 = 99; grounded = false; airT = 0; airH = 0; yaw = 0; pitch = 0; gap = null; for (var i = 0; i < gaps.length; i++) if (Math.abs(s - gaps[i].s) < 6) gap = gaps[i];
+  function takeoff() { liveS = 0; liveF = 0; grabAt0 = 99; grounded = false; airT = 0; airH = 0; yaw = 0; pitch = 0; gap = null; for (var i = 0; i < gaps.length; i++) if (Math.abs(s - gaps[i].s) < 6) gap = gaps[i];
     if (mode === 'air' && gap && state === 'play') { vy += 7; v *= 1.12; sp = v; } }                // Big Air: the three kickers throw much higher and farther
   function closeAir() {                                       // a clean end to an air: move its tricks into the chain
     endGrab(); rotTricks();
@@ -1016,7 +1022,7 @@
     if (nk === 3) addTrick(airTricks, 'mix3', 'Full Stocking', 1500); else if (nk === 2) addTrick(airTricks, 'mix2', kinds.g ? 'Gift Wrapped' : 'Corkscrew', 500);
     if (airT > 2) addTrick(airTricks, 'air', 'Big Air', Math.round(airT * 180));
     if (gap && s > gap.far) addTrick(airTricks, 'gap' + gap.s, gap.name + ' Gap', 700);
-    if (SCHOOL) schoolSaw(airTricks, nk); gap = null; chain = chain.concat(airTricks); airTricks = []; chainT = CHAIN_T; showChain();
+    if (SCHOOL) schoolSaw(airTricks, nk); meter = Math.min(1, meter + airTricks.reduce(function (a, t) { return a + t.pts; }, 0) / 70000); gap = null; chain = chain.concat(airTricks); airTricks = []; chainT = CHAIN_T; showChain();
   }
   function land() {
     var slp = ground(x, s + 0.5) - ground(x, s - 0.5), vn = -(vy - slp * v) / Math.sqrt(1 + slp * slp), hard = clamp((vn - 5) / 11, 0, 1);   // vn: how fast he meets the snow, square on
@@ -1028,14 +1034,18 @@
       var skew = Math.abs(yaw - Math.round(yaw / 180) * 180) / 58;                                   // board not yet in line with the way he travels
       sp *= 1 - 0.16 * hard * hard - 0.14 * skew; landT = Math.max(landT, 0.35 + hard * 0.65);
       if (skew > 0.6 && chain.length) { chain.forEach(function (t) { t.pts = Math.round(t.pts / 2); }); toast('Sketchy landing', 'The chain is cut in half', 'bad'); }
-      S.land(hard); shake = Math.max(shake, hard * 0.6); puff(x, y + 0.2, -s, 8 + hard * 22, 4 + hard * 4);
+      S.land(hard); shake = Math.max(shake, hard * 0.6 + Math.min(0.25, airT * 0.08)); puff(x, y + 0.2, -s, 14 + hard * 30 + Math.min(20, airT * 8), 4 + hard * 4 + Math.min(3, airT));
+      if (airT > 0.7 && hard < 0.45 && skew < 0.3) { sp += 1.5 + Math.min(3.5, airT * 1.2); meter = Math.min(1, meter + 0.03); callout('Clean landing: speed up'); }        // a clean landing carries the speed on, and adds some
     }
-    closeAir();
+    yawMom = 0; pitchMom = 0; spinK = 1; closeAir();
   }
   function jump() {
     if (state === 'play' && tumble > 0.25) { tumble = Math.max(0.25, tumble - 0.16); safe = Math.max(0.8, safe - 0.16); S.trick(1); return; }   // down: each tap of Jump gets him up sooner
     if (state !== 'play' || tumble > 0) return;
-    var pow = 3.1 + 2.2 * clamp(charge / 0.5, 0, 1); charge = 0; charging = false;                   // an ollie: 0.5 to 1.7 m of lift
+    var pow = 3.1 + 2.2 * clamp(charge / 0.5, 0, 1); charge = 0; charging = false;
+    // a perfect launch: let go right at the lip of a kicker and it throws you higher
+    if (grounded) for (var ki = 0; ki < kickers.length; ki++) { var kk0 = kickers[ki]; if (s > kk0.s1 - 4.5 && s < kk0.s1 + 1.2 && Math.abs(x - cx(s) - kk0.off) < kk0.w / 2 + 1) { pow += 2.4 + kk0.h * 0.5; callout('Perfect launch'); S.trick(6); break; } }
+    spinK = 1 + 0.4 * Math.max(Math.abs(windX), Math.abs(windY)); yawMom = 0; pitchMom = 0; windX = 0; windY = 0;      // a wound-up jump spins and flips up to 40% faster                   // an ollie: 0.5 to 1.7 m of lift
     var cf = (pow - 3.1) / 2.2, gain = sp < 38 ? 1.4 + 2.4 * cf : 0, kk = (sp + gain) / Math.max(sp, 1);   // an ollie is a push too: 5 to 14 km/h, more with a full wind-up
     // Off a rail: on a steep rail he is already falling fast with it, so the pop is measured from the rail's own line.
     // For a moment no rail can catch him, or the same rail took him straight back and the jump did nothing.
@@ -1054,9 +1064,13 @@
     var live = tumble <= 0; if (tumble > 0) { tumble -= dt; if (grounded) puff(x, y + 0.2, -s, 3, 5); } if (safe > 0) safe -= dt; if (santa > 0) santa -= dt; if (landT > 0) landT -= dt * 2.2;
     steer += ((live ? inp.sx : 0) - steer) * Math.min(1, dt * 7);
     var boosting = live && inp.boost && (meter > 0 || santa > 0 || freeB); if (boosting && santa <= 0 && !freeB) meter = Math.max(0, meter - 0.22 * dt);
-    boostNow = boosting;
+    if (boosting && !boostWas && (grounded || rail)) { if (sp < 42) sp += 2.6; shake = Math.max(shake, 0.3); S.boost(); puff(x, y + 0.2, -s + 1, 26, 7, 0, 5); }      // the kick as the boost comes in
+    boostWas = boosting; boostNow = boosting;
     // jump: hold to charge, release to pop
-    if (inp.jump && live) { if (!charging) { charging = true; charge = 0; } charge += dt; } else if (charging) jump();
+    if (inp.jump && live) { if (!charging) { charging = true; charge = 0; windX = 0; windY = 0; } charge += dt;
+      // wind up: lean on the stick while you crouch, and the spin or flip turns faster in the air
+      if (grounded || rail) { windX = clamp(windX + (Math.abs(inp.sx) > 0.3 ? inp.sx * dt * 2.6 : -windX * dt * 3), -1, 1); windY = clamp(windY + (Math.abs(inp.sy) > 0.45 ? (inp.sy > 0 ? 1 : -1) * dt * 2.6 : -windY * dt * 3), -1, 1); } }
+    else if (charging) jump();
     var dcx = bendAt(x, s), high = !grounded && (airT > 0.14 || y - ground(x, s) > 0.5);
     if (NI !== lastNI) {                                      // he crossed onto another route: keep his true heading, and say where he is
       if (grounded) hd = clamp(hd + (cx(s + 1) - cx(s - 1)) / 2 + (lastNI < 0 ? 0 : (LO(lastNI, s + 1) - LO(lastNI, s - 1)) / 2) - dcx, -HD_MAX, HD_MAX);
@@ -1080,7 +1094,7 @@
       var hd0 = hd; hd = clamp(hd + (turn + fall / Math.max(sp, 5)) * dt, -HD_MAX, HD_MAX);
       if (hd === hd0) turn = 0; else if (Math.abs(steer) < 0.15) hd -= hd * Math.min(1, dt * 0.9);                  // hands off, he comes back to the fall line
       latA += (sp * turn - latA) * Math.min(1, dt * 10);
-      var acc = G * sinA - (sp > 0.3 ? MU * G : 0) - lerp(DRAG, DRAG_TUCK, tuck) * sp * sp - 0.07 * Math.abs(sp * turn) - brk * (4.5 + 0.12 * sp) + (boosting ? 4.2 : 0);
+      var acc = G * sinA - (sp > 0.3 ? MU * G : 0) - lerp(DRAG, DRAG_TUCK, tuck) * sp * sp - 0.07 * Math.abs(sp * turn) - brk * (4.5 + 0.12 * sp) + (boosting ? 5 : 0);
       if (!live) acc -= 5;
       var deep = edge(x, s), mid = NC; if (deep > 1) { acc -= Math.min(9, deep * 0.9) * Math.min(1, sp / 8); hd = clamp(hd - (x > mid ? 1 : -1) * Math.min(1.6, deep * 0.3) * dt, -HD_MAX, HD_MAX); }             // off the piste the snow is deep and slow
       sp = Math.max(0, sp + acc * dt); if (sp < 3.5 && brk < 0.3) sp += (3.5 - sp) * Math.min(1, dt * 2.5);            // he pushes off rather than stand still
@@ -1089,8 +1103,9 @@
       if (yF > gN + 0.004 && vy > -60) { if (deep > 0.5) { vy = Math.min(vy, samp(Sl, s) * -v + 2.5); yF = y + vy * dt; } y = yF; vy -= G * dt; s = sN; if (y > gN) takeoff(); else y = gN; }   // a bank is no ramp: it does not throw him
       else { vy = clamp((gN - y) / dt, -60, 60); y = gN; s = sN; }
       if (live && grounded) {                                 // snow thrown from the edge, to the outside of the turn
-        var eg = Math.abs(latA) / G; if (eg > 0.25) puff(x, y + 0.1, -s + 0.6, eg * 2.2, 1.5 + sp * 0.1, -(latA > 0 ? 1 : -1) * (1.5 + sp * 0.14), 1);
+        var eg = Math.abs(latA) / G; if (eg > 0.25) puff(x, y + 0.1, -s + 0.6, eg * 4.5, 1.8 + sp * 0.12, -(latA > 0 ? 1 : -1) * (1.5 + sp * 0.14), 1);
         if (brk > 0.3) puff(x, y + 0.1, -s - 0.3, brk * 5, 2 + sp * 0.12, 0, -(2 + sp * 0.3));
+        if (boosting) puff(x, y + 0.1, -s + 0.9, 2.2, 3, 0, 4 + sp * 0.1); else if (sp > 24 && eg <= 0.25) puff(x, y + 0.05, -s + 0.8, (sp - 24) * 0.05, 1.6, 0, 2);          // a rooster tail behind the board
       }
       if (grounded && live) for (var ri = 0; ri < rails.length; ri++) { var r0 = rails[ri]; if (s >= r0.s0 && s <= r0.s0 + 9 && Math.abs(x - railX(r0, s)) < 1.5) { rail = r0; grounded = false; grindEntry = 1; grindT = 0; airT = 0; yaw = 0; pitch = 0; S.rail(); break; } }
       if (chain.length && !rail) { if (grounded) chainT -= dt; if (chainT <= 0) bank(); }
@@ -1100,10 +1115,13 @@
       airT += dt; latA = 0; x += vx * dt; s += v * dt; vy -= G * dt; y += vy * dt;
       var gh = ground(x, s); airH = Math.max(airH, y - gh);
       if (high && live) {
-        if (Math.abs(inp.sx) > 0.2) yaw += inp.sx * (santa > 0 ? 500 : 430) * dt; else { var ty = Math.round(yaw / 180) * 180; yaw += clamp(ty - yaw, -260 * dt, 260 * dt); }
-        if (Math.abs(inp.sy) > 0.45) pitch += (inp.sy > 0 ? 1 : -1) * (santa > 0 ? 440 : 390) * dt; else { var tp = Math.round(pitch / 360) * 360; if (Math.abs(pitch - tp) > 150) tp = pitch > tp ? tp + 360 : tp - 360; pitch += clamp(tp - pitch, -420 * dt, 420 * dt); }
+        if (yawMom) { yaw += yawMom * dt; yawMom *= Math.pow(0.12, dt); if (Math.abs(yawMom) < 25) yawMom = 0; } if (pitchMom) { pitch += pitchMom * dt; pitchMom *= Math.pow(0.12, dt); if (Math.abs(pitchMom) < 25) pitchMom = 0; }
+        if (Math.abs(inp.sx) > 0.2) yaw += inp.sx * (santa > 0 ? 580 : 500) * spinK * dt; else if (!yawMom) { var ty = Math.round(yaw / 180) * 180; yaw += clamp(ty - yaw, -330 * dt, 330 * dt); }
+        if (Math.abs(inp.sy) > 0.45) pitch += (inp.sy > 0 ? 1 : -1) * (santa > 0 ? 500 : 440) * spinK * dt; else if (!pitchMom) { var tp = Math.round(pitch / 360) * 360; if (Math.abs(pitch - tp) > 150) tp = pitch > tp ? tp + 360 : tp - 360; pitch += clamp(tp - pitch, -480 * dt, 480 * dt); }
         if (inp.grab && !grab) { var grabAt = grabAt0; grabAt0 = airT; grab = true; grabT = 0; var k = Math.abs(inp.sy) > 0.5 ? (inp.sy < 0 ? 'u' : 'd') : Math.abs(inp.sx) > 0.5 ? (inp.sx < 0 ? 'l' : 'r') : ''; grabKind = (santa > 0 ? 'U' : 'N') + k; if ((inp.boost || (airT - grabAt < 0.45 && airT > grabAt)) && meter >= 0.25) { meter -= 0.25; grabKind = 'G' + (riderI === 1 ? '' : 'u'); toast(SIGS[riderI] || SIGS[0], 'Signature move', 'gold'); } }
         if (grab) { if (inp.grab) grabT += dt; else endGrab(); }
+        // the count as it happens: each half turn and each full flip shows the moment it is complete
+        var nS = Math.floor(Math.abs(yaw) / 180 + 0.12), nF = Math.floor(Math.abs(pitch) / 360 + 0.1); if (nS !== liveS || nF !== liveF) { if (nS > liveS || nF > liveF) { callout((nS ? nS * 180 + (nF ? ' + ' : '') : '') + (nF ? (nF > 1 ? ['', '', 'Double ', 'Triple ', 'Quad '][Math.min(nF, 4)] : '') + (pitch > 0 ? 'Backflip' : 'Frontflip') : '')); S.trick(nS + nF * 2); } liveS = nS; liveF = nF; }
       }
       // onto a rail?
       if (railLock > 0) railLock -= dt;
@@ -1293,6 +1311,7 @@
     var r = RIDERS[k]; if (!r || !r.mesh) return null; var grp = new T.Group(); grp.userData.pz = [];
     for (var pz = 0; pz < 4; pz++) { var st = statue1(k, pz); if (!st) return null; st.visible = pz === 0; grp.userData.pz.push(st); grp.add(st); } casts(grp); return grp;
   }
+  function callout(t) { netFeed(t); }
   function netFeed(t) { var f = el('feed'); if (!f) { toast(t, '', 'hint'); return; } f.textContent = t; f.hidden = false; clearTimeout(netFeed.t); netFeed.t = setTimeout(function () { f.hidden = true; }, 5000); }
   function netLeave() { rejoin = null; if (!net) return; var w = net.ws; netClear(); net = null; roomURL(''); try { w.close(); } catch (e) {} netUI(); }
   function netGot(m) {
@@ -1554,6 +1573,7 @@
     if (tumble > 0 && playing) { dx2 = tumble * 17; dy = tumble * 11; dpy = Math.sin(Math.min(1, tumble) * 3.14) * 1.1; rider.position.y += Math.abs(Math.sin(tumble * 8)) * 0.55 * Math.min(1, tumble * 1.5); }   // a real tumble: he bounces, and the board flies off his feet
     else if (sig1) { dpy = 0.34; dz = Math.sin(clock * 5) * 0.12; }
     else if (grab && !grounded) { if (uber) { dpy = 1.75; dy = clock * 14; if (k === 'u' || k === 'd') dx2 = 1.2; } else if (k === 'l') dy = 0.6; else if (k === 'r') dy = -0.6; else if (k === 'u') dx2 = -0.5; else if (k === 'd') dz = 0.5; else dx2 = 0.3; }
+    if (charging && grounded && playing) dx2 -= 0.1 * Math.min(1, charge / 0.5);
     deckG.rotation.set(dx2, dy, dz); deckG.position.y += (dpy - deckG.position.y) * Math.min(1, dt * 14);
     // how low he rides: 1 is standing tall
     var cT = 0.8 - Math.abs(leanS) * 0.16 - Math.min(0.1, sp * 0.003);
@@ -1568,6 +1588,7 @@
     lookW += (lwant - lookW) * Math.min(1, dt * (lwant > lookW ? 7 : 5)); var lw = smooth(lookW);
     twist = lerp(twist, clamp(lyaw * 0.35, -0.5, 0.5), lw * (playing ? 1 : 0.5));
     if (sig1) { bend = -0.38; twist = 0; }
+    if (charging && (grounded || rail)) twist -= windX * 0.7;
     torso.position.set(hipX, hipY, 0); torso.rotation.set(0, twist, -bend);
     head.rotation.set(0, lerp(1.15 - twist, clamp(lyaw, -1.45, 1.45), lw), lerp(bend * 0.75, clamp(lpit, -0.45, 0.75), lw));
     if (RD.blob) { blob.position.set(hipX * 0.7, (hipY + 0.14) / 2, 0); blob.scale.set(0.3, (hipY + 0.02) / 2, 0.31); }
@@ -1608,6 +1629,7 @@
     camX += (x - (grounded ? Math.sin(hd) * 1.6 : 0) - camX) * Math.min(1, dt * 5); camY += (y - camY) * Math.min(1, dt * (grounded ? 12 : 7));
     var csl = slopeAt(s), cyy = camY + (tall ? 3.5 : 2.9) * (0.35 + 0.65 * zoomS) + hgt * 0.22 * zoomS + csl * D * 0.55, cz = -s + D;
     cyy = Math.max(cyy - airZ * 0.8, ground(camX, s - D) + 0.9 + 0.7 * Math.min(1, zoomS));
+    airSide += ((state === 'play' && !grounded && !rail && hgt > 3.5 && tumble <= 0 ? Math.min(1, (hgt - 3.5) / 5) : 0) - airSide) * Math.min(1, dt * 2.2);
     if (rp) {                                                 // a replay: a slow pass from ahead of the rider round to the side
       var ra = 1.0 - rp.ct * 0.28, rR = 5.6, rx = x + Math.cos(ra) * rR, rz = -s - Math.sin(ra) * rR;
       camera.position.set(rx, Math.max(y + 1.1, ground(rx, -rz) + 1.3), rz); look.set(x, y + 1.0, -s);
@@ -1619,11 +1641,13 @@
       camera.position.set(x + (Math.random() - 0.5) * shake * 0.5, y + ey + (Math.random() - 0.5) * shake * 0.5, -s - 0.15);
       look.set(x + fwx * 14 + vx * 0.2, y + ey - 2.2 - csl * 14 + Math.sin(pitch * Math.PI / 180) * 10, -s + fwz * 14 - 4);
     }
+    else if (airSide > 0.01) { camera.position.set(camX + airSide * 3.4 + (Math.random() - 0.5) * shake, Math.max(cyy - airSide * 1.6, ground(camX + airSide * 3.4, s - D) + 1.1) + (Math.random() - 0.5) * shake, cz); look.set(camX * 0.35 + x * 0.65 + vx * 0.25, camY + 1.2 - csl * 9 + hgt * 0.1, -s - 12).lerp(_p.set(x, y + 0.6, -s - 4), airSide * 0.45); }
     else { camera.position.set(camX + airZ * 2.4 + (Math.random() - 0.5) * shake, cyy + (Math.random() - 0.5) * shake, cz); look.set(camX * 0.35 + x * 0.65 + vx * 0.25, camY + 1.2 - csl * 9 + hgt * 0.1, -s - 12); if (airZ > 0.01) look.lerp(_p.set(x, y + 0.9, -s - 3), airZ * 0.75); }
-    camera.lookAt(look); if (state === 'play') camera.rotation.z += -leanS * (pov ? 0.3 : 0.07) + (pov && tumble > 0 ? Math.sin(tumble * 9) * 0.5 : 0);
+    camera.lookAt(look); if (state === 'play') camera.rotation.z += -leanS * (pov ? 0.3 : 0.14) + (pov && tumble > 0 ? Math.sin(tumble * 9) * 0.5 : 0);
     body.visible = !pov;
-    shake *= Math.pow(0.02, dt);
-    var tf = rp ? 46 : (tall ? 76 : 64) + clamp((sp - 14) * 0.55, 0, 13) + (boostNow ? 9 : 0) - airZ * (tall ? 26 : 20); fov += (tf - fov) * Math.min(1, dt * 3); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    shake *= Math.pow(0.02, dt); if (state === 'play' && grounded && sp > 29 && !rp) shake = Math.max(shake, (sp - 29) * 0.006 + (boostNow ? 0.04 : 0));      // the board chatters at speed
+    streaks.visible = state === 'play' && !rp; if (streaks.visible) { var sk = clamp((sp - 26) / 16, 0, 1) * 0.3 + (boostNow ? 0.3 : 0) + (santa > 0 ? 0.12 : 0); streaks.material.opacity += (sk - streaks.material.opacity) * Math.min(1, dt * 6); streaks.rotation.z = Math.floor(clock * 24) * 2.399; streaks.scale.setScalar(1 + (Math.floor(clock * 24) % 3) * 0.06); }
+    var tf = rp ? 46 : (tall ? 76 : 64) + clamp((sp - 14) * 0.62, 0, 19) + (boostNow ? 11 : 0) - airZ * (tall ? 26 : 20); fov += (tf - fov) * Math.min(1, dt * 3); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
     back.position.copy(camera.position); var lz = Math.round((s + 26) / 2) * 2, ly = samp(Hs, lz), lx = Math.round(cx(lz) / 2) * 2; moonLight.target.position.set(lx, ly, -lz); moonLight.position.set(lx + MOON.x * 200, ly + MOON.y * 200, -lz + MOON.z * 200);
     auroras.forEach(function (m, i) { m.material.map.offset.x = clock * 0.008 * (i + 1); m.material.opacity = (santa > 0 ? 0.8 : 0.42) + 0.12 * Math.sin(clock * 0.5 + i * 2); });
     for (var i = 0; i < chunks.length; i++) { var c = chunks[i]; c.o.visible = c.b > s - 50 && c.a < s + 450; }
