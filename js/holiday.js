@@ -1,5 +1,5 @@
 // Holiday touches for the home page, drawn on a canvas over the hero.
-//   Christmas, to 30 December 2026: light snow and a sleigh that rides the wave. A click on the sleigh or the wave opens /sleigh/.
+//   Christmas, to 30 December 2026: light snow that settles on the wave and builds up, and a sleigh that rides the wave. A click on the sleigh or the wave opens /sleigh/.
 //   New Year, 31 December 2026 and 1 January 2027: fireworks and three robots dancing on the wave.
 // Outside those dates it does nothing. Preview with ?holiday=xmas or ?holiday=newyear, hide with ?holiday=off.
 // To remove it: delete this file and its script tag in index.html.
@@ -52,8 +52,53 @@
     var b = top[Math.min(k + 1, top.length - 1)];
     return top[k] + (b - top[k]) * (f - k);
   }
+  // Snow on the wave: a depth in pixels for each of N columns across the hero. It grows where flakes land,
+  // thins on steep faces, and is pressed down where the sleigh has passed. All zero outside Christmas.
+  var N = 220, drift = new Float32Array(N + 1), cap = new Float32Array(N + 1), lumpy = new Float32Array(N + 1), lastT = 0;
+  for (var c = 0; c <= N; c++) lumpy[c] = 0.72 + 0.16 * Math.sin(c * 0.13 + 1) + 0.12 * Math.sin(c * 0.41 + 4);
+  function depth(x) {
+    var f = Math.max(0, Math.min(1, x / W)) * N, k = Math.floor(f);
+    var b = drift[Math.min(k + 1, N)];
+    return drift[k] + (b - drift[k]) * (f - k);
+  }
+  function surface(x) { return skyline(x) - depth(x); }
+  function settle(dt, narrow) {
+    var deep = narrow ? 8 : 12, dx = W / N, i;
+    for (i = 0; i <= N; i++) {
+      var slope = (skyline((i + 1) * dx) - skyline((i - 1) * dx)) / (2 * dx);
+      cap[i] = deep * lumpy[i] / (1 + 2.5 * slope * slope);              // steep water holds less
+      if (still) { drift[i] = 0.7 * cap[i]; continue; }
+      if (drift[i] > cap[i]) drift[i] += (cap[i] - drift[i]) * Math.min(1, dt * 2);   // the rest slides off
+      else drift[i] += (deep / 40) * dt * (1 - drift[i] / cap[i]);       // fine snow, about 40 seconds to fill
+    }
+    if (still) return;
+    var k = Math.min(0.25, dt * 5), prev = drift[0];
+    for (i = 1; i < N; i++) {                                            // lumps slump into their neighbours
+      var here = drift[i];
+      drift[i] = here + k * (prev + drift[i + 1] - 2 * here);
+      prev = here;
+    }
+  }
+  function land(x, narrow) {                                             // one flake adds a small mound
+    var dx = W / N, mid = x / dx, wide = (narrow ? 9 : 12) / dx, lo = Math.max(0, Math.floor(mid - 3 * wide)), hi = Math.min(N, Math.ceil(mid + 3 * wide));
+    for (var i = lo; i <= hi; i++) {
+      var g = Math.exp(-Math.pow((i - mid) / wide, 2));
+      if (drift[i] < cap[i]) drift[i] += 1.6 * g * (1 - drift[i] / cap[i]);
+    }
+  }
+  function press(x0, x1) {                                               // the runners leave a packed track
+    var dx = W / N, lo = Math.max(0, Math.ceil(x0 / dx)), hi = Math.min(N, Math.floor(x1 / dx));
+    for (var i = lo; i <= hi; i++) drift[i] = Math.min(drift[i], 0.55 * cap[i]);
+  }
+  function snowcap() {
+    var dx = W / N, i;
+    ctx.beginPath();
+    for (i = 0; i <= N; i++) { var y = skyline(i * dx) - drift[i]; if (i) ctx.lineTo(i * dx, y); else ctx.moveTo(0, y); }
+    for (i = N; i >= 0; i--) ctx.lineTo(i * dx, skyline(i * dx) + Math.min(0.6, drift[i]));
+    ctx.closePath(); ctx.fillStyle = 'rgba(232,236,240,.95)'; ctx.fill();
+  }
   function place(x) {
-    return { x: x, y: skyline(x), tilt: Math.max(-0.7, Math.min(0.7, Math.atan2(skyline(x + 9) - skyline(x - 9), 18))) };
+    return { x: x, y: surface(x), tilt: Math.max(-0.7, Math.min(0.7, Math.atan2(surface(x + 9) - surface(x - 9), 18))) };
   }
 
   function sleigh(p, u) {
@@ -97,6 +142,12 @@
     var t = still ? 14 : (performance.now() - t0) / 1000;
     var narrow = W < 700, u = narrow ? 0.8 : 1.15;
     ctx.clearRect(0, 0, W, H);
+    var dt = Math.max(0, Math.min(0.05, t - lastT)); lastT = t;
+    settle(dt, narrow);
+    snowcap();
+    // Snow on the wave itself is drawn by wave.js, ridge by ridge, from this one number. About a minute and a half to full depth.
+    if (still) { if (wave.snow !== 0.7) { wave.snow = 0.7; wave.draw(); } }
+    else wave.snow = wave.snow ? wave.snow + (1 - wave.snow) * dt / 30 : 0.001;
 
     // The team crosses left to right on the skyline, then waits a while before the next pass.
     var span = W + 260 * u, pass = span / (narrow ? 22 : 34), every = pass + 14;
@@ -109,6 +160,7 @@
       ctx.beginPath(); ctx.moveTo(s.x + 14 * u, s.y - 12 * u);                                               // reins
       ctx.lineTo(d1.x, d1.y - 13 * u); ctx.lineTo(d2.x, d2.y - 13 * u); ctx.stroke();
       sleigh(s, u); deer(d1, u, t * 9, false); deer(d2, u, t * 9 + 1.4, true);
+      press(s.x - 24 * u, d2.x + 8 * u);
       team = { x0: s.x - 30 * u, x1: d2.x + 22 * u, y0: Math.min(s.y, d2.y) - 40 * u, y1: Math.max(s.y, d2.y) + 8 * u };
     } else team = null;
 
@@ -117,6 +169,10 @@
       var f = flakes[i];
       var fy = ((f.y * (H + 20) + f.fall * t) % (H + 20)) - 10;
       var fx = f.x * W + f.sway * Math.sin(t * 0.6 + f.ph);
+      if (i % 2) {                                                // every other flake is far enough back to land on the wave
+        if (fy >= surface(fx)) { if (!f.down) { f.down = true; if (!still) land(fx, narrow); } continue; }
+        f.down = false;
+      }
       ctx.beginPath(); ctx.arc(fx, fy, f.size, 0, 6.283);
       ctx.fillStyle = 'rgba(232,236,240,' + f.a.toFixed(2) + ')'; ctx.fill();
     }

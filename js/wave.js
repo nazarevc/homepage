@@ -31,6 +31,8 @@
       ctx.clearRect(0, 0, W, H);
       if (!band && (!w.top || w.top.length !== steps + 1)) w.top = new Float32Array(steps + 1);   // skyline, read by holiday.js
       ctx.lineWidth = 1; ctx.lineJoin = 'round';
+      var snow = w.snow || 0;                                      // 0 to 1, set by holiday.js while it snows
+      if (snow && (!w.ys || w.ys.length !== steps + 1)) { w.ys = new Float32Array(steps + 1); w.lift = new Float32Array(steps + 1); }
       for (var i = 0; i < lines; i++) {
         var d = i / (lines - 1);                                   // 0 far, 1 near
         var base = top + (H + (band ? 8 : 30) - top) * Math.pow(d, 1.2);
@@ -49,12 +51,28 @@
           var y = base - set - chop * (0.5 + env * crest);
           if (w.top && (!i || y < w.top[s])) w.top[s] = y;
           if (s) ctx.lineTo(x * W, y); else ctx.moveTo(0, y);
+          if (snow) { w.ys[s] = y; w.lift[s] = env * crest; }
         }
         ctx.strokeStyle = 'rgba(59,158,218,' + (0.22 + 0.68 * d).toFixed(3) + ')';
         ctx.stroke();
         ctx.lineTo(W, H + 2); ctx.lineTo(0, H + 2); ctx.closePath();
         ctx.fillStyle = '#05070a';
         ctx.fill();
+        if (snow) {
+          // Snow lies on the ridges of the big wave, deepest at the top. The snow line comes down as it builds.
+          var line = 0.6 - 0.6 * snow, deep = narrow ? 6 : 9;
+          ctx.beginPath();
+          for (s = 0; s <= steps; s++) {
+            var c = Math.max(0, Math.min(1, (w.lift[s] - line) / 0.3)); c = c * c * (3 - 2 * c);
+            var lump = 0.7 + 0.3 * Math.sin(s * 0.61 + i * 1.7) * Math.sin(s * 0.23 - i * 0.9);
+            w.lift[s] = snow * (0.45 + 0.55 * d) * deep * c * lump;
+            if (s) ctx.lineTo(s / steps * W, w.ys[s] - w.lift[s]); else ctx.moveTo(0, w.ys[0] - w.lift[0]);
+          }
+          for (s = steps; s >= 0; s--) ctx.lineTo(s / steps * W, w.ys[s] + Math.min(0.5, w.lift[s]));
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(232,236,240,' + (0.3 + 0.65 * d).toFixed(3) + ')';
+          ctx.fill();
+        }
       }
     };
     new IntersectionObserver(function (e) { w.on = e[0].isIntersecting; sync(); }).observe(box);
