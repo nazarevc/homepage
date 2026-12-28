@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-28",
  "editions": [
   {
    "date": "2026-11-25",
@@ -9,6 +9,11 @@
   {
    "date": "2026-12-24",
    "name": "24 December 2026",
+   "answer": "Compute is still scarce, but prices no longer agree. Power and buildings in North America should stay short through 2028. Rents on completed deals fell in December while list prices moved little. Money has joined grid power as a limit on delivery."
+  },
+  {
+   "date": "2026-12-28",
+   "name": "28 December 2026",
    "answer": "Compute is still scarce, but prices no longer agree. Power and buildings in North America should stay short through 2028. Rents on completed deals fell in December while list prices moved little. Money has joined grid power as a limit on delivery."
   }
  ],
@@ -57,11 +62,15 @@
     [
      "2026-12-23",
      2.58
+    ],
+    [
+     "2026-12-26",
+     2.66
     ]
    ],
    "source": "Source: Ornn Data LLC",
    "url": "https://data.ornn.com/markets/h100-sxm",
-   "note": "Two dated readings only."
+   "note": "One dated reading for each edition."
   },
   {
    "id": "b200-list",
@@ -161,6 +170,10 @@
     [
      "2026-12-23",
      2.03
+    ],
+    [
+     "2026-12-28",
+     2.03
     ]
    ],
    "source": "Paper Compute",
@@ -200,7 +213,7 @@
    ],
    "source": "Epoch AI",
    "url": "https://epoch.ai/data/ai-data-centers",
-   "note": "All points use the file read on 24 Dec 2026, so they compare like with like. The November edition read 15.1 GW from an older file."
+   "note": "All points use the file read on 24 Dec 2026, so they compare like with like. The November edition read 15.1 GW from an older file. The file read on 28 Dec 2026 gives the same values."
   },
   {
    "id": "vacancy",
@@ -353,7 +366,7 @@
    ],
    "source": "Silicon Data, from the S-1",
    "url": "https://www.silicondata.com/blog/anthropic-s1-openai-compute-commitments",
-   "note": "The October figure was public before the last edition, and that edition did not have it."
+   "note": "The October figure was public before the November edition, and that edition did not have it."
   },
   {
    "id": "openai-rr",
@@ -376,6 +389,86 @@
   }
  ],
  "commentary": [
+  {
+   "date": "2026-12-28",
+   "notes": [
+    {
+     "section": "overview",
+     "title": "A quiet week for prices, a worse one for money",
+     "text": "The Ornn index of completed H100 rentals moved from $2.58 to $2.66 between 23 and 26 December, so the fall paused. The larger news is finance: SoftBank put the listing of SB Energy on hold, and Nscale now has a February deadline at Monarch. My reading: compute stays scarce, because money problems delay new supply more than they cut demand. Still unknown: whether Nvidia will back either project."
+    },
+    {
+     "section": "world",
+     "title": "No new world total",
+     "text": "This section was not searched again this week, and no new evidence reached it, so the figures and the reading of 24 December stand."
+    },
+    {
+     "section": "us",
+     "title": "The two largest money questions are now in Ohio and West Virginia",
+     "text": "SoftBank put the SB Energy listing on hold, and Bloomberg says the $105B Nvidia backstop for the unit is in question. The unit builds PORTS-Pike, an 8 GW plan for OpenAI. Nscale must close financing for Monarch by February or risk its Anthropic contract. My reading: both sites were due in 2028, so a miss would make the shortage last longer. Unknown: SoftBank says the first Ohio phase still starts in 2028, and I found no lender that confirms the money."
+    },
+    {
+     "section": "europe",
+     "title": "Almost none of the UK queue is in construction",
+     "text": "The UK regulator counts 373 data center projects with 75.8 GW of requests, and only 8 say they are in construction. About 65 GW asks for a date in 2031 or later. One real step was a permit for up to 280 MW on Teesside. My reading: the UK queue says little about supply before 2030, and sites with a permit and a grid date gain value. Unknown: which projects keep their place when the new timetable comes out early in 2027."
+    },
+    {
+     "section": "mideast",
+     "title": "No new evidence",
+     "text": "This section was not searched again this week, and no new evidence reached it, so the figures and the reading of 24 December stand."
+    },
+    {
+     "section": "apac",
+     "title": "No new evidence",
+     "text": "This section was not searched again this week, and no new evidence reached it, so the figures and the reading of 24 December stand."
+    },
+    {
+     "section": "other",
+     "title": "No new evidence",
+     "text": "This section was not searched again this week, and no new evidence reached it, so the figures and the reading of 24 December stand."
+    },
+    {
+     "section": "sites",
+     "title": "No site moved, and the test comes on 31 December",
+     "text": "The Epoch AI file gives 16.5 GW of live load, the same as on 24 December. It dates 1.5 GW of new load to 30 and 31 December, across eleven sites. My reading: the next edition will show how many of those dates were real. Unknown: how quickly Epoch confirms a start from satellite images."
+    },
+    {
+     "section": "filings",
+     "title": "No new filing, and one guarantee in doubt",
+     "text": "I found no new filing from the companies in the table since 24 December, so leases not yet started stay at $1.08T. The $105B guarantee in the Nvidia row is now in question, according to Bloomberg. I corrected two sentences that still gave the older total of $1.10T. My reading: these totals count promises, and the promises now depend on a few guarantors."
+    },
+    {
+     "section": "prices",
+     "title": "The H100 steadied while newer chips slipped",
+     "text": "On the Ornn index the H100 rose 3 percent in three days, from $2.58 to $2.66. The H200 fell 8 percent, the B300 3 percent and the B200 1 percent. RunPod changed no price, and GetDeploying has no newer week. Polymarket still prices the H100 at $2.03 in December 2028. My reading: three days do not make a trend, but the falling prices now sit with the newer chips. Unknown: how much trade in the holiday week sits behind the index."
+    },
+    {
+     "section": "calc",
+     "title": "Small changes to the inputs",
+     "text": "The calculator now uses $2.66 for the Ornn H100 reading, from $2.58. The RunPod rows were read again and did not change."
+    },
+    {
+     "section": "demand",
+     "title": "The bills now come close to revenue, or pass it",
+     "text": "The Information estimates that OpenAI must pay at least $90B for compute in 2027, against revenue of about $50B a year now. Anthropic owes about $70.7B in the 12 months after September, against about $81B a year. My reading: demand under contract is firm on paper, but it needs new investors every year. Unknown: how much of each contract the buyer can still cancel."
+    },
+    {
+     "section": "balance",
+     "title": "Still short, with more doubt about 2028",
+     "text": "No state in the balance table changed. Rents on completed deals are 10 to 30 percent below late November, depending on the chip. Evercore ISI puts $113B of Nvidia revenue in 2028 at risk because neoclouds struggle to raise money. My reading: that risk works in two directions, since chips that nobody can finance also never reach the market."
+    },
+    {
+     "section": "constraints",
+     "title": "Money tightened again, and power did not change",
+     "text": "I found no new grid rule since 24 December. Two large projects have financing problems with a date or a guarantor attached: Monarch and PORTS-Pike. My reading: for sites due in 2028, finance is now as strong a limit as grid power. Unknown: whether banks will lend without a guarantee from Nvidia."
+    },
+    {
+     "section": "gaps",
+     "title": "One gap closed, and two opened",
+     "text": "Ornn now prints its settlement date, which closes one gap. GetDeploying gives two values for the same week, $3.80 in its file and $3.72 on its page. Two counts of US local limits differ by more than double, because they define a limit differently."
+    }
+   ]
+  },
   {
    "date": "2026-12-24",
    "notes": [
@@ -459,6 +552,41 @@
  ],
  "events": [
   [
+   "2026-12-27",
+   "Money",
+   "Nscale must close its financing for the Monarch campus by February, the Financial Times reports. If it does not, Anthropic can end the $45B contract. Nscale expects to close in the first quarter of 2027.",
+   "The Next Web",
+   "https://thenextweb.com/news/nscale-data-centre-collapse-anthropic-monarch"
+  ],
+  [
+   "2026-12-26",
+   "Prices",
+   "The Ornn index put the H100 at $2.66, up 3 percent from 23 December. In the same three days the H200 fell 8 percent, the B300 3 percent and the B200 1 percent.",
+   "Source: Ornn Data LLC",
+   "https://data.ornn.com/"
+  ],
+  [
+   "2026-12-26",
+   "Money",
+   "Evercore ISI put $113B of Nvidia revenue in 2028 at risk, because neoclouds struggle to raise money. Nscale is $53B of it.",
+   "456X Research",
+   "https://456xresearch.substack.com/p/nvidia-113b-of-2028-revenue-is-at"
+  ],
+  [
+   "2026-12-25",
+   "Money",
+   "SoftBank put the listing of its data center unit SB Energy on hold, Bloomberg reported. A $105B credit backstop from Nvidia is in question.",
+   "Yahoo Finance",
+   "https://finance.yahoo.com/technology/ai/articles/softbank-puts-ai-data-center-042205341.html"
+  ],
+  [
+   "2026-12-24",
+   "Demand",
+   "The Information estimated that OpenAI must pay at least $90B for compute in 2027 and $120B to $160B in 2028.",
+   "456X Research",
+   "https://456xresearch.substack.com/p/openai-faces-90b-compute-bill-in"
+  ],
+  [
    "2026-12-22",
    "Supply",
    "PJM, the largest US grid operator, reported its third capacity auction shortfall in a row. It came up 16,313 MW short, against 6,831 MW in July.",
@@ -501,11 +629,25 @@
    "https://www.runpod.io/gpu-cloud/pricing"
   ],
   [
+   "2026-12-15",
+   "Supply",
+   "Welsh councils must now tell ministers before they approve a data center above 50 MW.",
+   "Data Center Scout",
+   "https://datacenterscout.substack.com/p/uk-and-ireland-data-centre-pipeline-acd"
+  ],
+  [
    "2026-12-14",
    "Demand",
    "Oracle reported a contracted backlog of $638B, down $26B in three months. Its leases not yet started fell $25B, to $263B.",
    "Oracle 10-Q",
    "https://www.sec.gov/Archives/edgar/data/0001341439/000119312526497485/orcl-20261130.htm"
+  ],
+  [
+   "2026-12-14",
+   "Supply",
+   "Sembcorp confirmed planning permission for a data center of up to 280 MW on Teesside in England.",
+   "Data Center Scout",
+   "https://datacenterscout.substack.com/p/uk-and-ireland-data-centre-pipeline-acd"
   ],
   [
    "2026-12-11",
@@ -562,6 +704,13 @@
    "CoreWeave priced a $3B share sale and a $4.3B loan to fund its backlog through 2027.",
    "Unite.AI",
    "https://www.unite.ai/coreweave-prices-3b-equity-offering-to-fund-ai-backlog-through-2027/"
+  ],
+  [
+   "2026-12-07",
+   "Supply",
+   "The UK regulator counted 373 data center projects with 75.8 GW in the grid queue. Only 8 said they were in construction.",
+   "Data Center Scout",
+   "https://datacenterscout.substack.com/p/uk-and-ireland-data-centre-pipeline-acd"
   ],
   [
    "2026-12-03",
