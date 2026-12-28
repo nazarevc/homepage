@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 56;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 57;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -1096,7 +1096,7 @@
       latA += (sp * turn - latA) * Math.min(1, dt * 10);
       var acc = G * sinA - (sp > 0.3 ? MU * G : 0) - lerp(DRAG, DRAG_TUCK, tuck) * sp * sp - 0.07 * Math.abs(sp * turn) - brk * (4.5 + 0.12 * sp) + (boosting ? 5 : 0);
       if (!live) acc -= 5;
-      var deep = edge(x, s), mid = NC; if (deep > 1) { acc -= Math.min(9, deep * 0.9) * Math.min(1, sp / 8); hd = clamp(hd - (x > mid ? 1 : -1) * Math.min(1.6, deep * 0.3) * dt, -HD_MAX, HD_MAX); }             // off the piste the snow is deep and slow
+      var deep = edge(x, s), mid = NC; if (deep > 1 && live && sp > 6) puff(x, y + 0.15, -s + 0.4, Math.min(5, deep), 2.5 + sp * 0.08); if (deep > 1) { acc -= Math.min(9, deep * 0.9) * Math.min(1, sp / 8); hd = clamp(hd - (x > mid ? 1 : -1) * Math.min(1.6, deep * 0.3) * dt, -HD_MAX, HD_MAX); }             // off the piste the snow is deep and slow
       sp = Math.max(0, sp + acc * dt); if (sp < 3.5 && brk < 0.3) sp += (3.5 - sp) * Math.min(1, dt * 2.5);            // he pushes off rather than stand still
       v = sp * ch; vx = sp * (sh + dcx * ch); x += vx * dt;
       var sN = s + v * dt, gN = ground(x, sN), yF = y + vy * dt - 0.5 * G * dt * dt;
@@ -1758,8 +1758,8 @@
   button('bJump', 'jump'); button('bGrab', 'grab'); button('bBoost', 'boost');
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   el('keys').innerHTML = coarse
-    ? '<b>Left thumb</b><span>Carve. Up to tuck, down to brake. In the air: spin and flip</span><b>Tilt</b><span>Or lean the phone to steer and spin</span><b>Jump</b><span>Hold to wind up, let go at the lip</span><b>Grab</b><span>Hold in the air. Push the stick for other grabs</span><b>Push</b><span>On the snow the Grab button shoves a rival beside you</span><b>Boost</b><span>Spend the bar. Tricks fill it</span><b>Signature</b><span>In the air, tap Grab twice fast and hold. Costs a quarter of the bar</span><b>Chain</b><span>Land the next trick before the gold bar empties. A fall loses it all</span><b>Rails</b><span>Land on a candy cane to grind</span>'
-    : '<b>Arrows</b><span>Carve. Up to tuck, down to brake. In the air: spin and flip</span><b>Space</b><span>Hold to wind up, let go at the lip</span><b>Z</b><span>In the air: grab. On the snow: push a rival beside you</span><b>Shift</b><span>Boost. Tricks fill the bar</span><b>Z, Z</b><span>In the air, tap twice fast and hold: the signature move. Costs a quarter of the bar</span><b>Chain</b><span>Land the next trick before the gold bar empties. A fall loses it all</span><b>Rails</b><span>Land on a candy cane to grind</span>';
+    ? '<b>Left thumb</b><span>Carve. Up to tuck, down to brake. In the air: spin and flip</span><b>Tilt</b><span>Or lean the phone to steer and spin</span><b>Jump</b><span>Hold to wind up. Let go right at the lip of a kicker for a perfect launch. Hold the stick to a side as you wind up and you spin faster</span><b>Grab</b><span>Hold in the air. Push the stick for other grabs</span><b>Push</b><span>On the snow the Grab button shoves a rival beside you</span><b>Boost</b><span>Spend the bar. Tricks fill it</span><b>Signature</b><span>In the air, tap Grab twice fast and hold. Costs a quarter of the bar</span><b>Chain</b><span>Land the next trick before the gold bar empties. A fall loses it all</span><b>Rails</b><span>Land on a candy cane to grind</span>'
+    : '<b>Arrows</b><span>Carve. Up to tuck, down to brake. In the air: spin and flip</span><b>Space</b><span>Hold to wind up. Let go right at the lip of a kicker for a perfect launch. Hold an arrow as you wind up and you spin faster</span><b>Z</b><span>In the air: grab. On the snow: push a rival beside you</span><b>Shift</b><span>Boost. Tricks fill the bar</span><b>Z, Z</b><span>In the air, tap twice fast and hold: the signature move. Costs a quarter of the bar</span><b>Chain</b><span>Land the next trick before the gold bar empties. A fall loses it all</span><b>Rails</b><span>Land on a candy cane to grind</span>';
 
   // Tilt steering: lean the phone left and right. The stick still works and wins while it is held.
   // iPhone asks for leave to read motion, and only inside a tap, so the switch and the start button both ask.
