@@ -391,6 +391,13 @@
 "t": "Prime Intellect - The Open Superintelligence Stack",
 "ts": 1796030729
 },
+"https://primeintellect.ai/pretraining": {
+"d": "Today, we share the first results from INTELLECT-5, a family of open models we’re training from scratch at Prime Intellect.",
+"i": "https://www.primeintellect.ai/blog/pretraining-intellect-5-mini/cover.png?v=a54be86ab9eb",
+"s": "primeintellect.ai",
+"t": "INTELLECT-5-mini: Automating Pretraining Research",
+"ts": 1798498525
+},
 "https://provably.ai": {
 "d": "Proofs for data and for the systems that act on it: databases, blockchains and AI agents.",
 "i": "https://provably.ai/opengraph-image-xg4ifa.png?opengraph-image.0cpn8you2zbmv.png",
