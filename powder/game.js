@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 58;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 59;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -218,7 +218,7 @@
   var MF = CANYON ? 0.56 : MT ? -1 : 1, pads = [];              // the canyon pulls every feature in toward the center line                             // MF: Bluebird Ridge carries every feature on the other side
   function pad(s, off) { pads.push({ s: s, off: off * MF, hit: 0 }); }                            // a hidden boost strip: ride over it
   function kicker(s1, off, w, len, h, name) { off *= MF; var k = { s0: s1 - len, s1: s1, off: off, w: w, len: len, h: h * KH, name: name || '' }; kickers.push(k); return k; }
-  function arc(s1, off, n, f) { arcs.push({ s1: s1, off: off, n: n, f: f || 0.93 }); }   // presents along the flight from a ramp; placed below, once the snow is known
+  function arc(s1, off, n, f) { arcs.push({ s1: s1, off: off * MF, n: n, f: f || 0.93 }); }   // presents along the flight from a ramp; placed below, once the snow is known
   function rail(s0, s1, off0, off1, lift, fast) { rails.push({ s0: s0, s1: s1, off0: off0 * MF, off1: off1 * MF, lift: lift || 0, fast: !!fast }); }
   function giftLine(s0, n, off, gapS, up) { for (var i = 0; i < n; i++) gifts.push({ s: s0 + i * gapS, off: (typeof off === 'function' ? off(i) : off) * MF, up: typeof up === 'function' ? up(i) : (up || 1.1), hit: false }); }
   function solid(kind, s, off, r) { off *= MF; solids.push({ kind: kind, s: s, off: off, r: r || 1, x: 0, y: 0 }); }
@@ -264,8 +264,9 @@
     // Two needles: a boost strip between two rocks with 3 m of clear snow.
     kicker(624, 22, 4, 7, 2.2); rail(630, 760, 22, 22, 4, true); pad(778, 22);
     kicker(2439, -17, 4, 7, 2.2); rail(2445, 2575, -17, -17, 4, true); pad(2592, -17);
-    solid('rock', 208, 8.3, 1); solid('rock', 208, 13.7, 1); pad(216, 11);
-    solid('rock', 1530, 16.3, 1); solid('rock', 1530, 21.7, 1); pad(1538, 19);
+    needle(226, 11);
+    needle(1530, 19);
+    function needle(q, off) { var L = samp(Wd, q) - 4.9, c = clamp(off * MF, -L, L); off = c / MF; [-2.7, 2.7].forEach(function (d) { solids.push({ kind: 'rock', s: q, off: c + d, r: 1, x: 0, y: 0, keep: 1 }); }); pad(q + 8, off); }
     // The side routes. Offsets are taken from the route itself, so each thing sits on its center line.
     function lk(i, s1, w, len, h) { kicker(s1, LO(i, s1) / MF, w, len, h); }
     function lr(i, a, b, lift) { rail(a, b, LO(i, a) / MF, LO(i, b) / MF, lift); giftLine(a + 5, Math.floor((b - a - 6) / 10), function (n) { return LO(i, a + 5 + n * 10) / MF; }, 10, 2.4 + (lift || 0) * 0.8); }
@@ -280,11 +281,47 @@
     giftLine(2474, 7, -8, 10, 3.3); giftLine(2474, 7, 8, 10, 3.3); giftLine(2584, 9, 0, 10, 4); arc(2800, 0, 5, 0.85);
     solid('gifts', 2560, -4, 1.3); solid('gifts', 2562, 5, 1.3); solid('snowman', 2718, 0, 1); solid('snowman', 2775, -9, 1); solid('snowman', 2775, 9, 1);
   })();
+  // Fit check. Each mountain mirrors or pulls in the same plan, so things can end up in each other. Put that right here, once, for every mountain:
+  // ramps and rails stay on the piste, a rail does not run through a ramp, and nothing solid stands in a ramp, in its landing, or under a rail.
+  (function () {
+    function main(k) { return Math.abs(k.off) < samp(Wd, k.s1) + 2; }                                // on the main piste, not on a side route
+    function lim(off, q, m) { var L = samp(Wd, q) - m; return clamp(off, -L, L); }
+    kickers.forEach(function (k) { if (k.w < 30 && main(k)) k.off = lim(k.off, k.s1, k.w / 2 + 1.2); });
+    rails.forEach(function (r) { if (Math.abs(r.off0) < samp(Wd, r.s0) + 2) { r.off0 = lim(r.off0, r.s0, 2); r.off1 = lim(r.off1, r.s1, 2); } });
+    pads.forEach(function (q) { if (Math.abs(q.off) < samp(Wd, q.s) + 2) q.off = lim(q.off, q.s, 2); });
+    function rOff(r, q) { return lerp(r.off0, r.off1, (q - r.s0) / (r.s1 - r.s0)); }
+    function hitK(r, k) { var n = 0; for (var q = Math.max(r.s0, k.s0 + 1); q <= Math.min(r.s1, k.s1); q++) if (Math.abs(rOff(r, q) - k.off) < k.w / 2 + 0.6) n++; return n; }
+    rails.forEach(function (r) { kickers.forEach(function (k) {
+      if (k.w >= 30 || k.dead || !hitK(r, k)) return;
+      if (k.s1 <= r.s0 + 8 && Math.abs(k.off - r.off0) < 1.5) return;                                 // the rail's own ramp
+      if (k.s0 > r.s1 - 16 && r.s1 - r.s0 >= 36) r.s1 = k.s0 - 4; else if (k.s1 < r.s0 + 12 && r.s1 - r.s0 >= 36) r.s0 = k.s1 + 3; else k.dead = 1;
+    }); });
+    kickers = kickers.filter(function (k) { return !k.dead; });
+    for (var i = 0; i < kickers.length; i++) for (var j = i + 1; j < kickers.length; j++) { var a = kickers[i], b = kickers[j];      // two small ramps in each other: the later one goes
+      if (!a.dead && !b.dead && a.w < 30 && b.w < 30 && a.s0 < b.s1 && b.s0 < a.s1 && Math.abs(a.off - b.off) < (a.w + b.w) / 2 - 0.5) b.dead = 1; }
+    kickers = kickers.filter(function (k) { return !k.dead; });
+    function clash(o, off) {
+      var W = samp(Wd, o.s), i, k, r;
+      if (Math.abs(off) > W - o.r - 0.8) return 1;                                                    // in the bank
+      for (i = 0; i < kickers.length; i++) { k = kickers[i]; var far = k.s1 + (k.w >= 30 ? 30 + k.h * 14 : 14 + k.h * 12), dd = Math.abs(off - k.off) - o.r - 0.8;
+        if (o.s > k.s0 - o.r - 2 && o.s < k.s1 + 1 && dd < k.w / 2) return 1;
+        if (o.s >= k.s1 + 1 && o.s < far && dd < (k.w >= 30 ? W : k.w / 2)) return 1; }
+      for (i = 0; i < rails.length; i++) { r = rails[i]; if (o.s > r.s0 - 6 && o.s < r.s1 + 10 && Math.abs(off - rOff(r, clamp(o.s, r.s0, r.s1))) < o.r + 2.2) return 1; }
+      for (i = 0; i < pads.length; i++) if (Math.abs(o.s - pads[i].s) < 12 && Math.abs(off - pads[i].off) < o.r + 1.4) return 1;
+      return 0;
+    }
+    solids = solids.filter(function (o) {
+      if (o.keep || Math.abs(o.off) > samp(Wd, o.s) + 2) return true;
+      var sd = o.off >= 0 ? 1 : -1, tries = [0, 1.5, -1.5, 3, -3, 4.5, -4.5, 6, -6];
+      for (var i = 0; i < tries.length; i++) { var off = o.off + sd * tries[i]; if (!clash(o, off)) { o.off = off; return true; } }
+      return false;
+    });
+  })();
   if (PIPE) (function () {                                    // the pipe takes the place of what stood there: clear it, then hang presents over both lips
     function inP(q, off) { return q > PIPE.s0 - 14 && q < PIPE.s1 + 14 && Math.abs(off) < 26; }
     rollers = rollers.filter(function (r) { return !(r.s0 + r.len > PIPE.s0 - 14 && r.s0 < PIPE.s1 + 14); }); kickers = kickers.filter(function (k) { return !inP(k.s1, k.off); });
     rails = rails.filter(function (r) { return !(inP(r.s0, r.off0) || inP(r.s1, r.off1)); }); solids = solids.filter(function (o) { return !inP(o.s, o.off); }); gifts = gifts.filter(function (g) { return !inP(g.s, g.off); }); pads = pads.filter(function (q) { return !inP(q.s, q.off); });
-    var n = 0; for (var q = PIPE.s0 + 52; q < PIPE.s1 - 40; q += 27, n++) { var sd = n % 2 ? 1 : -1, W = pipeW(q); gifts.push({ s: q, off: sd * (W - 1), up: 2.4, hit: false }, { s: q, off: sd * (W - 1.6), up: 4.2, hit: false }); gifts.push({ s: q + 13, off: 0, up: 1.1, hit: false }); }
+    var n = 0; for (var q = PIPE.s0 + 52; q < PIPE.s1 - 40; q += 27, n++) { var sd = n % 2 ? 1 : -1, W = pipeW(q); gifts.push({ s: q, off: sd * (W - 0.8), up: 1.8, hit: false }, { s: q, off: sd * (W - 0.8), up: 3.9, hit: false }); gifts.push({ s: q + 13, off: 0, up: 1.1, hit: false }); }
   })();
   function berm(d) { return d > 0 ? Math.min(0.07 * d * d, 4 + d * 0.9) : 0; }
   // Snow height without ramps: the piste, its banks and the rollers.
@@ -306,7 +343,7 @@
   rails.forEach(function (r) {                                // a rail runs straight between its ends, so it bridges dips
     r.x0 = cx(r.s0) + r.off0; r.x1 = cx(r.s1) + r.off1; r.y0 = base(r.x0, r.s0) + 0.1; r.y1 = base(r.x1, r.s1) + 1.0;
   });
-  function railX(r, s) { return lerp(r.x0, r.x1, (s - r.s0) / (r.s1 - r.s0)); }
+  function railX(r, s) { return cx(s) + lerp(r.off0, r.off1, (s - r.s0) / (r.s1 - r.s0)); }   // a rail follows the bend of the piste
   function railY(r, s) { var t = (s - r.s0) / (r.s1 - r.s0), x = railX(r, s); return Math.max(base(x, s) + 0.1 + 0.9 * smooth((s - r.s0) / 9), lerp(r.y0, r.y1, t) + r.lift * Math.sin(Math.PI * t)); }   // the first metres rise from the snow, so you can ride straight on
   solids.forEach(function (o) { o.x = cx(o.s) + o.off; o.y = base(o.x, o.s); });
   // The speed a rider has at each point if he just rides: the same forces as in play(), down the center line.
@@ -319,7 +356,8 @@
     a.len = s - a.s1;
   });
   gaps.forEach(function (g) { arcs.forEach(function (a) { if (a.s1 === g.s && a.off === 0) g.far = g.s + a.len * 0.94; }); });   // a gap is cleared by a flight a little short of that one
-  gifts.forEach(function (g) { g.x = cx(g.s) + g.off; g.y = g.ay !== undefined ? g.ay : base(g.x, g.s) + g.up; });
+  gifts.forEach(function (g) { g.x = cx(g.s) + g.off; g.y = g.ay !== undefined ? g.ay : (g.up < 2 ? ground(g.x, g.s) : base(g.x, g.s)) + g.up; });
+  gifts = gifts.filter(function (g) { for (var i = 0; i < solids.length; i++) { var o = solids[i]; if (Math.abs(o.s - g.s) < o.r + 1 && Math.abs(o.x - g.x) < o.r + 1 && g.y - o.y < 3.5) return false; } return true; });   // no present inside a rock or a tree
 
   // ================= The world =================
   var canvas = el('c');
@@ -373,13 +411,14 @@
         var top = low + (high - low) * h * h * 1.25, lit = 0.72 + 0.28 * Math.sin(k * 21 + ph[2] + 1.2), x = Math.cos(u) * rad, z = Math.sin(u) * rad;
         var mid = low * 0.35 + top * 0.5;
         pos.push(x, -460, z, x, mid, z, x, top, z);
-        c.copy(bc); col.push(c.r, c.g, c.b); c.copy(rc).multiplyScalar(lit); col.push(c.r, c.g, c.b); c.copy(rc).lerp(sc, smooth((top - low) / (high - low) * 1.5)).multiplyScalar(lit); col.push(c.r, c.g, c.b);
+        c.copy(bc); col.push(c.r, c.g, c.b); c.copy(rc).lerp(bc, 0.6).multiplyScalar(0.94 + 0.06 * lit); col.push(c.r, c.g, c.b); c.copy(rc).lerp(sc, smooth((top - low) / (high - low) * 1.5)).multiplyScalar(lit); col.push(c.r, c.g, c.b);
         if (i < n) { var a = i * 3; idx.push(a, a + 3, a + 1, a + 1, a + 3, a + 4, a + 1, a + 4, a + 2, a + 2, a + 4, a + 5); }
       }
       var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx);
       back.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, fog: false })));
     }
-    if (MT) { ridge(2050, 100, 560, 43, 0xffffff, 0x8fa5c4, 0xa9c2e0); ridge(1650, 10, 330, 57, 0xf2f7ff, 0x6f87a8, 0x8ea9c8); ridge(1250, -80, 150, 71, 0xdfeaf6, 0x3f5a4e, 0x6f8a96); }
+    if (CANYON) { ridge(2050, 100, 560, 43, 0xffe6d2, 0xa98a96, 0xd3a48e); ridge(1650, 10, 330, 57, 0xf6d2b8, 0x96646a, 0xc48c78); ridge(1250, -80, 150, 71, 0xe0a07c, 0x8c4a36, 0xb97858); }   // red rock mesas in the evening haze
+    else if (MT) { ridge(2050, 100, 560, 43, 0xffffff, 0x8fa5c4, 0xa9c2e0); ridge(1650, 10, 330, 57, 0xf2f7ff, 0x6f87a8, 0x8ea9c8); ridge(1250, -80, 150, 71, 0xe6eef6, 0x6d8a8c, 0x93adc2); }   // the near range is forest seen through haze
     else { ridge(2050, 100, 560, 7, 0x8fa9cf, 0x1a2c4c, 0x0b1830); ridge(1650, 10, 330, 19, 0x53709c, 0x0f2038, 0x0a1628); ridge(1250, -80, 150, 31, 0x1a2f4c, 0x0b1a2e, 0x091424); }
   })();
 
@@ -589,7 +628,7 @@
     // Cabins with lit windows in the village and at the start.
     var winMat = bas(0xffd27a), roofMat = lam(0xe6eef7), wallMat = lam(0x5a3d2b);
     function cabin(s, side, d) {
-      var x = cx(s) + side * (samp(Wd, s) + d), y = base(x, s), g = new T.Group(), k = rr(0.9, 1.3); g.position.set(x, y - 0.6, -s); g.rotation.y = side * -0.5 + rr(-0.3, 0.3); g.scale.setScalar(k);
+      var x = cx(s) + side * (samp(Wd, s) + d), y = Math.min(base(x - 3.5, s - 3), base(x + 3.5, s - 3), base(x - 3.5, s + 3), base(x + 3.5, s + 3)), g = new T.Group(), k = rr(0.9, 1.3); g.position.set(x, y - 0.3, -s);   // dug into the bank: no corner hangs in the air g.rotation.y = side * -0.5 + rr(-0.3, 0.3); g.scale.setScalar(k);
       part(new T.BoxGeometry(7, 4.4, 6), wallMat, 0, 2.2, 0, g); var roof = part(new T.ConeGeometry(6.2, 3.4, 4), roofMat, 0, 6, 0, g); roof.rotation.y = Math.PI / 4;
       part(new T.BoxGeometry(1.2, 1.2, 0.1), winMat, -1.8, 2.5, 3.03, g); part(new T.BoxGeometry(1.2, 1.2, 0.1), winMat, 1.8, 2.5, 3.03, g); part(new T.BoxGeometry(0.1, 1.2, 1.2), winMat, -3.53 * -side, 2.5, 0, g);
       part(new T.BoxGeometry(0.9, 2.2, 0.9), wallMat, 2, 7.2, -1, g);
@@ -616,6 +655,40 @@
     tg.add(new T.Points(lg, new T.PointsMaterial({ size: 0.55, vertexColors: true, fog: false }))); near(tg, FINISH - 500, LEN + 100);
   })();
 
+  // The things a real ski hill has. A chairlift up the left side, over the trees: masts, two cables, chairs that go up and come down.
+  // Orange safety nets on the outside of the tight bends.
+  var liftStep = function () {};
+  (function () {
+    var nets = [], cv = [], q, i;
+    for (q = 60; q < FINISH - 40; q += 12) cv.push(Math.abs(cx(q + 18) - 2 * cx(q + 6) + cx(q - 6)));
+    var lim = cv.slice().sort(function (a, b) { return a - b; })[Math.floor(cv.length * 0.72)];
+    for (q = 60, i = 0; q < FINISH - 40; q += 12, i++) {
+      if (cv[i] < lim || cv[i] < 0.25) continue;
+      var sd = cx(q + 18) - 2 * cx(q + 6) + cx(q - 6) > 0 ? -1 : 1, x0 = cx(q) + sd * (samp(Wd, q) + 1.6), x1 = cx(q + 12) + sd * (samp(Wd, q + 12) + 1.6);
+      if (edge(x0, q) < 0.3 || edge(x1, q + 12) < 0.3) continue;                                      // a side route leaves here
+      var y0 = base(x0, q), y1 = base(x1, q + 12);
+      nets.push({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 + 0.75, z: -q - 6, rx: Math.atan((y1 - y0) / 12), ry: -Math.atan((x1 - x0) / 12) });
+    }
+    var ng = new T.PlaneGeometry(12.2, 1.3); ng.rotateY(Math.PI / 2);
+    var nm = new T.MeshLambertMaterial({ map: tex(128, 32, function (g) { g.clearRect(0, 0, 128, 32); g.fillStyle = 'rgba(240,110,30,0.32)'; g.fillRect(0, 0, 128, 32); g.strokeStyle = '#f26a1b'; g.lineWidth = 1.6; for (var a = -32; a < 160; a += 8) { g.beginPath(); g.moveTo(a, 0); g.lineTo(a + 32, 32); g.moveTo(a + 32, 0); g.lineTo(a, 32); g.stroke(); } g.fillStyle = '#f26a1b'; g.fillRect(0, 0, 128, 3); g.fillRect(0, 29, 128, 3); }), transparent: true, side: T.DoubleSide, emissive: MT ? 0x000000 : 0x3a1a08, depthWrite: false });
+    for (var a = 0; a < LEN; a += 300) batch(ng, nm, nets.filter(function (o) { return -o.z >= a && -o.z < a + 300; }), a - 40, a + 340);
+    if (CANYON) return;                                                                               // the canyon walls leave no room for a lift
+    var OFF = -64, GAP = 90, HT = 14, tops = [], masts = [], arms = [], steel = lam(MT ? 0x6f7a86 : 0x3a4658);
+    for (i = 0; i * GAP <= LEN; i++) { q = i * GAP; var tx = cx(q) + OFF, ty = base(tx, q); tops.push(ty + HT); masts.push({ x: tx, y: ty + HT / 2 - 1, z: -q, sy: HT + 2 }); arms.push({ x: tx, y: ty + HT, z: -q, sx: 5.6, sy: 0.35, sz: 0.5 }); }
+    function cableY(q) { var u = clamp(q / GAP, 0, tops.length - 1.001), k = Math.floor(u), t = u - k; return lerp(tops[k], tops[k + 1], t) - 1.6 * 4 * t * (1 - t); }   // it sags between the masts
+    batch(new T.CylinderGeometry(0.32, 0.42, 1, 8), steel, masts, -1e9, 1e9); batch(boxGeo, steel, arms, -1e9, 1e9);
+    [-2.4, 2.4].forEach(function (d) { var pts = []; for (q = 0; q <= LEN - 10; q += 10) pts.push(new T.Vector3(cx(q) + OFF + d, cableY(q), -q)); var l = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: MT ? 0x3c4650 : 0x8a98ac })); l.frustumCulled = false; scene.add(l); });
+    var NCH = 40, rod = new T.InstancedMesh(new T.CylinderGeometry(0.05, 0.05, 2.6, 5), steel, NCH), seat = new T.InstancedMesh(new T.BoxGeometry(2.1, 0.9, 0.7), lam(MT ? 0xc23b34 : 0x8a2f2a), NCH);
+    rod.frustumCulled = seat.frustumCulled = false; scene.add(rod); scene.add(seat);
+    liftStep = function () {
+      var n = 0, from = Math.floor((s - 150) / 32) * 32;
+      for (var side = -1; side <= 1; side += 2) { var mv = (clock * 2.4) % 32;
+        for (var k = 0; k < NCH / 2; k++, n++) { var q = clamp(from + k * 32 + side * mv, 0, LEN - 12), px = cx(q) + OFF + side * 2.4, py = cableY(q);
+          dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1); dummy.position.set(px, py - 1.3, -q); dummy.updateMatrix(); rod.setMatrixAt(n, dummy.matrix);
+          dummy.position.set(px, py - 2.9, -q); dummy.updateMatrix(); seat.setMatrixAt(n, dummy.matrix); } }
+      rod.instanceMatrix.needsUpdate = seat.instanceMatrix.needsUpdate = true;
+    };
+  })();
   // ================= Surprises =================
   // Nothing here is needed to finish a run. Each one is there to be found.
   var egg = { got: {}, pen: null, surf: false };
@@ -1678,6 +1751,7 @@
     streaks.visible = state === 'play' && !rp; if (streaks.visible) { var sk = clamp((sp - 26) / 16, 0, 1) * 0.3 + (boostNow ? 0.3 : 0) + (santa > 0 ? 0.12 : 0); streaks.material.opacity += (sk - streaks.material.opacity) * Math.min(1, dt * 6); streaks.rotation.z = Math.floor(clock * 24) * 2.399; streaks.scale.setScalar(1 + (Math.floor(clock * 24) % 3) * 0.06); }
     var tf = rp ? 46 : (tall ? 76 : 64) + clamp((sp - 14) * 0.62, 0, 19) + (boostNow ? 11 : 0) - airZ * (tall ? 26 : 20); fov += (tf - fov) * Math.min(1, dt * 3); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
     back.position.copy(camera.position); var lz = Math.round((s + 26) / 2) * 2, ly = samp(Hs, lz), lx = Math.round(cx(lz) / 2) * 2; moonLight.target.position.set(lx, ly, -lz); moonLight.position.set(lx + MOON.x * 200, ly + MOON.y * 200, -lz + MOON.z * 200);
+    liftStep();
     auroras.forEach(function (m, i) { m.material.map.offset.x = clock * 0.008 * (i + 1); m.material.opacity = (santa > 0 ? 0.8 : 0.42) + 0.12 * Math.sin(clock * 0.5 + i * 2); });
     for (var i = 0; i < chunks.length; i++) { var c = chunks[i]; c.o.visible = c.b > s - 50 && c.a < s + 450; }
     yetiArm.rotation.z = Math.abs(s - YS) < 160 ? 0.5 + Math.sin(clock * 6) * 0.45 : 2.2; gold.rotation.y = clock * 1.4; gold.position.y = base(GX, GS) + 1.7 + Math.sin(clock * 2) * 0.2;
@@ -1849,7 +1923,7 @@
     info: function () { return { lane: lastNI, pen: egg.pen ? egg.pen.s : 0, got: Object.keys(egg.got).join(','), x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
     glance: function () { glance = 1.6; }, close: function (dx, dy, dz, fov) { camera.position.set(x + dx, y + dy, -s + dz); camera.lookAt(x, y + 1.15, -s); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } draw(); },
     rider: function (i) { setRider(i); }, tap: function () { ev.idle = 1; airNext(); }, net: function () { return net && { open: net.open, you: net.you, host: net.host, phase: net.phase, list: net.list, racing: net.racing, res: net.res, hold: netHold }; }, join: netJoin, go: go, filmFile: function () { return filmFile; }, film: function () { return [film ? film.cv.toDataURL('image/jpeg', 0.8) : '', filmFile ? filmFile.size : 0, filmFile ? filmFile.type : '']; }, rivXY: function () { return RIV.map(function (r) { return [r.x, r.s, r.down, r.tk || 0, r.tt || 0]; }); }, weather: function (i) { setWx(i); }, ghost: function () { return ghost ? [ghost.t, ghost.p.length / 3, ghostFig.visible] : null; }, mode: function (m) { setMode(m); }, riv: function () { return RIV.map(function (r) { return [r.n, Math.round(r.s), +r.v.toFixed(1), r.done ? +r.done.toFixed(1) : 0]; }); }, ev: function () { return ev; }, clips: function () { return clips.map(function (c) { return [c.f.length, Math.round(c.val), c.cap]; }); }, rp: function () { return rp ? [rp.i, rp.k, rp.n] : null; }, view: function (i) { setView(i); },
-    bot: function (f) { bot = f; }, renderInfo: function () { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }, tilt: tilt, course: { cx: cx, ground: ground, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, eggs: { gold: [GS, GX], yeti: [YS, YX] }, lanes: LANES, LO: LO, edge: edge, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
+    bot: function (f) { bot = f; }, renderInfo: function () { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }, tilt: tilt, course: { cx: cx, ground: ground, base: base, pads: pads, rollers: rollers, railY: railY, MF: MF, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, eggs: { gold: [GS, GX], yeti: [YS, YX] }, lanes: LANES, LO: LO, edge: edge, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
     goto: function (q, vel) { if (vel) { v = vel; sp = vel; } hd = 0; s = q; x = cx(q); y = ground(x, q); vx = (cx(q + 1) - cx(q - 1)) / 2 * v; vy = (ground(x, q + 0.5) - ground(x, q - 0.5)) * v; grounded = true; rail = null; camY = y; camX = x; trkClear(); }
   };
 })();
