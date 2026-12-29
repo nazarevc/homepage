@@ -56,16 +56,16 @@ li.me span:last-child{color:var(--accent)} li.me span:first-of-type::after{conte
     <section id="powderair"><h2>Powder Run: Big Air</h2><p class="sub">Three huge jumps. Points only</p><ol id="b-powderair"></ol><a class="play" href="/powder/">Play Big Air</a></section>
     <section id="powderdaily"><h2>Powder Run: Daily run</h2><p class="sub">Today only. One setup for every rider, a fresh table each day</p><ol id="b-powderdaily"></ol><a class="play" href="/powder/?daily=1">Ride today's run</a></section>
     <section id="powderrace"><h2>Powder Run: Race, Verbier</h2><p class="sub">Fastest solo race, by night</p><ol id="b-powderrace"></ol><a class="play" href="/powder/?mt=0">Race</a></section>
-    <section id="powderraceday"><h2>Powder Run: Race, Aspen</h2><p class="sub">Fastest solo race, by day</p><ol id="b-powderraceday"></ol><a class="play" href="/powder/?mt=1">Race</a></section>
-    <section id="powderracecanyon"><h2>Powder Run: Race, Snowbird</h2><p class="sub">Fastest solo race, at sunset</p><ol id="b-powderracecanyon"></ol><a class="play" href="/powder/?mt=2">Race</a></section>
-    <section id="powderracetokyo"><h2>Powder Run: Race, Tokyo</h2><p class="sub">Fastest solo race, neon night</p><ol id="b-powderracetokyo"></ol><a class="play" href="/powder/?mt=3">Race</a></section>
+    <section id="powderraceaspen"><h2>Powder Run: Race, Aspen</h2><p class="sub">Fastest solo race, by day</p><ol id="b-powderraceaspen"></ol><a class="play" href="/powder/?mt=1">Race</a></section>
+    <section id="powderracesnowbird"><h2>Powder Run: Race, Snowbird</h2><p class="sub">Fastest solo race, at sunset</p><ol id="b-powderracesnowbird"></ol><a class="play" href="/powder/?mt=2">Race</a></section>
+    <section id="powderracesapporo"><h2>Powder Run: Race, Sapporo</h2><p class="sub">Fastest solo race, by night</p><ol id="b-powderracesapporo"></ol><a class="play" href="/powder/?mt=3">Race</a></section>
   </div>
   <p class="foot"><span id="when">Loading the tables</span><button id="copy" type="button">Copy link to this page</button></p>
   <p class="foot" id="diag" style="margin-top:.6rem;word-break:break-word"></p>
 </main>
 <script>
 (function () {
-  var API = '/api/scores/', GAMES = [['sleigh', 'sleigh', 'nz-sleigh-rows', 50000], ['powder', 'powder', 'nz-powder-rows', 20000000], ['powderair', 'powderair', 'nz-powder-air-rows', 20000000], ['powderrace', 'powderrace', 'nz-powder-race-rows', 1000000, 1], ['powderraceday', 'powderraceday', 'nz-powder-race-rows-day', 1000000, 1], ['powderracecanyon', 'powderracecanyon', 'nz-powder-race-rows-canyon', 1000000, 1], ['powderracetokyo', 'powderracetokyo', 'nz-powder-race-rows-tokyo', 1000000, 1], ['powderdaily', 'powderd' + new Date().toISOString().slice(0, 10).replace(/-/g, ''), 'nz-powder-daily-rows-x', 20000000]];
+  var API = '/api/scores/', GAMES = [['sleigh', 'sleigh', 'nz-sleigh-rows', 50000], ['powder', 'powder', 'nz-powder-rows', 20000000], ['powderair', 'powderair', 'nz-powder-air-rows', 20000000], ['powderrace', 'powderrace', 'nz-powder-race-rows', 1000000, 1], ['powderraceaspen', 'powderraceaspen', 'nz-powder-race-rows-aspen', 1000000, 1], ['powderracesnowbird', 'powderracesnowbird', 'nz-powder-race-rows-snowbird', 1000000, 1], ['powderracesapporo', 'powderracesapporo', 'nz-powder-race-rows-sapporo', 1000000, 1], ['powderdaily', 'powderd' + new Date().toISOString().slice(0, 10).replace(/-/g, ''), 'nz-powder-daily-rows-x', 20000000]];
   function mmss(t) { var m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
   var uid = ''; try { uid = localStorage.getItem('nz-sleigh-id') || ''; } catch (e) {}
   function el(id) { return document.getElementById(id); }
