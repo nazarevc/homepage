@@ -5,8 +5,8 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 64;                                            // shown above the title; keep equal to the ?v= number in index.html
-  if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
+  var VERSION = 65;                                            // shown above the title; keep equal to the ?v= number in index.html
+  if (el('ver')) el('ver').textContent = 'Version ' + VERSION + ' \u00b7 Music: Neon Sign Circuit by MintoDog (CC0)';
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -1135,7 +1135,24 @@
     sfx.wind = loop('bandpass', 500, 0.6); sfx.carve = loop('highpass', 2600, 0.7); sfx.grind = loop('bandpass', 3400, 7);
     var o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 62; var lf = AC.createBiquadFilter(); lf.type = 'lowpass'; lf.frequency.value = 260; var bg = AC.createGain(); bg.gain.value = 0; o.connect(lf); lf.connect(bg); bg.connect(out); o.start(); sfx.boost = { g: bg, o: o };
     musicBus = AC.createGain(); musicBus.gain.value = 0.5; sfx.mf = AC.createBiquadFilter(); sfx.mf.type = 'lowpass'; sfx.mf.frequency.value = 900; musicBus.connect(sfx.mf); sfx.mf.connect(out);
-    nextNote = AC.currentTime + 0.1;
+    nextNote = AC.currentTime + 0.1; track();
+  }
+  // The music track: "Neon Sign Circuit" by MintoDog, from opengameart.org, released under CC0 (public domain). It loops with no gap.
+  // Until the file is loaded, or if it does not load, the code-made beat below plays in its place.
+  var trackOn = false;
+  function track() {
+    if (!window.fetch || !AC) return;
+    fetch('music.mp3?v=1').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (ab) {
+      return new Promise(function (ok, no) { var p = AC.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); });
+    }).then(function (buf) {
+      if (trackOn || !buf || buf.duration < 30) return;
+      var L = 60 / 145 * 240, d = buf.getChannelData(0), lead = 0, cap = Math.floor(buf.sampleRate * 0.08);   // 60 bars at 145 beats a minute
+      while (lead < cap && Math.abs(d[lead]) < 0.004) lead++; if (lead >= cap) lead = 0; lead /= buf.sampleRate;
+      var src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; src.loop = true;
+      if (buf.duration >= lead + L - 0.02) { src.loopStart = lead; src.loopEnd = Math.min(buf.duration, lead + L); }
+      g.gain.setValueAtTime(0.0001, AC.currentTime); g.gain.linearRampToValueAtTime(0.85, AC.currentTime + 1.2);
+      src.connect(g); g.connect(musicBus); src.start(0, lead); trackOn = true; sfx.track = src;
+    }).catch(function () {});
   }
   function tone(freq, dur, type, vol, to, when, bus) {
     if (!AC) return; var t = when || AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
@@ -1179,7 +1196,7 @@
     var n = AC.createBufferSource(); n.buffer = sfx.noise; var ng = AC.createGain(); ng.gain.value = 0.25; n.connect(ng); fs.forEach(function (f) { ng.connect(f); }); n.start(t, Math.random()); n.stop(t + 0.3);
   }
   function music() {
-    if (!AC || muted) return;
+    if (!AC || muted || trackOn) return;
     if (nextNote < AC.currentTime - 0.3) nextNote = AC.currentTime + 0.05;
     while (nextNote < AC.currentTime + 0.14) {
       var st = stepN % 16, bar = Math.floor(stepN / 16) % 4, sec = Math.floor(stepN / 64) % 4, hook = sec === 1 || sec === 3, t = nextNote + (st % 2 ? SPB * 0.28 : 0), hot = state === 'play', full = hot && (meter >= 0.98 || santa > 0 || freeB);
@@ -2083,6 +2100,7 @@
   netUI(); (function (m) { if (m && !DAILY && !SCHOOL) netJoin(m[1].toLowerCase()); })(/[?&]room=([a-zA-Z0-9]{4,8})/.exec(location.search));
   if (manual) { tick(0.016); draw(); } else requestAnimationFrame(frame);
   window.__game = {
+    track: function () { return trackOn ? [sfx.track.loopStart, sfx.track.loopEnd, sfx.track.buffer.duration, AC.state] : null; },
     state: function () { return state; }, start: start, draw: draw, tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) tick(dt); },
     info: function () { return { lane: lastNI, pen: egg.pen ? egg.pen.s : 0, got: Object.keys(egg.got).join(','), x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
     glance: function () { glance = 1.6; }, close: function (dx, dy, dz, fov) { camera.position.set(x + dx, y + dy, -s + dz); camera.lookAt(x, y + 1.15, -s); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } draw(); },
