@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 68;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 69;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION + ' \u00b7 Music: Neon Sign Circuit by MintoDog (CC0)';
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -1036,7 +1036,7 @@
   C(hW, Q.dark, 0.175, 0.175, 0.022, 0, 0.13, 0, 16); C(hW, Q.dark, 0.11, 0.118, 0.2, 0, 0.24, 0, 16); C(hW, Q.red, 0.121, 0.122, 0.045, 0, 0.165, 0, 16);
   var blob = part(jointGeo, Q.snow, 0, 0.3, 0, body);            // his lower ball: it squashes when he crouches
   var RIDERS = [
-    { n: 'Santa', model: { file: 'santa', B: [[-0.038, 0.6102, 0], [-0.0285, 1.3512, 0], [-0.038, 0.6102, -0.1235], [-0.038, 0.3347, -0.1235], [-0.038, 0.1067, -0.114], [-0.038, 0.6102, 0.1235], [-0.038, 0.3347, 0.1235], [-0.038, 0.1067, 0.114], [-0.057, 1.2752, -0.3135], [-0.057, 1.2752, -0.551], [-0.057, 1.2752, -0.76], [-0.057, 1.2752, 0.3135], [-0.057, 1.2752, 0.551], [-0.057, 1.2752, 0.76]] }, t: tS, h: hS, k: 1.15, leg: Q.red, lr: 1, boot: Q.dark, fur: Q.white, arm: Q.red, ar: 1, cuff: Q.white, hand: Q.dark, shW: 0.21 },
+    { n: 'Santa', model: { file: 'santa', B: [[-0.0307, 0.6861, -0.0], [-0.0307, 1.2598, -0.0], [-0.0307, 0.6861, -0.1093], [-0.0307, 0.4061, -0.1093], [-0.0307, 0.1534, -0.1093], [-0.0307, 0.6861, 0.1093], [-0.0307, 0.4061, 0.1093], [-0.0307, 0.1534, 0.1093], [-0.0307, 1.1983, -0.28], [-0.0307, 1.1983, -0.3893], [-0.0307, 1.1983, -0.6147], [-0.0307, 1.1983, 0.28], [-0.0307, 1.1983, 0.3893], [-0.0307, 1.1983, 0.6147]] }, t: tS, h: hS, k: 1.15, leg: Q.red, lr: 1, boot: Q.dark, fur: Q.white, arm: Q.red, ar: 1, cuff: Q.white, hand: Q.dark, shW: 0.21 },
     { n: 'Holly', model: { file: 'holly', k: 1.05, B: [[0.0269, 0.9608, -0.0], [0.0269, 1.3639, -0.0], [0.0269, 0.9608, -0.0974], [0.0269, 0.5375, -0.0974], [0.0269, 0.1008, -0.0974], [0.0269, 0.9608, 0.0974], [0.0269, 0.5375, 0.0974], [0.0269, 0.1008, 0.0974], [0.0269, 1.3236, -0.1512], [0.0269, 1.3236, -0.3762], [0.0269, 1.3236, -0.6383], [0.0269, 1.3236, 0.1512], [0.0269, 1.3236, 0.3762], [0.0269, 1.3236, 0.6383]] }, t: tE, h: hE, k: 1.1, leg: Q.skin, leg2: X.stripe, lr: 0.78, boot: Q.green, fur: Q.white, arm: Q.skin, arm2: Q.red, ar: 0.74, cuff: Q.white, hand: Q.red, shW: 0.19 },
     { n: 'Krampus', t: tK, h: hK, k: 1.22, leg: X.fur, lr: 1.1, boot: Q.dark, fur: X.fur2, arm: X.fur, ar: 1.12, cuff: X.fur2, hand: Q.dark, shW: 0.25 },
     { n: 'Frostwick', t: tW, h: hW, k: 1.12, leg: Q.snow, lr: 1, boot: Q.dark, fur: Q.snow, arm: Q.wood, ar: 0.36, cuff: null, hand: Q.red, shW: 0.22, blob: 1 }
