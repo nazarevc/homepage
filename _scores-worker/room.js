@@ -33,8 +33,8 @@ export class Room {
     const pair = new WebSocketPair(), ws = pair[1]; ws.accept();
     this.stale();
     // A rider on the other mountain: tell the game which one, take no place. The game loads that mountain and joins again.
-    if (this.host() >= 0 && (['1', '2'].includes(q.get('mt')) ? +q.get('mt') : 0) !== this.mt) { try { ws.send(JSON.stringify(Object.assign(this.room(), { t: 'hi', you: -1 }))); ws.close(1000, 'mt'); } catch (e) {} return new Response(null, { status: 101, webSocket: pair[0] }); }
-    if (this.host() < 0) { this.mt = ['1', '2'].includes(q.get('mt')) ? +q.get('mt') : 0; this.quick = /\/quick[a-z0-9]*\/?$/.test(new URL(req.url).pathname); this.ev = !this.quick && ['air', 'gifts'].includes(q.get('ev')) ? q.get('ev') : 'race'; this.phase = 'lobby'; this.res = []; }
+    if (this.host() >= 0 && (['1', '2', '3'].includes(q.get('mt')) ? +q.get('mt') : 0) !== this.mt) { try { ws.send(JSON.stringify(Object.assign(this.room(), { t: 'hi', you: -1 }))); ws.close(1000, 'mt'); } catch (e) {} return new Response(null, { status: 101, webSocket: pair[0] }); }
+    if (this.host() < 0) { this.mt = ['1', '2', '3'].includes(q.get('mt')) ? +q.get('mt') : 0; this.quick = /\/quick[a-z0-9]*\/?$/.test(new URL(req.url).pathname); this.ev = !this.quick && ['air', 'gifts'].includes(q.get('ev')) ? q.get('ev') : 'race'; this.phase = 'lobby'; this.res = []; }
     const p = { ws, n: clean(q.get('n')), r: ['1', '2', '3'].includes(q.get('r')) ? +q.get('r') : 0, n0: 0, w0: 0, racing: false };
     this.slots[i] = p; this.plan();
     this.send(p, Object.assign(this.room(), { t: 'hi', you: i })); this.all(this.room(), i);
