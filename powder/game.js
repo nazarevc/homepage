@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 82;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 83;                                            // shown above the title; keep equal to the ?v= number in index.html
   // The music tracks. All are released under CC0 (public domain): 1 to 3 from opengameart.org, 4 from Bandcamp, 5 to 7 from freemusicarchive.org. `bars` is the loop length where the file loops with no gap.
   var TRACKS = [{ f: 'music3.mp3?v=1', n: 'Night Prowler', by: 'Section 31' }, { f: 'music4.mp3?v=1', n: 'Technovillain', by: 'Joth' }, { f: 'music5.mp3?v=1', n: 'Winning the Race', by: 'Section 31' }, { f: 'music6.mp3?v=1', n: 'Techno Try', by: 'Twelvety9' }, { f: 'music7.mp3?v=1', n: 'Play Techno', by: 'Play House' }, { f: 'music8.mp3?v=1', n: 'Night Goodbye Scene', by: 'Pablo Perez' }, { f: 'music9.mp3?v=1', n: 'Magnificat (Vivaldi)', by: 'Timo Versemann' }], trackI = 0, trackPick = -1;   // trackPick: the track the player chose, or -1 for a random track at each event start (the default)
   try { var tp0 = parseInt(localStorage.getItem('nz-powder-pick'), 10); if (tp0 >= 0 && tp0 < TRACKS.length) trackPick = tp0; } catch (e) {}
@@ -942,16 +942,17 @@
   part(new T.BoxGeometry(0.27, 0.06, 0.15), M.dark, 0, 0.07, -0.27, deckG); part(new T.BoxGeometry(0.27, 0.06, 0.15), M.dark, 0, 0.07, 0.27, deckG);
   // Skis in place of the board: the rider's choice, kept on the device. On skis the body turns to face down the hill.
   var SKI = false; try { SKI = /[?&]ski=1/.test(location.search) || (!/[?&]ski=0/.test(location.search) && localStorage.getItem('nz-powder-ski') === '1'); } catch (e) {}
-  var boardParts = deckG.children.slice(), skiParts = [], skiMat = new T.MeshLambertMaterial({ color: 0xf2c14e, emissive: 0x3a2c10 });
+  var boardParts = deckG.children.slice(), skiParts = [], skiG = [], splitK = 0, splitWas = 'u', skiMat = new T.MeshLambertMaterial({ color: 0xf2c14e, emissive: 0x3a2c10 });
   [-1, 1].forEach(function (sd) {
-    skiParts.push(part(new T.BoxGeometry(0.09, 0.022, 1.7), skiMat, sd * 0.13, 0.025, 0.05, deckG));
-    var tip = part(new T.BoxGeometry(0.09, 0.022, 0.22), skiMat, sd * 0.13, 0.062, -0.9, deckG); tip.rotation.x = 0.42; skiParts.push(tip);
-    skiParts.push(part(new T.BoxGeometry(0.11, 0.06, 0.3), M.dark, sd * 0.13, 0.06, 0, deckG));
+    var sg = new T.Group(); deckG.add(sg); skiG.push(sg);       // each ski in its own group, so the two can part in a Spread Eagle or a Daffy
+    skiParts.push(part(new T.BoxGeometry(0.09, 0.022, 1.7), skiMat, sd * 0.13, 0.025, 0.05, sg));
+    var tip = part(new T.BoxGeometry(0.09, 0.022, 0.22), skiMat, sd * 0.13, 0.062, -0.9, sg); tip.rotation.x = 0.42; skiParts.push(tip);
+    skiParts.push(part(new T.BoxGeometry(0.11, 0.06, 0.3), M.dark, sd * 0.13, 0.06, 0, sg));
   });
   function toB(v) { var a = v.x; v.x = -v.z; v.z = a; return v; }       // a point in the board's frame, as the turned body sees it
   var BQ = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 2), BQi = BQ.clone().inverse ? BQ.clone().inverse() : BQ.clone().conjugate(), _qs = new T.Quaternion();
   function gearLook() { boardParts.forEach(function (o) { o.visible = !SKI; }); skiParts.forEach(function (o) { o.visible = SKI; }); body.rotation.y = SKI ? Math.PI / 2 : 0; if (typeof arms !== 'undefined') arms.forEach(function (A) { A.pole.visible = A.bask.visible = SKI; }); if (typeof trkMesh !== 'undefined') { trkMesh.material.map = SKI ? trkTexS : null; trkMesh.material.needsUpdate = true; } }
-  function setGear(b) { SKI = !!b; try { localStorage.setItem('nz-powder-ski', SKI ? '1' : '0'); } catch (e) {} gearLook(); if (typeof netSend === 'function') netSend({ t: 'me', r: riderI, k: SKI ? 1 : 0 }); var bs = el('gear'); if (bs) [].forEach.call(bs.children, function (x, j) { x.className = j === (SKI ? 1 : 0) ? 'on' : ''; }); }
+  function setGear(b) { SKI = !!b; try { localStorage.setItem('nz-powder-ski', SKI ? '1' : '0'); } catch (e) {} gearLook(); wheel(); if (typeof netSend === 'function') netSend({ t: 'me', r: riderI, k: SKI ? 1 : 0 }); var bs = el('gear'); if (bs) [].forEach.call(bs.children, function (x, j) { x.className = j === (SKI ? 1 : 0) ? 'on' : ''; }); }
   // He faces +x (the toe edge); the nose of the board is -z, down the hill.
   var UP = new T.Vector3(0, 1, 0);
   function bone(m, r, geo) { var o = new T.Mesh(geo || limbGeo, m); o.scale.set(r, 1, r); body.add(o); return o; }
@@ -1178,7 +1179,9 @@
   function wake() { if (AC && AC.state !== 'running') { try { var pr = AC.resume(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} } }
   ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (n) { document.addEventListener(n, function () { if (AC) { loud(); wake(); } }, true); });   // iOS stops the sound after a call or a tab switch; any tap brings it back
   document.addEventListener('visibilitychange', function () { if (hush && document.hidden) hush.pause(); });
+  var spokeOnce = false;
   function audio() {
+    if (!spokeOnce) { spokeOnce = true; try { if (window.speechSynthesis && window.SpeechSynthesisUtterance) { var u0 = new SpeechSynthesisUtterance(' '); u0.volume = 0; speechSynthesis.speak(u0); } } catch (e) {} }   // an iPhone lets the page speak later only if it first spoke on a tap
     loud();
     if (AC) { wake(); return; }
     var Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
@@ -1291,7 +1294,7 @@
   var railLock = 0, charge, charging, grab, grabT, grabKind, grindT, grindEntry, gap, camY, camX, fov, shake, doneT, hinted, clock = 0, lastBank = 0;
   var lastNI = -1, laneSeen = {};
   var sp, hd, latA, brk, tuck, landT, crouchS, leanS;                 // speed over the snow, heading off the fall line, side force, brake, tuck
-  var inp = { sx: 0, sy: 0, jump: false, grab: false, boost: false }, keys = {}, pad = { sx: 0, sy: 0, jump: false, grab: false, boost: false }, bot = null;
+  var inp = { sx: 0, sy: 0, jump: false, grab: false, boost: false, gdir: null }, keys = {}, pad = { sx: 0, sy: 0, jump: false, grab: false, boost: false, gdir: null }, bot = null;
   function reset() {
     x = cx(8); s = 8; y = ground(x, s); v = 0; vx = 0; vy = 0; sp = 0; hd = 0; latA = 0; brk = 0; tuck = 0; landT = 0; crouchS = 0.8; leanS = 0; grounded = true; rail = null; steer = 0; yaw = 0; pitch = 0; airT = 0; airH = 0; tumble = 0; safe = 0;
     runN++; sigN = 0; freeB = false; meter = 0.25; santa = 0; score = 0; time = 0; chain = []; chainT = 0; airTricks = []; stale = {}; wipes = 0; bestCombo = 0; giftsGot = 0; tricksDone = 0; rush = 0; sw = false; dance = false; danceT = 0;
@@ -1307,7 +1310,7 @@
   function hud() {
     el('score').textContent = fmt(score); el('time').textContent = mmss(time); el('kmh').textContent = Math.round((grounded || rail ? sp : Math.sqrt(v * v + vx * vx)) * 3.6);
     el('meter').firstChild.style.width = Math.round((santa > 0 ? santa / 9 : meter) * 100) + '%'; el('meter').className = 'meter' + (santa > 0 ? ' on' : '');
-    el('bGrab').textContent = mode === 'race' && (grounded || rail) ? 'Push' : 'Grab';
+    el('bGrab').textContent = mode === 'race' && (grounded || rail) ? 'Push' : 'Grab'; if (el('wheel')) el('wheel').hidden = !(state === 'play' && !grounded && !rail && airT > 0.12 && tumble <= 0 && !rp);
     if (el('again')) el('again').hidden = state !== 'play' || netRace() || SCHOOL; if (el('back')) el('back').hidden = state === 'play'; if (el('exit')) el('exit').hidden = state !== 'play';
     if (el('place')) el('place').textContent = state !== 'play' ? '' : mode === 'air' ? 'Jump ' + Math.min(3, ev.i + 1) + ' of 3' : mode === 'gifts' ? giftsGot + ' presents' : ord(place()) + ' of ' + nRacers() + '';
     el('prog').style.width = clamp(s / FINISH * 100, 0, 100) + '%'; el('bBoost').className = (pad.boost ? 'down ' : '') + (meter > 0.05 || santa > 0 || freeB ? 'ready' : ''); lights();
@@ -1341,14 +1344,23 @@
     tumble = 1.9; safe = 3.2; sp = Math.min(sp, Math.sqrt(v * v + vx * vx)) * 0.25; v *= 0.25; vx *= 0.25;   // a fall costs: about two seconds down, most of the speed, all of the boost, the rush and the signature lights
     hd = 0; brk = 0; yaw = 0; pitch = 0; grab = false; rail = null; charging = false; sw = false; wipes++; meter = 0; rush = 0; sigN = 0; freeB = false; boostNow = false; shake = 0.8; S.crash(); toast(msg || 'Wipeout', '', 'bad');
   }
-  var GRABS = { '': ['Mitten Grab', 250], l: ['Tinsel Grab', 300], r: ['Mistletoe Grab', 300], u: ['Star Topper', 350], d: ['Stocking Stuffer', 350] };
+  // Five air tricks for each gear. Grab alone gives the first; Grab with a direction gives the others (the stick, a slide of the thumb off the Grab button, or keys 1 to 5).
+  var GRABS_B = { '': ['Indy', 250], l: ['Nose Grab', 300], r: ['Tail Grab', 300], u: ['Melon', 350], d: ['Stalefish', 400] };
+  var GRABS_S = { '': ['Safety', 250], l: ['Mute', 300], r: ['Tail Grab', 300], u: ['Spread Eagle', 350], d: ['Daffy', 400] };
+  var GRABS = SKI ? GRABS_S : GRABS_B, lastGrab = '', sameN = 0, nagAt = -99;
+  wheel();
+  function nag() {                                            // the same grab three times running: the game says so, out loud where the browser can speak
+    callout('Do not do the same lame trick every time'); if (muted || clock - nagAt < 12) return; nagAt = clock;
+    try { if (window.speechSynthesis && window.SpeechSynthesisUtterance) { var u = new SpeechSynthesisUtterance("Don't do the same lame trick every time."); u.rate = 1.05; u.pitch = 0.9; u.volume = 1; speechSynthesis.cancel(); speechSynthesis.speak(u); } } catch (e) {}
+  }
+  function wheel() { var w = el('wheel'); if (!w || !GRABS_B) return; var G = SKI ? GRABS_S : GRABS_B; w.innerHTML = '<b>Grab</b> ' + G[''][0] + '<br>\u2191 ' + G.u[0] + ' \u00b7 \u2193 ' + G.d[0] + '<br>\u2190 ' + G.l[0] + ' \u00b7 \u2192 ' + G.r[0]; }
   var UBERS = { '': ['Sleigh Ride', 1600], l: ['Reindeer Games', 1800], r: ['Reindeer Games', 1800], u: ['Chimney Dive', 2000], d: ['Chimney Dive', 2000] };
   var grabAt0 = -9;                                           // when Grab was last pressed in the air: two quick presses make the signature move
   var SIGS = ['Dash Away', 'Tinsel Twister', 'Birch Switch', 'Meltdown'];                  // one per rider: Grab while you hold Boost, in the air
   function endGrab() {
     if (!grab) return; grab = false;
     if (grabKind.charAt(0) === 'G') { if (grabT >= 0.4) addTrick(airTricks, 'G', SIGS[riderI] || SIGS[0], 2600 + grabT * 1800); return; }
-    if (grabT >= 0.25) { var uber = grabKind.charAt(0) === 'U', k = grabKind.slice(1), d = (uber ? UBERS : GRABS)[k]; addTrick(airTricks, grabKind, d[0], d[1] + grabT * (uber ? 1400 : 600)); }
+    if (grabT >= 0.25) { var uber = grabKind.charAt(0) === 'U', k = grabKind.slice(1), d = (uber ? UBERS : SKI ? GRABS_S : GRABS_B)[k]; addTrick(airTricks, grabKind, d[0], d[1] + grabT * (uber ? 1400 : 600)); if (!uber && state === 'play' && !rp) { if (d[0] === lastGrab) sameN++; else { lastGrab = d[0]; sameN = 1; } if (sameN >= 3) { sameN = 0; nag(); } } }
   }
   function rotTricks() {                                      // spins and flips of this air, counted at the end
     var spins = Math.round(Math.abs(yaw) / 180), flips = Math.round(Math.abs(pitch) / 360);
@@ -1409,10 +1421,11 @@
   }
   function addGrind() { if (SCHOOL && grindT > 0.5) schoolSaw([{ key: 'R' }], 0); if (grindT > 0.2) addTrick(chain, 'G' + grindEntry, grindEntry === 2 ? (SKI ? 'Candy Cane Slide' : 'Candy Cane Boardslide') : 'Candy Cane Grind', 100 + grindT * 300); grindT = 0; chainT = CHAIN_T; }
   function readInput() {
-    if (bot) { var b = bot(); inp.sx = b.sx || 0; inp.sy = b.sy || 0; inp.jump = !!b.jump; inp.grab = !!b.grab; inp.boost = !!b.boost; return; }
+    if (bot) { var b = bot(); inp.sx = b.sx || 0; inp.sy = b.sy || 0; inp.jump = !!b.jump; inp.grab = !!b.grab; inp.boost = !!b.boost; inp.gdir = b.gdir == null ? null : b.gdir; return; }
     var L = keys.ArrowLeft || keys.a, Rk = keys.ArrowRight || keys.d, U = keys.ArrowUp || keys.w, D = keys.ArrowDown || keys.s;
     inp.sx = (L ? -1 : 0) + (Rk ? 1 : 0) || pad.sx || tilt.sx; inp.sy = (U ? -1 : 0) + (D ? 1 : 0) || pad.sy;
-    inp.jump = !!keys[' '] || pad.jump; inp.grab = !!(keys.z || keys.j || keys.e) || pad.grab; inp.boost = !!(keys.Shift || keys.x || keys.k) || pad.boost;
+    inp.jump = !!keys[' '] || pad.jump; var nk = keys['1'] ? '' : keys['2'] ? 'u' : keys['3'] ? 'd' : keys['4'] ? 'l' : keys['5'] ? 'r' : null;   // keys 1 to 5: one key for each air trick
+    inp.grab = !!(keys.z || keys.j || keys.e) || pad.grab || nk !== null; inp.gdir = nk !== null ? nk : pad.grab ? pad.gdir : null; inp.boost = !!(keys.Shift || keys.x || keys.k) || pad.boost;
   }
   function play(dt) {
     time += dt; readInput();
@@ -1479,7 +1492,8 @@
         if (yawMom) { yaw += yawMom * dt; yawMom *= Math.pow(0.12, dt); if (Math.abs(yawMom) < 25) yawMom = 0; } if (pitchMom) { pitch += pitchMom * dt; pitchMom *= Math.pow(0.12, dt); if (Math.abs(pitchMom) < 25) pitchMom = 0; }
         if (Math.abs(inp.sx) > 0.2) yaw += inp.sx * (santa > 0 ? 580 : 500) * spinK * dt; else if (!yawMom) { var ty = Math.round(yaw / 180) * 180; yaw += clamp(ty - yaw, -330 * dt, 330 * dt); }
         if (Math.abs(inp.sy) > 0.45) pitch += (inp.sy > 0 ? 1 : -1) * (santa > 0 ? 500 : 440) * spinK * dt; else if (!pitchMom) { var tp = Math.round(pitch / 360) * 360; if (Math.abs(pitch - tp) > 150) tp = pitch > tp ? tp + 360 : tp - 360; pitch += clamp(tp - pitch, -480 * dt, 480 * dt); }
-        if (inp.grab && !grab) { var grabAt = grabAt0; grabAt0 = airT; grab = true; grabT = 0; var k = Math.abs(inp.sy) > 0.5 ? (inp.sy < 0 ? 'u' : 'd') : Math.abs(inp.sx) > 0.5 ? (inp.sx < 0 ? 'l' : 'r') : ''; grabKind = (santa > 0 ? 'U' : 'N') + k; if ((inp.boost || (airT - grabAt < 0.45 && airT > grabAt)) && meter >= 0.25) { meter -= 0.25; grabKind = 'G' + (riderI === 1 ? '' : 'u'); toast(SIGS[riderI] || SIGS[0], 'Signature move', 'gold'); } }
+        if (inp.grab && !grab) { var grabAt = grabAt0; grabAt0 = airT; grab = true; grabT = 0; var k = inp.gdir !== null ? inp.gdir : Math.abs(inp.sy) > 0.5 ? (inp.sy < 0 ? 'u' : 'd') : Math.abs(inp.sx) > 0.5 ? (inp.sx < 0 ? 'l' : 'r') : ''; grabKind = (santa > 0 ? 'U' : 'N') + k; if ((inp.boost || (airT - grabAt < 0.45 && airT > grabAt)) && meter >= 0.25) { meter -= 0.25; grabKind = 'G' + (riderI === 1 ? '' : 'u'); toast(SIGS[riderI] || SIGS[0], 'Signature move', 'gold'); } }
+        if (grab && inp.grab && inp.gdir !== null && grabKind.charAt(0) !== 'G' && grabKind.slice(1) !== inp.gdir) { if (grabT >= 0.25) endGrab(), grab = true; grabKind = grabKind.charAt(0) + inp.gdir; grabT = 0; }   // the thumb slides to another trick in the same air
         if (grab) { if (inp.grab) grabT += dt; else endGrab(); }
         // the count as it happens: each half turn and each full flip shows the moment it is complete
         var nS = Math.floor(Math.abs(yaw) / 180 + 0.12), nF = Math.floor(Math.abs(pitch) / 360 + 0.1); if (nS !== liveS || nF !== liveF) { if (nS > liveS || nF > liveF) { callout((nS ? nS * 180 + (nF ? ' + ' : '') : '') + (nF ? (nF > 1 ? ['', '', 'Double ', 'Triple ', 'Quad '][Math.min(nF, 4)] : '') + (pitch > 0 ? 'Backflip' : 'Frontflip') : '')); S.trick(nS + nF * 2); } liveS = nS; liveF = nF; }
@@ -1657,7 +1671,7 @@
   function statue1(k, pz, ski) {
     var r = RIDERS[k], ix = pz + (ski ? 4 : 0), ski0 = SKI; r.statues = r.statues || []; if (r.statues[ix]) return r.statues[ix].clone(); SKI = !!ski; gearLook();
     var keep = riderI, sv = [grounded, grab, grabKind, charging, tuck, crouchS, leanS, rail, tumble, landT, clock, deckY]; baking = true; if (keep !== k) setRider(k);
-    grounded = pz < 2; grab = pz === 3; grabKind = pz === 3 ? 'Nd' : ''; charging = pz === 1; tuck = 0; rail = null; tumble = 0; landT = 0; leanS = 0;
+    grounded = pz < 2; grab = pz === 3; grabKind = pz === 3 ? 'N' : ''; charging = pz === 1; tuck = 0; rail = null; tumble = 0; landT = 0; leanS = 0;
     for (var q = 0; q < 24; q++) pose(0.05);
     var inner = null; try {
     var g0 = r.mesh.geometry, P = g0.attributes.position, SI = g0.attributes.skinIndex, SW = g0.attributes.skinWeight, out = new Float32Array(P.count * 3), inv = r.mesh.skeleton.boneInverses, mats = r.bones.map(function (b, i) { return new T.Matrix4().multiplyMatrices(b.matrix, inv[i]); });
@@ -1971,10 +1985,13 @@
     head.rotation.set(0, lerp((SKI ? (sw && onSnow ? 1.25 : 0) : 1.15) - twist, clamp(lyaw, -1.45, 1.45), lw), lerp(bend * 0.75, clamp(lpit, -0.45, 0.75), lw));
     if (RD.blob) { blob.position.set(hipX * 0.7, (hipY + 0.14) / 2, 0); blob.scale.set(0.3, (hipY + 0.02) / 2, 0.31); }
     // A grab: the hand must hold the board or the ski. Where the arm is too short, the knees come up and bring it to the hand.
-    var gArm = (k === 'l' || k === 'u') ? -1 : 1, gOn = grab && !grounded && !uber && !sig1 && !(tumble > 0 && playing); gWant.set(0, 0, 0);
+    var split = SKI && grab && !grounded && !uber && !sig1 && (k === 'u' || k === 'd') && !(tumble > 0 && playing); if (split) splitWas = k;
+    splitK += ((split ? 1 : 0) - splitK) * Math.min(1, dt * 11); if (splitK < 0.002) splitK = 0;
+    skiG.forEach(function (g, i) { var sd = i ? 1 : -1; if (splitWas === 'u') { g.position.set(sd * 0.42 * splitK, 0, 0); g.rotation.set(0, -sd * 0.42 * splitK, -sd * 0.32 * splitK); } else { g.position.set(0, 0, -sd * 0.46 * splitK); g.rotation.set(sd * 0.95 * splitK, 0, 0); } });   // Spread Eagle: both skis out to the sides. Daffy: one tip up in front, one tail up behind
+    var gArm = SKI ? (k === 'l' ? -1 : 1) : (k === 'l' || k === 'u') ? -1 : 1, gOn = grab && !grounded && !uber && !sig1 && !split && !(tumble > 0 && playing); gWant.set(0, 0, 0);
     if (gOn) {
-      if (SKI) { if (k === 'l') gT.set(gArm * 0.13, 0.07, -0.5); else if (k === 'r') gT.set(gArm * 0.14, 0.07, 0.36); else if (k === 'u') gT.set(-gArm * 0.13, 0.07, -0.18); else if (k === 'd') gT.set(gArm * 0.2, 0.06, 0.4); else gT.set(gArm * 0.2, 0.06, 0.05); }
-      else if (k === 'l') gT.set(0, 0.1, -0.64); else if (k === 'r') gT.set(0, 0.1, 0.64); else if (k === 'u') gT.set(-0.17, 0.08, -0.05); else if (k === 'd') gT.set(0.17, 0.08, 0.42); else gT.set(0.17, 0.08, 0.05);
+      if (SKI) { if (k === 'l') gT.set(-gArm * 0.13, 0.07, -0.18); else if (k === 'r') gT.set(gArm * 0.14, 0.07, 0.36); else gT.set(gArm * 0.2, 0.06, 0.05); }   // Mute: the hand crosses to the other ski. Tail Grab. Safety: the outside of the ski under the boot
+      else if (k === 'l') gT.set(0, 0.1, -0.64); else if (k === 'r') gT.set(0, 0.1, 0.64); else if (k === 'u') gT.set(-0.17, 0.08, -0.05); else if (k === 'd') gT.set(-0.17, 0.08, 0.3); else gT.set(0.17, 0.08, 0.05);   // Nose, Tail, Melon (front hand, heel edge), Stalefish (back hand, heel edge, behind the back leg), Indy
       gT.applyEuler(deckG.rotation); gT.y += deckY; if (SKI) toB(gT);
       if (!SKI && (k === 'l' || k === 'r')) { torso.rotation.x += GSG * gArm * 0.5; torso.rotation.z += 0.2; } else if (SKI && k === 'r') { torso.rotation.y -= GSG * gArm * 0.95; torso.rotation.z += 0.3; }   // the body turns to a nose or tail hold
       gSh.set(DM.shX, DM.shY, gArm * DM.shW).applyEuler(torso.rotation).add(torso.position);
@@ -1983,7 +2000,7 @@
     gOff.lerp(gWant, Math.min(1, dt * 13)); if (SKI) deckG.position.set(gOff.z, deckY + gOff.y, -gOff.x); else deckG.position.set(gOff.x, deckY + gOff.y, gOff.z);
     legs.forEach(function (L) {
       if (danceOn) L.foot.set(Math.max(0, Math.sin(dB * 0.5) * L.sd) * 0.1, 0.1 + Math.max(0, Math.sin(dB * 0.5 + (L.sd > 0 ? 0 : Math.PI))) * 0.16 * dK, L.sd * (0.15 + Math.max(0, Math.sin(dB * 0.5) * L.sd) * 0.06)); else
-      if (sig1) L.foot.set(0.8, hipY - 0.12 + Math.sin(clock * 9 + L.sd) * 0.05, L.sd * 0.13); else if (uber) L.foot.set(0.12, hipY - 0.5, L.sd * 0.16); else if (SKI) toB(L.foot.set(L.sd * (0.13 + Math.abs(skL) * 0.05), 0.11, -L.sd * skL * 0.1).applyEuler(deckG.rotation)); else L.foot.set(0, 0.11, L.sd * 0.27).applyEuler(deckG.rotation);      // on skis the inside ski leads
+      if (sig1) L.foot.set(0.8, hipY - 0.12 + Math.sin(clock * 9 + L.sd) * 0.05, L.sd * 0.13); else if (uber) L.foot.set(0.12, hipY - 0.5, L.sd * 0.16); else if (SKI && splitK > 0) { var sgq = skiG[L.sd > 0 ? 1 : 0]; toB(L.foot.set(L.sd * 0.13, 0.11, 0).applyEuler(sgq.rotation).add(sgq.position).applyEuler(deckG.rotation)); } else if (SKI) toB(L.foot.set(L.sd * (0.13 + Math.abs(skL) * 0.05), 0.11, -L.sd * skL * 0.1).applyEuler(deckG.rotation)); else L.foot.set(0, 0.11, L.sd * 0.27).applyEuler(deckG.rotation);      // on skis the inside ski leads
       if (!sig1 && !uber && !danceOn) L.foot.add(gOff);
       L.hip.set(hipX, hipY, L.sd * DM.hipW); var e = limb(L.thigh, L.shin, L.hip, L.foot, DM.l1, DM.l2, KNEE, L.k); L.e.copy(e); L.knee.position.copy(L.k); L.boot.position.copy(e); L.boot.position.x += 0.03; L.fur.position.copy(e).lerp(L.k, 0.24);
     });
@@ -1995,6 +2012,7 @@
       else if (uber) A.to.set(0.05, dpy - 0.08, sd * 0.2);
       else if (pushT > 0 && playing) A.to.set(pushSide * 0.75, hipY + DM.shY * 0.75, sd * 0.2);                 // the shove: both hands out to the side he pushes
       else if (state === 'done' && sd < 0) A.to.set(0.2, hipY + 0.92, sd * 0.42 + Math.sin(clock * 8) * 0.16);   // a wave at the finish
+      else if (split) A.to.set(k === 'u' ? 0.05 : sd * 0.22, hipY + DM.shY * (k === 'u' ? 1.25 : 0.95), sd * (DM.shW + (k === 'u' ? 0.5 : 0.34)));   // arms wide and high in a Spread Eagle, out to the sides in a Daffy
       else if (gOn && sd === gArm) { A.to.copy(gT).add(gOff); A.now.lerp(A.to, Math.min(1, dt * 9)); }                 // the grabbing hand goes to its hold
       else if (grab && !grounded) A.to.set(0.12, hipY + 0.2, sd * 0.3);                                 // the free arm stays low and loose
       else if (tuck > 0.3 && grounded) A.to.set(SKI ? 0.34 : -0.16, hipY + (SKI ? 0.12 : 0.04), sd * 0.1);                          // a tuck: hands behind the back
@@ -2173,9 +2191,15 @@
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { b.addEventListener(n, function () { pad[name] = false; b.classList.remove('down'); }); });
   }
   button('bJump', 'jump'); button('bGrab', 'grab'); button('bBoost', 'boost');
+  (function () {                                              // a slide of the thumb off the Grab button picks one of the four other tricks
+    var b = el('bGrab'), x0 = 0, y0 = 0;
+    b.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; pad.gdir = null; });
+    b.addEventListener('pointermove', function (e) { if (!pad.grab) return; var dx = e.clientX - x0, dy = e.clientY - y0; if (Math.abs(dx) < 26 && Math.abs(dy) < 26) return; pad.gdir = Math.abs(dy) > Math.abs(dx) ? (dy < 0 ? 'u' : 'd') : (dx < 0 ? 'l' : 'r'); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { b.addEventListener(n, function () { pad.gdir = null; }); });
+  })();
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   el('keys').innerHTML = coarse
-    ? '<b>Left thumb</b><span>Carve. Up to tuck, down to brake. In the air: spin and flip</span><b>Tilt</b><span>Or lean the phone to steer and spin</span><b>Jump</b><span>Hold to wind up. Let go right at the lip of a kicker for a perfect launch. Hold the stick to a side as you wind up and you spin faster</span><b>Grab</b><span>Hold in the air. Push the stick for other grabs</span><b>Push</b><span>On the snow the Grab button shoves a rival beside you</span><b>Boost</b><span>Spend the bar. Tricks fill it</span><b>Signature</b><span>In the air, tap Grab twice fast and hold. Costs a quarter of the bar</span><b>Chain</b><span>Land the next trick before the gold bar empties. A fall loses it all</span><b>Rails</b><span>Land on a candy cane to grind</span>'
+    ? '<b>Left thumb</b><span>Carve. Up to tuck, down to brake. In the air: spin and flip</span><b>Tilt</b><span>Or lean the phone to steer and spin</span><b>Jump</b><span>Hold to wind up. Let go right at the lip of a kicker for a perfect launch. Hold the stick to a side as you wind up and you spin faster</span><b>Grab</b><span>Hold in the air. Slide your thumb off the button, up, down, left or right, for the four other tricks</span><b>Push</b><span>On the snow the Grab button shoves a rival beside you</span><b>Boost</b><span>Spend the bar. Tricks fill it</span><b>Signature</b><span>In the air, tap Grab twice fast and hold. Costs a quarter of the bar</span><b>Chain</b><span>Land the next trick before the gold bar empties. A fall loses it all</span><b>Rails</b><span>Land on a candy cane to grind</span>'
     : '<b>Arrows</b><span>Carve. Up to tuck, down to brake. In the air: spin and flip</span><b>Space</b><span>Hold to wind up. Let go right at the lip of a kicker for a perfect launch. Hold an arrow as you wind up and you spin faster</span><b>Z</b><span>In the air: grab. On the snow: push a rival beside you</span><b>Shift</b><span>Boost. Tricks fill the bar</span><b>Z, Z</b><span>In the air, tap twice fast and hold: the signature move. Costs a quarter of the bar</span><b>Chain</b><span>Land the next trick before the gold bar empties. A fall loses it all</span><b>Rails</b><span>Land on a candy cane to grind</span>';
 
   // Tilt steering: lean the phone left and right. The stick still works and wins while it is held.
