@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 61;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 62;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -168,7 +168,7 @@
   // Like the mountain, this is fixed when the world is built, so a change to or from Big Air loads the page again.
   var EV0 = (/[?&]ev=(race|air|gifts)/.exec(location.search) || [])[1] || ''; if (!EV0) try { EV0 = localStorage.getItem('nz-powder-mode') || ''; } catch (e) {}
   var AIRW = EV0 === 'air';
-  var LEN = 3040, FINISH = 2900, STEP = 2, N = LEN / STEP + 1, PAR = CANYON ? 102 : MT ? 118 : 125;
+  var LEN = 3040, FINISH = 2900, STEP = 2, N = LEN / STEP + 1, PAR = [130, 135, 128, 128][MT0];
   // [from, slope]: how steep the hill is from this point on (drop per metre).
   // Each place has its own run: how steep it is and where it drops, how wide, how it bends, where the sections start, the side routes, the pipe and the three big jumps.
   function sn(a) { return Math.sin(a); }
@@ -177,30 +177,34 @@
     slopes: [[0, 0.34], [150, 0.41], [396, 0.71], [520, 0.35], [800, 0.69], [900, 0.37], [1296, 0.76], [1410, 0.35], [1800, 0.69], [1900, 0.39], [2296, 0.78], [2420, 0.33]],
     widths: [[0, 15], [150, 17], [520, 24], [800, 16], [900, 10], [1290, 20], [1410, 22], [1800, 16], [1900, 19], [2420, 21], [2850, 26]],
     cx: function (s) { return 20 * sn(s / 235) + 9 * sn(s / 97 + 1.3); }, extra: function (s) { return wig(s, 900, 1290, 9, 62); },
-    secs: [[0, 'Mont Fort'], [520, 'La Chaux Park'], [900, 'Tortin Couloir'], [1410, 'Bruson Glades'], [1900, 'Verbier Pipe'], [2420, 'Medran']],
+    hd: [[0, 0], [90, 0], [160, -26], [270, -26], [345, 0], [530, 0], [610, 28], [720, 28], [785, 0], [890, 0], [960, -20], [1180, -20], [1250, 0], [1420, 0], [1500, 32], [1590, 32], [1680, -30], [1740, -30], [1785, 0], [2430, 0], [2500, -32], [2570, -32], [2650, 26], [2700, 26], [2760, 0]], walls: [[905, 1280]],   // Mont Fort: left of the lift, then over to the right of the face; the Tortin couloir between rock walls
+    secs: [[0, 'Mont Fort'], [520, 'Col des Gentianes'], [900, 'Tortin Couloir'], [1410, 'Bruson Glades'], [1900, 'Verbier Pipe'], [2420, 'Medran']],
     lanes: [{ name: 'Frost Chute', tip: 'Fast and clean', s0: 905, s1: 1262, D: 32, w: 7 }, { name: 'Icefall', tip: 'One long rail', s0: 925, s1: 1250, D: -31, w: 6 }, { name: 'Sleigh Road', tip: 'Rails all the way', s0: 1425, s1: 1775, D: -44, w: 7 }, { name: 'Bobsled Run', tip: 'Round the pipe. Flat out', s0: 1915, s1: 2262, D: 40, w: 6.5 }],
     pipe: [1950, 2240], bigs: [[396, 16, 3.4, 'First Light'], [1296, 18, 4.2, 'Reindeer Leap'], [2296, 20, 5, 'North Pole Drop']]
   }, {                                                         // Aspen: wide and open. A bowl, the pipe early, a banked gulch, a line of three table jumps, glades, the town.
-    slopes: [[0, 0.46], [330, 0.74], [450, 0.40], [820, 0.50], [1240, 0.38], [1400, 0.62], [1450, 0.42], [1560, 0.64], [1610, 0.42], [1740, 0.80], [1850, 0.40], [2300, 0.76], [2420, 0.33]],
-    widths: [[0, 27], [330, 24], [450, 19], [820, 12], [1240, 23], [1850, 27], [2300, 20], [2420, 21], [2850, 26]],
+    slopes: [[0, 0.46], [330, 0.74], [450, 0.40], [820, 0.50], [1130, 0.26], [1240, 0.22], [1340, 0.40], [1400, 0.62], [1450, 0.42], [1560, 0.64], [1610, 0.42], [1740, 0.80], [1850, 0.40], [2300, 0.76], [2420, 0.33]],
+    widths: [[0, 27], [330, 24], [450, 19], [820, 12], [1240, 10], [1340, 23], [1850, 27], [2300, 20], [2420, 21], [2850, 26]],
     cx: function (s) { return -(30 * sn(s / 340 + 0.7) + 6 * sn(s / 120 + 2.1)); }, extra: function (s) { return wig(s, 820, 1240, 12, 70); },
-    secs: [[0, 'Highland Bowl'], [450, 'Buttermilk Pipe'], [820, 'Spar Gulch'], [1300, 'Jump Line'], [1850, 'Aspen Glades'], [2400, 'Aspen Town']],
+    hd: [[0, 0], [60, 20], [200, 20], [290, 0], [800, 0], [860, -18], [1190, -18], [1235, 8], [1295, -46], [1330, -46], [1378, 0], [1850, 0], [1900, 24], [2040, 24], [2120, -24], [2230, -24], [2275, 0], [2420, 0], [2470, 30], [2560, 30], [2640, -28], [2720, -28], [2770, 0]], walls: [],   // Spar Gulch runs out flat into Kleenex Corner, a sharp left on a narrow track, then Little Nell into town
+    secs: [[0, 'Copper Bowl'], [450, 'The Pipe'], [820, 'Spar Gulch'], [1235, 'Kleenex Corner'], [1345, "Ruthie's Run"], [1850, 'Aspen Glades'], [2400, 'Little Nell']],
     lanes: [{ name: 'Gulch Bypass', tip: 'One long rail round the gulch', s0: 830, s1: 1230, D: 30, w: 7 }, { name: 'Glade Road', tip: 'Rails all the way', s0: 1870, s1: 2260, D: -46, w: 7 }],
     pipe: [470, 770], bigs: [[330, 16, 3.6, 'Bowl Drop'], [1740, 19, 4.6, 'Table Three'], [2300, 20, 5, 'Silver Queen']]
   }, {                                                         // Snowbird: steep and narrow. A headwall, a mogul field, a chute with two cliff bands, a basin, a gulch. No pipe.
-    slopes: [[0, 0.52], [200, 0.62], [380, 0.95], [480, 0.60], [900, 0.58], [1000, 1.0], [1040, 0.56], [1160, 1.0], [1200, 0.56], [1350, 0.92], [1450, 0.50], [1950, 0.92], [2060, 0.60], [2450, 0.38]],
-    widths: [[0, 13], [380, 15], [480, 14], [900, 8.5], [1350, 13], [1450, 18], [1950, 12], [2060, 9], [2450, 16], [2850, 24]],
-    cx: function (s) { return 15 * sn(s / 150 + 2) + 6 * sn(s / 68 + 0.4); }, extra: function (s) { return wig(s, 2060, 2450, 7, 65); },
-    secs: [[0, 'Hidden Peak'], [380, 'The Cirque'], [900, 'Great Scott'], [1450, 'Mineral Basin'], [1950, 'Peruvian Gulch'], [2450, 'Snowbird Center']],
+    slopes: [[0, 0.46], [120, 0.30], [340, 0.62], [380, 0.95], [480, 0.60], [900, 0.58], [1000, 1.0], [1040, 0.56], [1160, 1.0], [1200, 0.56], [1350, 0.92], [1450, 0.50], [1950, 0.92], [2050, 0.44], [2450, 0.38]],
+    widths: [[0, 13], [120, 10], [350, 15], [480, 14], [900, 8.5], [1350, 13], [1450, 18], [1950, 12], [2060, 10], [2450, 16], [2850, 24]],
+    cx: function (s) { return 15 * sn(s / 150 + 2) + 6 * sn(s / 68 + 0.4); }, extra: function () { return 0; },
+    hd: [[0, 0], [80, 0], [140, 46], [290, 46], [350, 0], [520, 0], [600, -22], [700, -22], [790, 18], [850, 18], [900, 0], [960, -15], [1100, -15], [1160, 12], [1290, 12], [1320, 0], [2070, 0], [2130, 40], [2165, 40], [2245, -40], [2280, -40], [2360, 40], [2390, 40], [2445, 0], [2700, 0], [2740, -20], [2770, 0]], walls: [[100, 2840]],   // the traverse along the Cirque, the drop into Great Scott, the switchbacks of Chip's Run
+    secs: [[0, 'Hidden Peak'], [120, 'Cirque Traverse'], [480, 'Upper Cirque'], [900, 'Great Scott'], [1450, 'Peruvian Gulch'], [2060, "Chip's Run"], [2450, 'Snowbird Center']],
     lanes: [{ name: 'Tram Line', tip: 'A rail under the tram', s0: 1470, s1: 1900, D: -30, w: 6 }],
     pipe: null, bigs: [[380, 16, 3.6, 'Cirque Drop'], [1350, 18, 4.4, 'Great Scott'], [1950, 20, 5, 'Peruvian Leap']]
   }, {                                                         // Sapporo: birch glades first, one huge ski jump, the snow festival, the pipe late, powder pillows, the park in town.
-    slopes: [[0, 0.38], [330, 0.42], [720, 0.84], [860, 0.36], [1100, 0.42], [1540, 0.74], [1650, 0.40], [2050, 0.48], [2440, 0.80], [2560, 0.33]],
-    widths: [[0, 16], [330, 24], [720, 18], [860, 20], [1100, 22], [1540, 17], [1650, 19], [2050, 21], [2440, 20], [2560, 22], [2850, 26]],
+    slopes: [[0, 0.38], [330, 0.42], [720, 0.86], [900, 0.36], [1100, 0.42], [1540, 0.74], [1650, 0.40], [2050, 0.46], [2440, 0.80], [2560, 0.33]],
+    widths: [[0, 16], [330, 24], [720, 15], [900, 20], [1100, 22], [1540, 17], [1650, 19], [2050, 21], [2440, 20], [2560, 22], [2850, 26]],
     cx: function (s) { return 18 * sn(s / 200 + 3) + 8 * sn(s / 83 + 1); }, extra: function () { return 0; },
-    secs: [[0, 'Mount Moiwa'], [330, 'Birch Glades'], [720, 'Okurayama'], [1100, 'Snow Festival'], [1620, 'Teine Pipe'], [2050, 'Powder Pillows'], [2540, 'Odori Park']],
-    lanes: [{ name: 'Birch Line', tip: 'Rails through the birches', s0: 345, s1: 700, D: -40, w: 7 }, { name: 'Lantern Road', tip: 'Round the pillows. Flat out', s0: 2060, s1: 2420, D: 38, w: 6.5 }],
-    pipe: [1650, 1950], bigs: [[720, 20, 5.4, 'Okurayama'], [1540, 18, 4.2, 'Clock Tower Drop'], [2440, 20, 5, 'Fuji View']]
+    hd: [[0, 0], [100, 0], [170, 24], [260, 24], [330, 0], [340, 0], [420, -25], [520, -25], [600, 20], [660, 20], [700, 0], [850, 0], [910, -28], [1000, -28], [1070, 0], [1110, 0], [1150, 22], [1190, -22], [1250, 22], [1310, -22], [1370, 22], [1430, -22], [1480, 0], [2040, 0], [2110, -30], [2200, -30], [2290, 28], [2370, 28], [2425, 0], [2560, 0], [2620, 25], [2680, 25], [2740, 0]], walls: [[735, 900]],   // Sapporo Teine: the summit, the Nature Zone trees, the North Wall, the 1972 giant slalom hill, the long Rainbow Course, Olympia
+    secs: [[0, 'Teine Summit'], [330, 'Nature Zone'], [720, 'North Wall'], [1100, 'Olympic Giant Slalom'], [1620, 'Teine Pipe'], [2050, 'Rainbow Course'], [2540, 'Olympia']],
+    lanes: [{ name: 'Birch Line', tip: 'Rails through the Nature Zone', s0: 345, s1: 700, D: -40, w: 7 }, { name: 'Lantern Road', tip: 'Round the pillows. Flat out', s0: 2060, s1: 2420, D: 38, w: 6.5 }],
+    pipe: [1650, 1950], bigs: [[720, 20, 5.4, 'North Wall'], [1540, 18, 4.2, 'Olympic Drop'], [2440, 20, 5, 'Fuji View']]
   }][REG];
   var SLOPES = CO.slopes.concat([[2780, 0.15], [2900, -0.02], [2960, -0.12]]), WIDTHS = CO.widths, SECTIONS = CO.secs;
   function stepAt(list, s) { var v = list[0][1]; for (var i = 0; i < list.length; i++) if (s >= list[i][0]) v = list[i][1]; return v; }
@@ -217,8 +221,13 @@
     for (i = 0; i < N; i++) {
       var s = i * STEP; Hs[i] = h; h -= Sl[i] * STEP;
       var amp = smooth((s - 120) / 200) * (1 - smooth((s - 2700) / 150));
-      Cx[i] = amp * CO.cx(s) + CO.extra(s);
+      Cx[i] = (AIRW ? 1 : 0.4) * amp * CO.cx(s) + (AIRW ? 0 : CO.extra(s));
     }
+  })();
+  if (!AIRW) (function () {                                   // bends: each place gives the heading of its run in degrees (0 is straight down, + is to the right) at points along it
+    var H = new Float32Array(N), i, j, k = 0, hd = CO.hd, acc = 0;
+    for (i = 0; i < N; i++) { var q = i * STEP; while (k < hd.length - 2 && q > hd[k + 1][0]) k++; H[i] = q <= hd[0][0] ? hd[0][1] : q >= hd[hd.length - 1][0] ? hd[hd.length - 1][1] : lerp(hd[k][1], hd[k + 1][1], clamp((q - hd[k][0]) / (hd[k + 1][0] - hd[k][0]), 0, 1)); }
+    for (i = 0; i < N; i++) { var a = 0, n = 0; for (j = -8; j <= 8; j++) { a += H[clamp(i + j, 0, N - 1)]; n++; } Cx[i] += acc; acc += Math.tan(a / n * Math.PI / 180) * STEP; }
   })();
   function samp(arr, s) { var f = clamp(s / STEP, 0, N - 1.001), i = f | 0; return arr[i] + (arr[i + 1] - arr[i]) * (f - i); }
   function cx(s) { return samp(Cx, s); }
@@ -263,12 +272,12 @@
       solid('rock', 190, -4, 1.2); solid('snowman', 255, -8, 1); solid('snowman', 255, 8, 1); needle(200, 21); arc(330, 0, 6);
       // Spar Gulch: narrow, banked, fast. Presents on the racing line, a rock at each apex.
       for (q = 860; q < 1220; q += 35) { sd = Math.round((q - 820) / 70) % 2 ? 1 : -1; gifts.push({ s: q, off: sd * 4, up: 1.1, hit: false }); }
-      kicker(1000, 0, 8, 8, 1.6); kicker(1150, 0, 8, 8, 1.7); arc(1000, 0, 3); arc(1150, 0, 3); solid('rock', 930, 8, 1.2); solid('rock', 1070, -8, 1.2); solid('ice', 1195, 7.5, 1.2); pad(1262, -15);
+      kicker(1000, 0, 8, 8, 1.6); kicker(1150, 0, 8, 8, 1.7); arc(1000, 0, 3); arc(1150, 0, 3); solid('rock', 930, 8, 1.2); solid('rock', 1070, -8, 1.2); solid('ice', 1195, 7.5, 1.2); pad(1215, 0);
       lg(0, 880, 960, 11); lk(0, 972, 7, 8, 1.8); lr(0, 985, 1100, 2.4); lg(0, 1115, 1190, 11);
       // The Jump Line: three tables, each bigger than the last, rails down both sides between them.
       kicker(1400, 0, 60, 14, 3.0, 'Table One'); kicker(1560, 0, 60, 15, 3.5, 'Table Two'); arc(1400, 0, 5); arc(1560, 0, 5); arc(1740, 0, 8, 0.85);
-      rail(1310, 1378, -15, -15, 1.6); rail(1310, 1378, 15, 15, 1.6); rail(1470, 1538, -14, -10, 2); rail(1470, 1538, 14, 10, 2); rail(1640, 1712, -13, -13, 2); rail(1640, 1712, 13, 13, 2);
-      giftLine(1315, 6, -15, 10, 2.8); giftLine(1315, 6, 15, 10, 2.8); giftLine(1645, 6, -13, 10, 3.1); giftLine(1645, 6, 13, 10, 3.1);
+      rail(1470, 1538, -14, -10, 2); rail(1470, 1538, 14, 10, 2); rail(1640, 1712, -13, -13, 2); rail(1640, 1712, 13, 13, 2);
+      giftLine(1250, 8, 0, 11, 1.1); giftLine(1645, 6, -13, 10, 3.1); giftLine(1645, 6, 13, 10, 3.1);
       // Aspen Glades: tree islands, a high rail through the middle.
       grove([[1900, 1990, -10, 5], [1930, 2030, 9, 5], [2050, 2140, 0, 6], [2090, 2180, -17, 4], [2160, 2250, 14, 5]]);
       kicker(1895, 0, 6, 8, 1.9); rail(1905, 1990, 0, 0, 2.6); rail(2050, 2140, 0, 0, 3.2); giftLine(1909, 8, 0, 10, 4.1); giftLine(2054, 9, 0, 10, 4.6);
@@ -283,7 +292,7 @@
       return;
     }
     if (REG === 2) {
-      // Hidden Peak: steep from the first metre. Rocks and ice to weave through.
+      // Hidden Peak, then the traverse along the top of the Cirque: narrow, across the hill, rocks to weave through.
       slalom(110, 350, 40, 3.5, 6, ['rock', 'ice']); kicker(250, 0, 8, 8, 1.5); arc(250, 0, 3); arc(380, 0, 6);
       // The Cirque: a field of moguls under the headwall.
       for (q = 500; q < 850; q += 24) rollers.push({ s0: q, len: 15, h: 1.0 });
@@ -291,14 +300,13 @@
       // Great Scott: a chute 17 m wide with two cliff bands. No ramps: the hill throws you.
       for (q = 925; q < 1330; q += 45) { sd = Math.round(q / 45) % 2 ? 1 : -1; solid('rock', q, sd * 5.4, 1.1); }
       giftLine(1008, 5, 0, 8, 2.4); giftLine(1168, 5, 0, 8, 2.4); giftLine(1060, 8, function (i) { return Math.sin(i) * 3; }, 11, 1.1); pad(1300, 0); arc(1350, 0, 7, 0.9);
-      // Mineral Basin: the one wide place. Ramps side by side, a high rail, the tram overhead.
+      // Peruvian Gulch: the one wide place. Ramps side by side, a high rail, the tram overhead.
       kicker(1540, -9, 8, 9, 2.1); kicker(1540, 9, 8, 9, 2.1); arc(1540, -9, 3); arc(1540, 9, 3); rail(1580, 1660, 0, 0, 2.6); giftLine(1584, 8, 0, 10, 3.9);
       kicker(1700, 0, 10, 10, 2.4); arc(1700, 0, 4); rail(1740, 1800, -10, -10, 1.6); rail(1740, 1800, 10, 10, 1.6); kicker(1860, -8, 8, 9, 2); kicker(1860, 8, 8, 9, 2);
       solid('snowman', 1620, -12, 1); solid('ice', 1822, 0, 1.2); kicker(1474, 14.5, 4, 7, 2.2); rail(1480, 1590, 14.5, 14.5, 4, true); pad(1606, 14.5);
       lg(0, 1520, 1600, 11); lk(0, 1612, 6, 8, 1.8); lr(0, 1625, 1740, 2.4); lg(0, 1755, 1850, 11);
       arc(1950, 0, 9, 0.7);
-      // Peruvian Gulch: narrow again, bend after bend, ice at each apex.
-      kicker(2150, 0, 7, 8, 1.6); kicker(2300, 0, 7, 8, 1.8); arc(2150, 0, 3); arc(2300, 0, 3);
+      // Chip's Run: switchbacks. No ramps here: hold the line.
       for (q = 2095; q < 2420; q += 42) { sd = Math.round(q / 42) % 2 ? 1 : -1; solid('ice', q, sd * 5.6, 1.1); gifts.push({ s: q + 6, off: -sd * 3, up: 1.1, hit: false }); } pad(2425, 0);
       // Snowbird Center.
       kicker(2560, 0, 8, 9, 2.2); rail(2600, 2690, 0, 0, 2.6); rail(2610, 2680, -9, -9, 1.6); rail(2610, 2680, 9, 9, 1.6); kicker(2800, 0, 60, 12, 2.6, 'Last Call'); arc(2800, 0, 5, 0.85); giftLine(2604, 9, 0, 10, 4);
@@ -314,8 +322,8 @@
       arc(720, 0, 9, 0.75);
       // Under Okurayama: the long landing, rails that fan in, one ramp.
       rail(900, 980, -10, -6, 1.8); rail(900, 980, 10, 6, 1.8); giftLine(904, 8, function (i) { return -10 + i * 0.5; }, 10, 3.2); giftLine(904, 8, function (i) { return 10 - i * 0.5; }, 10, 3.2); kicker(1040, 0, 10, 9, 2.1); arc(1040, 0, 4); pad(1012, 15);
-      // Snow Festival: ice sculptures to weave through, ramps side by side, rails.
-      slalom(1130, 1500, 38, 5, 9, ['ice', 'ice']);
+      // The giant slalom hill of the 1972 Games: bend after bend, with snow statues from the festival beside it.
+      slalom(1130, 1500, 38, 7.5, 11, ['ice', 'ice']);
       kicker(1200, -13, 8, 8, 1.8); kicker(1200, 13, 8, 8, 1.8); rail(1240, 1320, 0, 0, 2.2); giftLine(1244, 8, 0, 10, 3.6); kicker(1380, 0, 9, 9, 2.1); rail(1420, 1490, -12, -12, 1.6); rail(1420, 1490, 12, 12, 1.6);
       solid('snowman', 1340, -15, 1); solid('snowman', 1340, 15, 1); solid('gifts', 1462, 0, 1.3); kicker(1104, -19, 4, 7, 2.2); rail(1110, 1230, -19, -19, 4, true); pad(1248, -19);
       arc(1540, 0, 7, 0.9);
@@ -1408,18 +1416,18 @@
     tt.visible = hh.visible = true; hh.position.set(0.03, 0.72, 0); hh.rotation.y = 0.9; h.add(tt); h.add(hh); f.add(h); return g;
   }
   // Ember Canyon: red rock walls on both sides of the piste. Where a side route leaves, the wall steps out behind it.
-  if (CANYON && !AIRW) (function () {
+  if (!AIRW) CO.walls.forEach(function (rg) {                // rock walls on both sides of a chute. Where a side route leaves, the wall steps out behind it.
     [-1, 1].forEach(function (sd) {
       var P = [], I = [], n = 0, q, rnd = (function () { var t = sd > 0 ? 7 : 91; return function () { t = (t * 16807) % 2147483647; return t / 2147483647; }; })();
-      for (q = 100; q <= 2840; q += 7) {
-        var off = samp(Wd, q) + 7; LANES.forEach(function (L, i) { if (L.D * sd > 0 && q > L.s0 - 30 && q < L.s1 + 30) off = Math.max(off, Math.abs(LO(i, q)) + L.w + 7); });
-        var wx = cx(q) + sd * (off + rnd() * 2.5), gy = ground(wx, q), h = (13 + rnd() * 10) * smooth((q - 100) / 60) * smooth((2840 - q) / 60), lean = sd * (2 + rnd() * 5);
+      for (q = rg[0]; q <= rg[1]; q += 7) {
+        var off = samp(Wd, q) + (CANYON ? 7 : 4.5); LANES.forEach(function (L, i) { if (L.D * sd > 0 && q > L.s0 - 30 && q < L.s1 + 30) off = Math.max(off, Math.abs(LO(i, q)) + L.w + 7); });
+        var wx = cx(q) + sd * (off + rnd() * 2.5), gy = ground(wx, q), h = (13 + rnd() * 10) * smooth((q - rg[0]) / 60) * smooth((rg[1] - q) / 60), lean = sd * (2 + rnd() * 5);
         P.push(wx, gy - 3, -q, wx + lean, gy + h, -q + rnd() * 3); if (n) { var b = n * 2; I.push(b - 2, b - 1, b, b - 1, b + 1, b); } n++;
       }
       var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g = g.toNonIndexed(); g.computeVertexNormals();
-      var m = new T.Mesh(g, new T.MeshLambertMaterial({ color: 0x9a949c, side: T.DoubleSide, flatShading: true })); m.frustumCulled = false; scene.add(m);
+      var m = new T.Mesh(g, new T.MeshLambertMaterial({ color: CANYON ? 0x9a949c : MT ? 0x8f949c : 0x4a5468, side: T.DoubleSide, flatShading: true })); m.frustumCulled = false; scene.add(m);
     });
-  })();
+  });
   var RIV = [{ n: 'Krampus', T: 80, A: 5, L: 150, ph: 0.6, o: -3.5, mean: 0.9 }, { n: 'Frostwick', T: 86, A: 6, L: 120, ph: 2.1, o: 3.5, mean: 0.5 }, { n: 'Pip the penguin', T: 92, A: 4, L: 95, ph: 4, o: 7, mean: 0.3 }];
   (function () { var T0 = 0, q; for (q = 8; q < FINISH; q += 2) T0 += 2 / Math.max(8, samp(Vn, q)); RIV.forEach(function (r, i) { r.pace = 91.83 / r.T;                                     // 91.83: the plain ride time of the night mountain, so rivals are as much faster by day as the hill is
     r.g = casts(rivalFig(i)); r.g.visible = false; scene.add(r.g); }); })();
@@ -2058,7 +2066,7 @@
     info: function () { return { lane: lastNI, pen: egg.pen ? egg.pen.s : 0, got: Object.keys(egg.got).join(','), x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
     glance: function () { glance = 1.6; }, close: function (dx, dy, dz, fov) { camera.position.set(x + dx, y + dy, -s + dz); camera.lookAt(x, y + 1.15, -s); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } draw(); },
     rider: function (i) { setRider(i); }, tap: function () { ev.idle = 1; airNext(); }, net: function () { return net && { open: net.open, you: net.you, host: net.host, phase: net.phase, list: net.list, racing: net.racing, res: net.res, hold: netHold }; }, join: netJoin, go: go, filmFile: function () { return filmFile; }, film: function () { return [film ? film.cv.toDataURL('image/jpeg', 0.8) : '', filmFile ? filmFile.size : 0, filmFile ? filmFile.type : '']; }, rivXY: function () { return RIV.map(function (r) { return [r.x, r.s, r.down, r.tk || 0, r.tt || 0]; }); }, weather: function (i) { setWx(i); }, ghost: function () { return ghost ? [ghost.t, ghost.p.length / 3, ghostFig.visible] : null; }, mode: function (m) { setMode(m); }, riv: function () { return RIV.map(function (r) { return [r.n, Math.round(r.s), +r.v.toFixed(1), r.done ? +r.done.toFixed(1) : 0]; }); }, ev: function () { return ev; }, clips: function () { return clips.map(function (c) { return [c.f.length, Math.round(c.val), c.cap]; }); }, rp: function () { return rp ? [rp.i, rp.k, rp.n] : null; }, view: function (i) { setView(i); },
-    bot: function (f) { bot = f; }, renderInfo: function () { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }, tilt: tilt, course: { cx: cx, ground: ground, base: base, pads: pads, rollers: rollers, railY: railY, MF: MF, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, eggs: { gold: [GS, GX], yeti: [YS, YX] }, lanes: LANES, LO: LO, edge: edge, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
+    bot: function (f) { bot = f; }, renderInfo: function () { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }, tilt: tilt, course: { secs: SECTIONS, walls: CO.walls, pipe: PIPE, cx: cx, ground: ground, base: base, pads: pads, rollers: rollers, railY: railY, MF: MF, rails: rails, kickers: kickers, solids: solids, gifts: gifts, gaps: gaps, vn: function (q) { return samp(Vn, q); }, eggs: { gold: [GS, GX], yeti: [YS, YX] }, lanes: LANES, LO: LO, edge: edge, width: function (q) { return samp(Wd, q); }, railX: railX, FINISH: FINISH },
     goto: function (q, vel) { if (vel) { v = vel; sp = vel; } hd = 0; s = q; x = cx(q); y = ground(x, q); vx = (cx(q + 1) - cx(q - 1)) / 2 * v; vy = (ground(x, q + 0.5) - ground(x, q - 0.5)) * v; grounded = true; rail = null; camY = y; camX = x; trkClear(); }
   };
 })();
