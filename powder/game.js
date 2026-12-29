@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 71;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 72;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION + ' \u00b7 Music: Neon Sign Circuit by MintoDog (CC0)';
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -179,7 +179,7 @@
   var MEDALS = {}; try { MEDALS = JSON.parse(localStorage.getItem('nz-powder-medals') || '{}') || {}; } catch (e) { MEDALS = {}; }
   var MEDN = ['', 'Bronze', 'Silver', 'Gold'], baking = false;
   function golds() { var n = 0; Object.keys(MEDALS).forEach(function (k) { if (MEDALS[k] >= 3) n++; }); return n; }
-  function unlocked() { var g = golds(); return g >= 3 ? 4 : 3; }                                  // Krampus is open to all (his model came 29 Dec 2026); Frostwick at three golds
+  function unlocked() { var g = golds(); return 4; }                                  // Krampus is open to all (his model came 29 Dec 2026); Frostwick at three golds
   // Big Air has its own bare hill: the three big kickers and nothing else. No rocks, trees, rails, rollers or small ramps.
   // Like the mountain, this is fixed when the world is built, so a change to or from Big Air loads the page again.
   var EV0 = (/[?&]ev=(race|air|gifts)/.exec(location.search) || [])[1] || ''; if (!EV0) try { EV0 = localStorage.getItem('nz-powder-mode') || ''; } catch (e) {}
@@ -1039,7 +1039,7 @@
     { n: 'Santa', model: { file: 'santa', B: [[-0.0307, 0.6861, -0.0], [-0.0307, 1.2598, -0.0], [-0.0307, 0.6861, -0.1093], [-0.0307, 0.4061, -0.1093], [-0.0307, 0.1534, -0.1093], [-0.0307, 0.6861, 0.1093], [-0.0307, 0.4061, 0.1093], [-0.0307, 0.1534, 0.1093], [-0.0307, 1.1983, -0.28], [-0.0307, 1.1983, -0.3893], [-0.0307, 1.1983, -0.6147], [-0.0307, 1.1983, 0.28], [-0.0307, 1.1983, 0.3893], [-0.0307, 1.1983, 0.6147], [-0.0307, 0.9661, -0.0], [-0.0307, 0.6861, -0.0], [-0.0307, 1.1983, -0.7649], [-0.0307, 1.1983, 0.7649]] }, t: tS, h: hS, k: 1.15, leg: Q.red, lr: 1, boot: Q.dark, fur: Q.white, arm: Q.red, ar: 1, cuff: Q.white, hand: Q.dark, shW: 0.21 },
     { n: 'Holly', model: { file: 'holly', k: 1.05, B: [[0.0269, 0.9608, -0.0], [0.0269, 1.3639, -0.0], [0.0269, 0.9608, -0.0974], [0.0269, 0.5375, -0.0974], [0.0269, 0.1008, -0.0974], [0.0269, 0.9608, 0.0974], [0.0269, 0.5375, 0.0974], [0.0269, 0.1008, 0.0974], [0.0269, 1.3236, -0.1512], [0.0269, 1.3236, -0.3762], [0.0269, 1.3236, -0.6383], [0.0269, 1.3236, 0.1512], [0.0269, 1.3236, 0.3762], [0.0269, 1.3236, 0.6383], [0.0269, 1.1556, -0.0], [0.0269, 0.9608, -0.0], [0.0269, 1.3236, -0.7323], [0.0269, 1.3236, 0.7323]] }, t: tE, h: hE, k: 1.1, leg: Q.skin, leg2: X.stripe, lr: 0.78, boot: Q.green, fur: Q.white, arm: Q.skin, arm2: Q.red, ar: 0.74, cuff: Q.white, hand: Q.red, shW: 0.19 },
     { n: 'Krampus', model: { file: 'krampus', k: 1.0, B: [[0.2128, 0.7828, -0.0], [0.2128, 1.3073, -0.0], [0.2128, 0.7828, -0.1216], [0.2128, 0.4483, -0.1216], [0.2128, 0.1671, -0.1216], [0.2128, 0.7828, 0.1216], [0.2128, 0.4483, 0.1216], [0.2128, 0.1671, 0.1216], [0.2128, 1.2312, -0.2128], [0.2128, 1.2312, -0.4637], [0.2128, 1.2312, -0.7449], [0.2128, 1.2312, 0.2128], [0.2128, 1.2312, 0.4637], [0.2128, 1.2312, 0.7449], [0.2128, 1.1172, -0.0], [0.2128, 0.7828, -0.0], [0.2128, 1.2312, -0.8437], [0.2128, 1.2312, 0.8437]] }, t: tK, h: hK, k: 1.22, leg: X.fur, lr: 1.1, boot: Q.dark, fur: X.fur2, arm: X.fur, ar: 1.12, cuff: X.fur2, hand: Q.dark, shW: 0.25 },
-    { n: 'Frostwick', t: tW, h: hW, k: 1.12, leg: Q.snow, lr: 1, boot: Q.dark, fur: Q.snow, arm: Q.wood, ar: 0.36, cuff: null, hand: Q.red, shW: 0.22, blob: 1 }
+    { n: 'Frostwick', model: { file: 'frostwick', k: 1.0, B: [[-0.0703, 0.4532, -0.0], [-0.0703, 1.0789, -0.0], [-0.0703, 0.4532, -0.1125], [-0.0703, 0.2775, -0.1125], [-0.0703, 0.172, -0.1125], [-0.0703, 0.4532, 0.1125], [-0.0703, 0.2775, 0.1125], [-0.0703, 0.172, 0.1125], [-0.0703, 1.0367, -0.2953], [-0.0703, 1.0367, -0.4288], [-0.0703, 1.0367, -0.6186], [-0.0703, 1.0367, 0.2953], [-0.0703, 1.0367, 0.4288], [-0.0703, 1.0367, 0.6186], [-0.0703, 0.7625, -0.0], [-0.0703, 0.4532, -0.0], [-0.0703, 1.0367, -0.7452], [-0.0703, 1.0367, 0.7452]] }, t: tW, h: hW, k: 1.12, leg: Q.snow, lr: 1, boot: Q.dark, fur: Q.snow, arm: Q.wood, ar: 0.36, cuff: null, hand: Q.red, shW: 0.22, blob: 1 }
   ], riderI = 0, RD = RIDERS[0], DIM0 = { l1: 0.44, l2: 0.44, hipW: 0.1, shX: 0.02, shY: 0.5, shW: 0.21, a1: 0.3, a2: 0.29, nX: 0.03, nY: 0.72, legK: 0.76 }, DM = DIM0, PICK = 2;   // PICK: how many riders the start screen offers
   try { riderI = clamp(parseInt(localStorage.getItem('nz-powder-rider'), 10) || 0, 0, unlocked() - 1); } catch (e) {}
   function setRider(i) {
