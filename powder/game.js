@@ -5,11 +5,12 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 79;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 80;                                            // shown above the title; keep equal to the ?v= number in index.html
   // The music tracks. All are released under CC0 (public domain): 1 to 3 from opengameart.org, 4 from Bandcamp, 5 to 7 from freemusicarchive.org. `bars` is the loop length where the file loops with no gap.
-  var TRACKS = [{ f: 'music3.mp3?v=1', n: 'Night Prowler', by: 'Section 31' }, { f: 'music4.mp3?v=1', n: 'Technovillain', by: 'Joth' }, { f: 'music5.mp3?v=1', n: 'Winning the Race', by: 'Section 31' }, { f: 'music6.mp3?v=1', n: 'Techno Try', by: 'Twelvety9' }, { f: 'music7.mp3?v=1', n: 'Play Techno', by: 'Play House' }, { f: 'music8.mp3?v=1', n: 'Night Goodbye Scene', by: 'Pablo Perez' }, { f: 'music9.mp3?v=1', n: 'Magnificat (Vivaldi)', by: 'Timo Versemann' }], trackI = 0;
-  try { trackI = Math.min(TRACKS.length - 1, Math.max(0, parseInt(localStorage.getItem('nz-powder-tune'), 10) || 0)); } catch (e) {}
-  function trackLabel() { var k = TRACKS[trackI]; if (el('ver')) el('ver').textContent = 'Version ' + VERSION + ' \u00b7 Music: ' + k.n + ' by ' + k.by + ' (CC0)'; if (el('tune')) el('tune').textContent = 'Music ' + (trackI + 1) + ' of ' + TRACKS.length + ': ' + k.n; }
+  var TRACKS = [{ f: 'music3.mp3?v=1', n: 'Night Prowler', by: 'Section 31' }, { f: 'music4.mp3?v=1', n: 'Technovillain', by: 'Joth' }, { f: 'music5.mp3?v=1', n: 'Winning the Race', by: 'Section 31' }, { f: 'music6.mp3?v=1', n: 'Techno Try', by: 'Twelvety9' }, { f: 'music7.mp3?v=1', n: 'Play Techno', by: 'Play House' }, { f: 'music8.mp3?v=1', n: 'Night Goodbye Scene', by: 'Pablo Perez' }, { f: 'music9.mp3?v=1', n: 'Magnificat (Vivaldi)', by: 'Timo Versemann' }], trackI = 0, trackPick = -1;   // trackPick: the track the player chose, or -1 for a random track at each event start (the default)
+  try { var tp0 = parseInt(localStorage.getItem('nz-powder-pick'), 10); if (tp0 >= 0 && tp0 < TRACKS.length) trackPick = tp0; } catch (e) {}
+  trackI = trackPick >= 0 ? trackPick : Math.floor(Math.random() * TRACKS.length);
+  function trackLabel() { var k = TRACKS[trackI]; if (el('ver')) el('ver').textContent = 'Version ' + VERSION + ' \u00b7 Music: ' + k.n + ' by ' + k.by + ' (CC0)'; if (el('tune')) el('tune').textContent = trackPick < 0 ? 'Music: random (now ' + k.n + ')' : 'Music ' + (trackI + 1) + ' of ' + TRACKS.length + ': ' + k.n; }
   trackLabel();
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -1196,9 +1197,14 @@
   // Until the file is loaded, or if it does not load, the code-made beat below plays in its place.
   var trackOn = false, trackTry = 0, trackHold = 0;
   if (el('tune')) el('tune').addEventListener('click', function (e) {   // the next track
-    e.stopPropagation(); this.blur(); trackI = (trackI + 1) % TRACKS.length; try { localStorage.setItem('nz-powder-tune', String(trackI)); } catch (err) {} trackLabel();
-    if (sfx.track) { try { sfx.track.stop(); } catch (err) {} sfx.track = null; } trackOn = false; audio(); trackHold = AC ? AC.currentTime + 6 : 0; track();
+    e.stopPropagation(); this.blur(); trackPick = trackPick + 1 >= TRACKS.length ? -1 : trackPick + 1; try { localStorage.setItem('nz-powder-pick', String(trackPick)); } catch (err) {}
+    if (trackPick < 0) { trackLabel(); return; } trackSet(trackPick);
   });
+  function trackRandom() { if (trackPick >= 0 || !(trackOn || sfx.track) || TRACKS.length < 2) return; var i = Math.floor(Math.random() * (TRACKS.length - 1)); trackSet(i >= trackI ? i + 1 : i); }   // a new track for each event, never the same one twice in a row
+  function trackSet(i) {
+    trackI = i; trackLabel();
+    if (sfx.track) { try { sfx.track.stop(); } catch (err) {} sfx.track = null; } trackOn = false; audio(); trackHold = AC ? AC.currentTime + 6 : 0; track();
+  }
   function track() {
     if (!window.fetch || !AC) return; var my = ++trackTry, K = TRACKS[trackI];
     fetch(K.f).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (ab) {
@@ -1890,7 +1896,7 @@
     sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; filmTotal = total; filmFile = null; if (el('clip')) { el('clip').hidden = !filmOK(); el('clip').textContent = 'Make a replay clip to share'; } el('go').textContent = circ ? (circ.done ? 'Circuit done' : 'Next event') : 'Ride again'; el('panel').hidden = false; if (net) { if (net.dead) { netClear(); net = null; } netUI(); } el('dare').hidden = true; offerShare(total); if (mode !== 'race') record(total); else if (!wasNet && time > 30) record(Math.round(1000000 - time * 100));
   }
   function start() {
-    showT = 0; raceN = 4; pushedNow = [0, 0, 0]; audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [], phase: '', idle: 0, shown: lastClip }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(SCHOOL ? 0 : DAILY ? DWX : mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'race') { var ang = RIV.filter(function (r, i) { return GRUDGE[i] >= 1; }).map(function (r) { return r.n0 || r.n; }); if (ang.length) setTimeout(function () { if (state === 'play' && !netRace()) toast(ang.join(' and ') + (ang.length > 1 ? ' have' : ' has') + ' not forgotten', 'Watch your sides', 'bad'); }, 5200); }
+    showT = 0; raceN = 4; pushedNow = [0, 0, 0]; audio(); trackRandom(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [], phase: '', idle: 0, shown: lastClip }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(SCHOOL ? 0 : DAILY ? DWX : mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'race') { var ang = RIV.filter(function (r, i) { return GRUDGE[i] >= 1; }).map(function (r) { return r.n0 || r.n; }); if (ang.length) setTimeout(function () { if (state === 'play' && !netRace()) toast(ang.join(' and ') + (ang.length > 1 ? ' have' : ' has') + ' not forgotten', 'Watch your sides', 'bad'); }, 5200); }
     if (SCHOOL) schoolPlace(0); else if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
   }
   var secI = 0;
@@ -2225,7 +2231,7 @@
     dance: function () { return [dance, danceT, danceOn, sw, showT, danceFile ? danceFile.size : 0, danceFile ? danceFile.name : '']; },
     dbg: function () { return [rider.visible, rider.position.toArray(), camera.position.toArray(), deckG.position.toArray(), torso.position.toArray(), camV, safe, legs[0].foot.toArray(), legs[0].e.toArray(), legs[0].hip.toArray(), legs[0].k.toArray(), gOff.toArray(), grabKind, [DM.l1, DM.l2, DM.a1, DM.a2]]; },
     grabGap: function () { return [grabGap, gOff.length()]; },
-    trackI: function () { return trackI; }, track: function () { return trackOn ? [sfx.track.loopStart, sfx.track.loopEnd, sfx.track.buffer.duration, AC.state] : null; },
+    trackI: function () { return [trackI, trackPick]; }, track: function () { return trackOn ? [sfx.track.loopStart, sfx.track.loopEnd, sfx.track.buffer.duration, AC.state] : null; },
     state: function () { return state; }, start: start, draw: draw, tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) tick(dt); },
     info: function () { return { lane: lastNI, pen: egg.pen ? egg.pen.s : 0, got: Object.keys(egg.got).join(','), x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
     glance: function () { glance = 1.6; }, close: function (dx, dy, dz, fov) { camera.position.set(x + dx, y + dy, -s + dz); camera.lookAt(x, y + 1.15, -s); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } draw(); },
