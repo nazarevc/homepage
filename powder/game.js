@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 69;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 70;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION + ' \u00b7 Music: Neon Sign Circuit by MintoDog (CC0)';
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -1036,8 +1036,8 @@
   C(hW, Q.dark, 0.175, 0.175, 0.022, 0, 0.13, 0, 16); C(hW, Q.dark, 0.11, 0.118, 0.2, 0, 0.24, 0, 16); C(hW, Q.red, 0.121, 0.122, 0.045, 0, 0.165, 0, 16);
   var blob = part(jointGeo, Q.snow, 0, 0.3, 0, body);            // his lower ball: it squashes when he crouches
   var RIDERS = [
-    { n: 'Santa', model: { file: 'santa', B: [[-0.0307, 0.6861, -0.0], [-0.0307, 1.2598, -0.0], [-0.0307, 0.6861, -0.1093], [-0.0307, 0.4061, -0.1093], [-0.0307, 0.1534, -0.1093], [-0.0307, 0.6861, 0.1093], [-0.0307, 0.4061, 0.1093], [-0.0307, 0.1534, 0.1093], [-0.0307, 1.1983, -0.28], [-0.0307, 1.1983, -0.3893], [-0.0307, 1.1983, -0.6147], [-0.0307, 1.1983, 0.28], [-0.0307, 1.1983, 0.3893], [-0.0307, 1.1983, 0.6147]] }, t: tS, h: hS, k: 1.15, leg: Q.red, lr: 1, boot: Q.dark, fur: Q.white, arm: Q.red, ar: 1, cuff: Q.white, hand: Q.dark, shW: 0.21 },
-    { n: 'Holly', model: { file: 'holly', k: 1.05, B: [[0.0269, 0.9608, -0.0], [0.0269, 1.3639, -0.0], [0.0269, 0.9608, -0.0974], [0.0269, 0.5375, -0.0974], [0.0269, 0.1008, -0.0974], [0.0269, 0.9608, 0.0974], [0.0269, 0.5375, 0.0974], [0.0269, 0.1008, 0.0974], [0.0269, 1.3236, -0.1512], [0.0269, 1.3236, -0.3762], [0.0269, 1.3236, -0.6383], [0.0269, 1.3236, 0.1512], [0.0269, 1.3236, 0.3762], [0.0269, 1.3236, 0.6383]] }, t: tE, h: hE, k: 1.1, leg: Q.skin, leg2: X.stripe, lr: 0.78, boot: Q.green, fur: Q.white, arm: Q.skin, arm2: Q.red, ar: 0.74, cuff: Q.white, hand: Q.red, shW: 0.19 },
+    { n: 'Santa', model: { file: 'santa', B: [[-0.0307, 0.6861, -0.0], [-0.0307, 1.2598, -0.0], [-0.0307, 0.6861, -0.1093], [-0.0307, 0.4061, -0.1093], [-0.0307, 0.1534, -0.1093], [-0.0307, 0.6861, 0.1093], [-0.0307, 0.4061, 0.1093], [-0.0307, 0.1534, 0.1093], [-0.0307, 1.1983, -0.28], [-0.0307, 1.1983, -0.3893], [-0.0307, 1.1983, -0.6147], [-0.0307, 1.1983, 0.28], [-0.0307, 1.1983, 0.3893], [-0.0307, 1.1983, 0.6147], [-0.0307, 0.9661, -0.0], [-0.0307, 0.6861, -0.0], [-0.0307, 1.1983, -0.7649], [-0.0307, 1.1983, 0.7649]] }, t: tS, h: hS, k: 1.15, leg: Q.red, lr: 1, boot: Q.dark, fur: Q.white, arm: Q.red, ar: 1, cuff: Q.white, hand: Q.dark, shW: 0.21 },
+    { n: 'Holly', model: { file: 'holly', k: 1.05, B: [[0.0269, 0.9608, -0.0], [0.0269, 1.3639, -0.0], [0.0269, 0.9608, -0.0974], [0.0269, 0.5375, -0.0974], [0.0269, 0.1008, -0.0974], [0.0269, 0.9608, 0.0974], [0.0269, 0.5375, 0.0974], [0.0269, 0.1008, 0.0974], [0.0269, 1.3236, -0.1512], [0.0269, 1.3236, -0.3762], [0.0269, 1.3236, -0.6383], [0.0269, 1.3236, 0.1512], [0.0269, 1.3236, 0.3762], [0.0269, 1.3236, 0.6383], [0.0269, 1.1556, -0.0], [0.0269, 0.9608, -0.0], [0.0269, 1.3236, -0.7323], [0.0269, 1.3236, 0.7323]] }, t: tE, h: hE, k: 1.1, leg: Q.skin, leg2: X.stripe, lr: 0.78, boot: Q.green, fur: Q.white, arm: Q.skin, arm2: Q.red, ar: 0.74, cuff: Q.white, hand: Q.red, shW: 0.19 },
     { n: 'Krampus', t: tK, h: hK, k: 1.22, leg: X.fur, lr: 1.1, boot: Q.dark, fur: X.fur2, arm: X.fur, ar: 1.12, cuff: X.fur2, hand: Q.dark, shW: 0.25 },
     { n: 'Frostwick', t: tW, h: hW, k: 1.12, leg: Q.snow, lr: 1, boot: Q.dark, fur: Q.snow, arm: Q.wood, ar: 0.36, cuff: null, hand: Q.red, shW: 0.22, blob: 1 }
   ], riderI = 0, RD = RIDERS[0], DIM0 = { l1: 0.44, l2: 0.44, hipW: 0.1, shX: 0.02, shY: 0.5, shW: 0.21, a1: 0.3, a2: 0.29, nX: 0.03, nY: 0.72, legK: 0.76 }, DM = DIM0, PICK = 2;   // PICK: how many riders the start screen offers
@@ -1087,16 +1087,22 @@
       r.mesh = mesh; r.bones = bones; if (RD === r) setRider(riderI);
     }).catch(function () {});                                  // no file, or an old phone: the built rider stays
   }
+  var _qp = new T.Quaternion(), _qm = new T.Quaternion(), _v1 = new T.Vector3(), _v2 = new T.Vector3(), XAX = new T.Vector3(1, 0, 0), handCurl = 0.4, CURL = /[?&]curl=-1/.test(location.search) ? -1 : 1;
   function setBone(b, at, q) { b.matrix.compose(at, q, ONE); b.matrixWorldNeedsUpdate = true; }
   function aim(from, to, rest) { _d.subVectors(to, from); var l = _d.length(); if (l < 1e-5) return _q.identity(); return _q.setFromUnitVectors(rest, _d.multiplyScalar(1 / l)); }
   function rig(r) {
-    var b = r.bones, i;
-    setBone(b[0], torso.position, torso.quaternion);
+    var b = r.bones, i, ext = b.length > 17, B = r.model.B;
+    if (ext) {                                                  // a rigged model: the bend, twist and lean are spread over pelvis, mid spine and chest
+      _qp.set(0, 0, 0, 1).slerp(torso.quaternion, 0.3); setBone(b[0], torso.position, _qp);
+      _v1.set(B[14][0] - B[0][0], B[14][1] - B[0][1], B[14][2] - B[0][2]); _v2.copy(_v1).applyQuaternion(_qp); _v1.applyQuaternion(torso.quaternion).add(_v2).multiplyScalar(0.5).add(torso.position);
+      _qm.set(0, 0, 0, 1).slerp(torso.quaternion, 0.68); setBone(b[14], _v1, _qm); setBone(b[15], torso.position, torso.quaternion);
+    } else setBone(b[0], torso.position, torso.quaternion);
     _s.copy(head.position).applyQuaternion(torso.quaternion).add(torso.position); _q.multiplyQuaternions(torso.quaternion, head.quaternion); setBone(b[1], _s, _q);
     for (i = 0; i < 2; i++) {
       var L = legs[i], A = arms[i], o = 2 + i * 3, o2 = 8 + i * 3; _s.set(0, 0, A.sd);
       setBone(b[o], L.hip, aim(L.hip, L.k, DOWN)); setBone(b[o + 1], L.k, aim(L.k, L.e, DOWN)); setBone(b[o + 2], L.e, SKI ? _qs.copy(BQi).multiply(deckG.quaternion).multiply(BQ) : deckG.quaternion);
       var rest = _s.clone(); setBone(b[o2], A.sh, aim(A.sh, A.k, rest)); aim(A.k, A.e, rest); setBone(b[o2 + 1], A.k, _q); setBone(b[o2 + 2], A.e, _q);
+      if (ext) { var Wr = B[10 + i * 3], Kn = B[16 + i]; _v1.set(Kn[0] - Wr[0], Kn[1] - Wr[1], Kn[2] - Wr[2]).applyQuaternion(_q).add(A.e); _qp.copy(_q).multiply(_qm.setFromAxisAngle(XAX, A.sd * CURL * handCurl)); setBone(b[16 + i], _v1, _qp); }   // the fingers close on a pole or on the board
     }
   }
   RIDERS.forEach(function (r) { if (r.model) loadModel(r); });
@@ -1942,6 +1948,7 @@
       if (tumble > 0 && playing) A.pt.set(Math.sin(clock * 17 + A.sd), 1, A.sd); else if ((tuck > 0.3 && grounded) || !onSnow) A.pt.set(-1, 0.1, A.sd * 0.12); else { var pin = leanS * A.sd > 0 ? Math.abs(leanS) : 0; A.pt.set(-0.5 + pin * 0.3, -0.8, A.sd * (0.14 + pin * 0.35)); }
       A.pd.lerp(A.pt, Math.min(1, dt * 8)); _m.copy(A.pd).normalize().multiplyScalar(1.05).add(A.e); _s.copy(A.e); stretch(A.pole, _s, _d.copy(_m)); A.pole.scale.x = A.pole.scale.z = 0.011; A.bask.position.copy(_d).lerp(_s, 0.06);
     });
+    handCurl += ((SKI || (grab && !grounded) ? 1.3 : 0.45) - handCurl) * Math.min(1, dt * 10);
     if (RD.mesh) rig(RD);
     rider.visible = !(safe > 0 && safe <= 2 && tumble <= 0 && Math.floor(safe * 12) % 2);
     var hgt = Math.max(0, y - gy), k2 = Math.max(0.25, 1 - hgt * 0.06); shadow.position.set(x, gy + 0.06, -s); shadow.scale.set(k2 * 0.6, k2 * 1.05, 1); shadow.material.opacity = (moonLight.castShadow ? 0.14 : 0.42) * k2; shadow.rotation.set(-Math.PI / 2 + Math.atan(sl), 0, spin.rotation.y, 'YXZ');

@@ -1,5 +1,5 @@
 # Converts a rigged GLB (Meshy auto-rig, 52 joints, T-pose, faces +z) to the Powder Run format: its own skin weights are
-# folded onto the game's 14 joints. Writes riders/<name>.bin and .jpg and prints the joint list for RIDERS[i].model.B in game.js.
+# folded onto the game's 18 joints (14 plus mid spine, chest and one finger joint per hand). Writes riders/<name>.bin and .jpg and prints the joint list for RIDERS[i].model.B in game.js.
 # Usage: python3 -I glb_rig2.py <file.glb> <name> [height in game units, default 1.62]
 import numpy as np, json, struct, sys, io
 from PIL import Image
@@ -29,11 +29,14 @@ def slot(nm):
     if 'UpLeg' in nm: return 2 + 3 * s
     if nm.endswith('Leg'): return 3 + 3 * s
     if 'Foot' in nm or 'Toe' in nm: return 4 + 3 * s
+    if 'Hand' in nm and 'Thumb' not in nm and nm[-1] in '123': return 16 + s
     if 'Hand' in nm: return 10 + 3 * s
     if 'ForeArm' in nm: return 9 + 3 * s
     if nm.endswith('Arm'): return 8 + 3 * s
+    if nm in ('Spine02', 'Spine01'): return 14
+    if nm == 'Spine' or 'Shoulder' in nm: return 15
     return 0
-smap = np.array([slot(nodes[i]['name']) for i in skin['joints']]); n = len(P); W = np.zeros((n, 14))
+smap = np.array([slot(nodes[i]['name']) for i in skin['joints']]); n = len(P); W = np.zeros((n, 18))
 for c in range(4): np.add.at(W, (np.arange(n), smap[JI[:, c]]), JW[:, c])
 idx = np.argsort(-W, axis=1)[:, :4]; w = np.take_along_axis(W, idx, 1); w /= w.sum(1, keepdims=True)
 w8 = np.round(w * 255).astype(np.int32); w8[:, 0] += 255 - w8.sum(1)
@@ -56,4 +59,6 @@ for g in (1, -1):
 for g in (1, -1):
     sh = sym('LeftArm', 'RightArm', g); el = sym('LeftForeArm', 'RightForeArm', g); wr = sym('LeftHand', 'RightHand', g)
     B += [J(np.array([sh[0], sh[1], hz])), J(np.array([el[0], sh[1], hz])), J(np.array([wr[0], sh[1], hz]))]
+B += [J(np.array([0, pos['Spine01'][1], hz])), B[0]]
+for g in (1, -1): kn = sym('LeftHandMiddle1', 'RightHandMiddle1', g); sh = sym('LeftArm', 'RightArm', g); B += [J(np.array([kn[0], sh[1], hz]))]
 print(len(out), 'points', n, 'scale', round(k, 4), 'slots used', sorted(set(smap.tolist())), 'weight per slot', np.round(W.sum(0) / n, 3).tolist()); print(json.dumps(B))
