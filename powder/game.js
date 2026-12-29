@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 57;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 58;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -174,7 +174,7 @@
   var WIDTHS = [[0, 15], [150, 17], [520, 24], [800, 16], [900, 10], [1290, 20], [1410, 22], [1800, 16], [1900, 19], [2420, 21], [2850, 26]];
   if (CANYON) { SLOPES.forEach(function (a) { if (a[0] < 2780 && a[1] < 0.5) a[1] += 0.05; }); WIDTHS.forEach(function (a) { if (a[0] < 2850) a[1] = Math.max(8.5, a[1] * 0.56); }); }      // Ember Canyon: half as wide
   else if (MT) { SLOPES.forEach(function (a) { if (a[0] < 2780 && a[1] < 0.5) a[1] += 0.09; }); WIDTHS.forEach(function (a) { a[1] += a[1] < 14 ? 5 : 3; }); }
-  var SECTIONS = CANYON ? [[0, 'Drop In'], [520, 'Ember Park'], [900, 'The Slot'], [1410, 'Red Wall'], [1900, 'Echo Rollers'], [2420, 'Canyon Camp']] : MT ? [[0, 'Drop In'], [520, 'Sugar Bowl'], [900, 'The Narrows'], [1410, 'Larch Meadows'], [1900, 'Whoop Alley'], [2420, 'Bluebird Lodge']] : [[0, 'Drop In'], [520, 'Candy Cane Park'], [900, 'Icicle Canyon'], [1410, 'Reindeer Glades'], [1900, 'The Rollers'], [2420, 'Lantern Village']];
+  var SECTIONS = CANYON ? [[0, 'Drop In'], [520, 'Ember Park'], [900, 'The Slot'], [1410, 'Red Wall'], [1900, 'Echo Pipe'], [2420, 'Canyon Camp']] : MT ? [[0, 'Drop In'], [520, 'Sugar Bowl'], [900, 'The Narrows'], [1410, 'Larch Meadows'], [1900, 'Bluebird Pipe'], [2420, 'Bluebird Lodge']] : [[0, 'Drop In'], [520, 'Candy Cane Park'], [900, 'Icicle Canyon'], [1410, 'Reindeer Glades'], [1900, 'The Half Pipe'], [2420, 'Lantern Village']];
   function stepAt(list, s) { var v = list[0][1]; for (var i = 0; i < list.length; i++) if (s >= list[i][0]) v = list[i][1]; return v; }
   var Hs = new Float32Array(N), Cx = new Float32Array(N), Wd = new Float32Array(N), Sl = new Float32Array(N);
   (function () {
@@ -198,7 +198,7 @@
   // Side routes. Each one leaves the main piste, runs beside it behind a ridge of snow, and comes back.
   // D: how far to the side it runs (right is +). w: its half width.
   var LANES = [{ name: 'Frost Chute', tip: 'Fast and clean', s0: 905, s1: 1262, D: 32, w: 7 }, { name: 'Icefall', tip: 'One long rail', s0: 925, s1: 1250, D: -31, w: 6 },
-    { name: 'Sleigh Road', tip: 'Rails all the way', s0: 1425, s1: 1775, D: -44, w: 7 }, { name: 'Bobsled Run', tip: 'No rollers. Flat out', s0: 1915, s1: 2262, D: 40, w: 6.5 }];
+    { name: 'Sleigh Road', tip: 'Rails all the way', s0: 1425, s1: 1775, D: -44, w: 7 }, { name: 'Bobsled Run', tip: 'Round the pipe. Flat out', s0: 1915, s1: 2262, D: 40, w: 6.5 }];
   function LO(i, s) { var L = LANES[i]; return s <= L.s0 || s >= L.s1 ? 0 : L.D * smooth((s - L.s0) / 125) * smooth((L.s1 - s) / 125); }
   var NC = 0, NI = -1;                                        // set by edge(): the center of the nearest route, and which one it is (-1 is the main piste)
   function edge(x, s) {                                       // metres outside the nearest route; under 0 is on a piste
@@ -209,6 +209,12 @@
   function bendAt(x, s) { edge(x, s); var b = (cx(s + 1) - cx(s - 1)) / 2; return NI < 0 ? b : b + (LO(NI, s + 1) - LO(NI, s - 1)) / 2; }   // how the route he is on bends, sideways metres per metre
   // Features. Kickers launch; rollers are smooth bumps; all are measured from the piste center line.
   var kickers = [], rollers = [], rails = [], solids = [], gifts = [], gaps = [], arcs = [], KH = 0.63;   // KH: ramps are sized for real gravity
+  // The half pipe: a U cut along the piste, flat in the middle, with a wall that curves up on each side to a flat deck.
+  var PIPE = AIRW ? null : { s0: 1950, s1: 2240, H: 5.2 };
+  function pipeW(s) { return Math.min(12.5, samp(Wd, s) - 1.5); }                                  // from the center line to the lip
+  function pipeK(s) { return PIPE && s > PIPE.s0 && s < PIPE.s1 ? smooth((s - PIPE.s0) / 35) * smooth((PIPE.s1 - s) / 35) : 0; }
+  function pipeH(x, s) { var k = pipeK(s); if (!k) return 0; var W = pipeW(s), fw = W * 0.34, d = Math.abs(x - cx(s)); if (d <= fw) return 0; if (d < W) return PIPE.H * k * (1 - Math.cos((d - fw) / (W - fw) * Math.PI / 2)); if (d < W + 3.5) return PIPE.H * k; return PIPE.H * k * smooth(1 - (d - W - 3.5) / 8); }
+  function pipeSink(x, s) { var k = pipeK(s); return k ? 1.8 * Math.min(1, k * 4) * smooth((pipeW(s) + 10 - Math.abs(x - cx(s))) / 4) : 0; }      // the coarse snow mesh sits under the pipe's own fine mesh
   var MF = CANYON ? 0.56 : MT ? -1 : 1, pads = [];              // the canyon pulls every feature in toward the center line                             // MF: Bluebird Ridge carries every feature on the other side
   function pad(s, off) { pads.push({ s: s, off: off * MF, hit: 0 }); }                            // a hidden boost strip: ride over it
   function kicker(s1, off, w, len, h, name) { off *= MF; var k = { s0: s1 - len, s1: s1, off: off, w: w, len: len, h: h * KH, name: name || '' }; kickers.push(k); return k; }
@@ -274,10 +280,16 @@
     giftLine(2474, 7, -8, 10, 3.3); giftLine(2474, 7, 8, 10, 3.3); giftLine(2584, 9, 0, 10, 4); arc(2800, 0, 5, 0.85);
     solid('gifts', 2560, -4, 1.3); solid('gifts', 2562, 5, 1.3); solid('snowman', 2718, 0, 1); solid('snowman', 2775, -9, 1); solid('snowman', 2775, 9, 1);
   })();
+  if (PIPE) (function () {                                    // the pipe takes the place of what stood there: clear it, then hang presents over both lips
+    function inP(q, off) { return q > PIPE.s0 - 14 && q < PIPE.s1 + 14 && Math.abs(off) < 26; }
+    rollers = rollers.filter(function (r) { return !(r.s0 + r.len > PIPE.s0 - 14 && r.s0 < PIPE.s1 + 14); }); kickers = kickers.filter(function (k) { return !inP(k.s1, k.off); });
+    rails = rails.filter(function (r) { return !(inP(r.s0, r.off0) || inP(r.s1, r.off1)); }); solids = solids.filter(function (o) { return !inP(o.s, o.off); }); gifts = gifts.filter(function (g) { return !inP(g.s, g.off); }); pads = pads.filter(function (q) { return !inP(q.s, q.off); });
+    var n = 0; for (var q = PIPE.s0 + 52; q < PIPE.s1 - 40; q += 27, n++) { var sd = n % 2 ? 1 : -1, W = pipeW(q); gifts.push({ s: q, off: sd * (W - 1), up: 2.4, hit: false }, { s: q, off: sd * (W - 1.6), up: 4.2, hit: false }); gifts.push({ s: q + 13, off: 0, up: 1.1, hit: false }); }
+  })();
   function berm(d) { return d > 0 ? Math.min(0.07 * d * d, 4 + d * 0.9) : 0; }
   // Snow height without ramps: the piste, its banks and the rollers.
   function base(x, s) {
-    var h = samp(Hs, s) + berm(edge(x, s));
+    var h = samp(Hs, s) + berm(edge(x, s)) + pipeH(x, s);
     for (var i = 0; i < rollers.length; i++) { var r = rollers[i]; if (s > r.s0 && s < r.s0 + r.len) { var t = (s - r.s0) / r.len; h += r.h * Math.sin(Math.PI * t) * Math.sin(Math.PI * t) * smooth((samp(Wd, s) + 5 - Math.abs(x - cx(s))) / 4); } }
     return h;
   }
@@ -388,7 +400,7 @@
     for (var s0 = 0; s0 < LEN; s0 += ROWS * RS) {
       var pos = [], nor = [], col = [], uv = [], idx = [], rows = Math.min(ROWS, Math.ceil((LEN - s0) / RS));
       for (var r = 0; r <= rows; r++) for (var c = 0; c <= COLS; c++) {
-        var s = s0 + r * RS, u = -U + 2 * U * c / COLS, x = cx(s) + u, y = base(x, s);
+        var s = s0 + r * RS, u = -U + 2 * U * c / COLS, x = cx(s) + u, y = base(x, s) - pipeSink(x, s);
         var gx = (base(x + e, s) - base(x - e, s)) / (2 * e), gs = (base(x, s + e) - base(x, s - e)) / (2 * e), l = Math.sqrt(gx * gx + 1 + gs * gs);
         pos.push(x, y, -s); nor.push(-gx / l, 1 / l, gs / l); uv.push(x / 7, s / 7);
         var d = edge(x, s), k = d > 0 ? Math.max(0.7, 1 - d * 0.012) : 1, n = 0.94 + 0.04 * Math.sin(x * 0.23 + s * 0.11) + 0.03 * Math.sin(x * 0.61 - s * 0.37);
@@ -398,6 +410,17 @@
       var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
       g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
       var m = new T.Mesh(g, snowMat); m.frustumCulled = false; m.receiveShadow = true; near(m, s0, s0 + rows * RS);
+    }
+    if (PIPE) {                                               // the pipe's own snow: a fine mesh, 1 m across by 2 m along, so the walls are round
+      var P = [], Nn = [], Cc = [], Uu = [], Ii = [], LP = [[], []], CN = 52, rws = Math.round((PIPE.s1 - PIPE.s0) / 2);
+      for (r = 0; r <= rws; r++) { var sq = PIPE.s0 + r * 2, hw = pipeW(sq) + 10.5;
+        for (c = 0; c <= CN; c++) { var xq = cx(sq) + (c / CN * 2 - 1) * hw, yq = base(xq, sq), gx2 = (base(xq + 0.3, sq) - base(xq - 0.3, sq)) / 0.6, gs2 = (base(xq, sq + 0.6) - base(xq, sq - 0.6)) / 1.2, l2 = Math.sqrt(gx2 * gx2 + 1 + gs2 * gs2);
+          P.push(xq, yq + 0.05, -sq); Nn.push(-gx2 / l2, 1 / l2, gs2 / l2); Uu.push(xq / 7, sq / 7); var n2 = 0.94 + 0.04 * Math.sin(xq * 0.23 + sq * 0.11) + 0.03 * Math.sin(xq * 0.61 - sq * 0.37); Cc.push(0.86 * n2, 0.91 * n2, n2); }
+        [-1, 1].forEach(function (sd, j) { var w = pipeW(sq), k = pipeK(sq); if (k < 0.15) return; var xa = cx(sq) + sd * (w - 0.45), xb = cx(sq) + sd * w; LP[j].push(xa, base(xa, sq) + 0.09, -sq, xb, base(xb, sq) + 0.09, -sq); }); }
+      for (r = 0; r < rws; r++) for (c = 0; c < CN; c++) { var a2 = r * (CN + 1) + c, b2 = a2 + 1, d3 = a2 + CN + 1, f2 = d3 + 1; Ii.push(a2, b2, d3, b2, f2, d3); }
+      var pg = new T.BufferGeometry(); pg.setAttribute('position', new T.Float32BufferAttribute(P, 3)); pg.setAttribute('normal', new T.Float32BufferAttribute(Nn, 3)); pg.setAttribute('color', new T.Float32BufferAttribute(Cc, 3)); pg.setAttribute('uv', new T.Float32BufferAttribute(Uu, 2)); pg.setIndex(Ii);
+      var pm = new T.Mesh(pg, snowMat); pm.frustumCulled = false; pm.receiveShadow = true; near(pm, PIPE.s0 - 10, PIPE.s1 + 10);
+      LP.forEach(function (L) { var lg2 = new T.BufferGeometry(), li = [], nL = L.length / 6; for (var q = 0; q < nL - 1; q++) { var o = q * 2; li.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } lg2.setAttribute('position', new T.Float32BufferAttribute(L, 3)); lg2.setIndex(li); var lm = new T.Mesh(lg2, new T.MeshBasicMaterial({ color: 0x2f7fd0, side: T.DoubleSide })); lm.frustumCulled = false; near(lm, PIPE.s0 - 10, PIPE.s1 + 10); });      // a blue line along each lip
     }
   })();
 
@@ -941,7 +964,7 @@
 
   // ================= The game =================
   // Riding is worked out from forces: gravity down the slope, snow friction, air drag, and the grip of the edge.
-  var liveS = 0, liveF = 0, airSide = 0;
+  var liveS = 0, liveF = 0, airSide = 0, pipeAir = false;
   var windX = 0, windY = 0, spinK = 1, yawMom = 0, pitchMom = 0, boostWas = false;      // the wind-up before a jump, and what it gives the air
   var G = 9.81, MU = 0.045, DRAG = 0.0030, DRAG_TUCK = 0.0019, GRIP = 15, HD_MAX = 1.15;
   var x, s, y, v, vx, vy, grounded, rail, steer, yaw, pitch, airT, airH, tumble, safe, meter, santa, score, time, chain, chainT, airTricks, stale, wipes, bestCombo, giftsGot, tricksDone;
@@ -994,7 +1017,7 @@
     hud();
   }
   function wipeout(msg) {
-    var lost = chainSum(); chain = []; airTricks = []; showChain(lost ? 'lost' : '', lost ? fmt(lost) : ''); lastBank = clock;
+    pipeAir = false; var lost = chainSum(); chain = []; airTricks = []; showChain(lost ? 'lost' : '', lost ? fmt(lost) : ''); lastBank = clock;
     tumble = 0.9; safe = 2.2; sp = Math.min(sp, Math.sqrt(v * v + vx * vx)) * 0.4; v *= 0.4; vx *= 0.4; hd = 0; brk = 0; yaw = 0; pitch = 0; grab = false; rail = null; charging = false; wipes++; meter = Math.max(0, meter - 0.12); shake = 0.8; S.crash(); toast(msg || 'Wipeout', '', 'bad');
   }
   var GRABS = { '': ['Mitten Grab', 250], l: ['Tinsel Grab', 300], r: ['Mistletoe Grab', 300], u: ['Star Topper', 350], d: ['Stocking Stuffer', 350] };
@@ -1020,6 +1043,7 @@
     if (!freeB && airTricks.some(function (t) { return t.key === 'G'; })) { sigN++; if (sigN >= 6) { freeB = true; S.santa(); toast('All six lights', 'Boost is free to the finish', 'gold'); } else toast('Light ' + sigN + ' of 6', 'Six signature moves give free boost', 'gold'); lights(); }
     var kinds = {}; airTricks.forEach(function (t) { var c = t.key.charAt(0); kinds[c === 'S' ? 's' : c === 'B' || c === 'F' ? 'f' : c === 'N' || c === 'U' || c === 'G' ? 'g' : 'o'] = 1; }); var nk = (kinds.s || 0) + (kinds.f || 0) + (kinds.g || 0);
     if (nk === 3) addTrick(airTricks, 'mix3', 'Full Stocking', 1500); else if (nk === 2) addTrick(airTricks, 'mix2', kinds.g ? 'Gift Wrapped' : 'Corkscrew', 500);
+    if (pipeAir) { if (airT > 0.5) addTrick(airTricks, 'pipe', 'Pipe Air', 200 + Math.round(airH * 90)); pipeAir = false; }
     if (airT > 2) addTrick(airTricks, 'air', 'Big Air', Math.round(airT * 180));
     if (gap && s > gap.far) addTrick(airTricks, 'gap' + gap.s, gap.name + ' Gap', 700);
     if (SCHOOL) schoolSaw(airTricks, nk); meter = Math.min(1, meter + airTricks.reduce(function (a, t) { return a + t.pts; }, 0) / 70000); gap = null; chain = chain.concat(airTricks); airTricks = []; chainT = CHAIN_T; showChain();
@@ -1045,6 +1069,7 @@
     var pow = 3.1 + 2.2 * clamp(charge / 0.5, 0, 1); charge = 0; charging = false;
     // a perfect launch: let go right at the lip of a kicker and it throws you higher
     if (grounded) for (var ki = 0; ki < kickers.length; ki++) { var kk0 = kickers[ki]; if (s > kk0.s1 - 4.5 && s < kk0.s1 + 1.2 && Math.abs(x - cx(s) - kk0.off) < kk0.w / 2 + 1) { pow += 2.4 + kk0.h * 0.5; callout('Perfect launch'); S.trick(6); break; } }
+    if (PIPE && grounded && pipeK(s) > 0.5) { var jW = pipeW(s), jd = x - cx(s), jsd = jd > 0 ? 1 : -1, jl = (vx - bendAt(x, s) * v) * jsd; if (Math.abs(jd) > jW * 0.34 + 1.2 && jl > 1.5) { vx = bendAt(x, s) * v - jsd * 1.4; pipeAir = true; if (Math.abs(jd) > jW - 3) { pow += 2.2; callout('Perfect launch'); S.trick(6); } } }      // a jump on the wall goes up, not out over the deck
     spinK = 1 + 0.4 * Math.max(Math.abs(windX), Math.abs(windY)); yawMom = 0; pitchMom = 0; windX = 0; windY = 0;      // a wound-up jump spins and flips up to 40% faster                   // an ollie: 0.5 to 1.7 m of lift
     var cf = (pow - 3.1) / 2.2, gain = sp < 38 ? 1.4 + 2.4 * cf : 0, kk = (sp + gain) / Math.max(sp, 1);   // an ollie is a push too: 5 to 14 km/h, more with a full wind-up
     // Off a rail: on a steep rail he is already falling fast with it, so the pop is measured from the rail's own line.
@@ -1102,6 +1127,10 @@
       var sN = s + v * dt, gN = ground(x, sN), yF = y + vy * dt - 0.5 * G * dt * dt;
       if (yF > gN + 0.004 && vy > -60) { if (deep > 0.5) { vy = Math.min(vy, samp(Sl, s) * -v + 2.5); yF = y + vy * dt; } y = yF; vy -= G * dt; s = sN; if (y > gN) takeoff(); else y = gN; }   // a bank is no ramp: it does not throw him
       else { vy = clamp((gN - y) / dt, -60, 60); y = gN; s = sN; }
+      // The half pipe: at the lip the wall is as good as upright, so his sideways speed turns into height and he comes back down into the pipe.
+      if (PIPE && grounded && live && pipeK(s) > 0.5) { var pW = pipeW(s), pd = x - cx(s), psd = pd > 0 ? 1 : -1, latV = (vx - dcx * v) * psd;
+        if (!hinted.pipe && s > PIPE.s0 + 20) { hinted.pipe = 1; toast('Half pipe', 'Carve up a wall and fly off the lip', 'hint'); }
+        if (Math.abs(pd) > pW - 0.4 && latV > 2.5) { vy = gS * v + Math.min(11.5, latV * 0.95 + 3) + (charging ? 1 : 0); vx = dcx * v - psd * (1.3 + latV * 0.05); pipeAir = true; takeoff(); S.jump(); puff(x, y + 0.2, -s, 14, 5); } }
       if (live && grounded) {                                 // snow thrown from the edge, to the outside of the turn
         var eg = Math.abs(latA) / G; if (eg > 0.25) puff(x, y + 0.1, -s + 0.6, eg * 4.5, 1.8 + sp * 0.12, -(latA > 0 ? 1 : -1) * (1.5 + sp * 0.14), 1);
         if (brk > 0.3) puff(x, y + 0.1, -s - 0.3, brk * 5, 2 + sp * 0.12, 0, -(2 + sp * 0.3));
