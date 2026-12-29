@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 73;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 74;                                            // shown above the title; keep equal to the ?v= number in index.html
   // The music tracks. All are from opengameart.org and released under CC0 (public domain). `bars` is the loop length where the file loops with no gap.
   var TRACKS = [{ f: 'music.mp3?v=1', n: 'Neon Sign Circuit', by: 'MintoDog', L: 60 / 145 * 240 }, { f: 'music2.mp3?v=1', n: 'Neon Sign Circuit Climax', by: 'MintoDog', L: 60 / 160 * 240 }, { f: 'music3.mp3?v=1', n: 'Night Prowler', by: 'Section 31' }, { f: 'music4.mp3?v=1', n: 'Technovillain', by: 'Joth' }, { f: 'music5.mp3?v=1', n: 'Winning the Race', by: 'Section 31' }], trackI = 0;
   try { trackI = Math.min(TRACKS.length - 1, Math.max(0, parseInt(localStorage.getItem('nz-powder-track'), 10) || 0)); } catch (e) {}
@@ -1550,7 +1550,8 @@
     else { var seenS = false; try { seenS = localStorage.getItem('nz-powder-school') === '1'; } catch (e) {} b2.textContent = 'Trick school: 7 short lessons' + (seenS ? ' (done)' : ''); b2.addEventListener('click', function (e) { e.stopPropagation(); if (state !== 'play' && !net) location.replace(location.pathname + '?school=1&mt=0&ev=gifts'); }); }
     box.appendChild(b2);
   })();
-  function rivalsReset() { RIV.forEach(function (r, i) { r.s = 9 + i * 2.5; r.v = 11; r.vy = 0; r.push = 0; r.pv = 0; r.down = 0; r.safe = 0; r.wind = 0; r.arm = 0; r.off0 = r.o; r.dOff = 0; r.x = cx(r.s) + r.o; r.y = ground(cx(r.s) + r.o, r.s); r.gy0 = r.y; r.done = 0; r.ahead = true; r.tk = 0; r.ta = 0; r.tland = 0; r.wasOn = true; r.cr = 1; r.ln = 0; r.g.scale.set(1, 1, 1); r.g.visible = mode === 'race'; }); }
+  function rivalsModels() { if (net || baking) return; RIV.forEach(function (r, i) { if (i > 1 || r.mdl || r.gAI || !(RIDERS[i + 2] && RIDERS[i + 2].mesh)) return; var st = null; try { st = statue(i + 2, 0); } catch (e) { st = null; } r.mdl = true; if (st) { scene.remove(r.g); st.visible = false; r.g = st; scene.add(st); } }); }   // Krampus and Frostwick race as their models once the files are in
+  function rivalsReset() { rivalsModels(); RIV.forEach(function (r, i) { r.s = 9 + i * 2.5; r.v = 11; r.vy = 0; r.push = 0; r.pv = 0; r.down = 0; r.safe = 0; r.wind = 0; r.arm = 0; r.off0 = r.o; r.dOff = 0; r.x = cx(r.s) + r.o; r.y = ground(cx(r.s) + r.o, r.s); r.gy0 = r.y; r.done = 0; r.ahead = true; r.tk = 0; r.ta = 0; r.tland = 0; r.wasOn = true; r.cr = 1; r.ln = 0; r.g.scale.set(1, 1, 1); r.g.visible = mode === 'race'; }); }
   function rivalsStep(dt) {
     if (mode !== 'race' || dt <= 0 || netRace()) return;
     RIV.forEach(function (r, ri) {
@@ -1578,6 +1579,7 @@
       if (r.down > 0) r.g.rotation.set(r.down * 12, r.down * 7, 0);
       else r.g.rotation.set((on ? Math.atan((ground(rx, r.s + 0.6) - ground(rx, r.s - 0.6)) / 1.2) : (r.px || 0) * 0.96) + (r.tk === 2 || (r.tland && r.tkWas === 2) ? r.ta : 0), -Math.cos(r.s / r.L + r.ph) * r.A / r.L * k * 1.2 - r.pv * 0.05 + (r.tk === 2 || (r.tland && r.tkWas === 2) ? 0 : r.ta || 0), (r.wind > 0 ? -0.35 : r.arm > 0 ? 0.45 : 0) * (x > r.x ? 1 : -1) + r.ln + grabN * 0.5);
       r.px = on ? Math.atan((ground(rx, r.s + 0.6) - ground(rx, r.s - 0.6)) / 1.2) : (r.px || 0) * 0.96; if (r.tk) r.tkWas = r.tk;
+      if (r.g.userData.pz) { var pzR = r.down > 0 ? 2 : grabN ? 3 : !on ? 2 : r.wind > 0 ? 1 : 0; r.g.userData.pz.forEach(function (o, i2) { o.visible = i2 === pzR; }); r.g.scale.set(1, 1, 1); }
       if (!r.done && r.s >= FINISH) r.done = time || 0.01;
       // a crash, body on body: both go down
       if (state === 'play' && r.down <= 0 && r.safe <= 0 && safe <= 0 && tumble <= 0 && Math.abs(r.s - s) < 1.2 && Math.abs(rx - x) < 0.85 && Math.abs(r.y - y) < 1.4) { rivalDown(r, x > rx ? -1 : 1); wipeout('You and ' + r.n + ' crash'); }
