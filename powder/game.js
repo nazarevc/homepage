@@ -5,10 +5,10 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 77;                                            // shown above the title; keep equal to the ?v= number in index.html
-  // The music tracks. All are released under CC0 (public domain): 1 to 5 from opengameart.org, 6 from Bandcamp, 7 to 9 from freemusicarchive.org. `bars` is the loop length where the file loops with no gap.
-  var TRACKS = [{ f: 'music.mp3?v=1', n: 'Neon Sign Circuit', by: 'MintoDog', L: 60 / 145 * 240 }, { f: 'music2.mp3?v=1', n: 'Neon Sign Circuit Climax', by: 'MintoDog', L: 60 / 160 * 240 }, { f: 'music3.mp3?v=1', n: 'Night Prowler', by: 'Section 31' }, { f: 'music4.mp3?v=1', n: 'Technovillain', by: 'Joth' }, { f: 'music5.mp3?v=1', n: 'Winning the Race', by: 'Section 31' }, { f: 'music6.mp3?v=1', n: 'Techno Try', by: 'Twelvety9' }, { f: 'music7.mp3?v=1', n: 'Play Techno', by: 'Play House' }, { f: 'music8.mp3?v=1', n: 'Night Goodbye Scene', by: 'Pablo Perez' }, { f: 'music9.mp3?v=1', n: 'Magnificat (Vivaldi)', by: 'Timo Versemann' }], trackI = 0;
-  try { trackI = Math.min(TRACKS.length - 1, Math.max(0, parseInt(localStorage.getItem('nz-powder-track'), 10) || 0)); } catch (e) {}
+  var VERSION = 78;                                            // shown above the title; keep equal to the ?v= number in index.html
+  // The music tracks. All are released under CC0 (public domain): 1 to 3 from opengameart.org, 4 from Bandcamp, 5 to 7 from freemusicarchive.org. `bars` is the loop length where the file loops with no gap.
+  var TRACKS = [{ f: 'music3.mp3?v=1', n: 'Night Prowler', by: 'Section 31' }, { f: 'music4.mp3?v=1', n: 'Technovillain', by: 'Joth' }, { f: 'music5.mp3?v=1', n: 'Winning the Race', by: 'Section 31' }, { f: 'music6.mp3?v=1', n: 'Techno Try', by: 'Twelvety9' }, { f: 'music7.mp3?v=1', n: 'Play Techno', by: 'Play House' }, { f: 'music8.mp3?v=1', n: 'Night Goodbye Scene', by: 'Pablo Perez' }, { f: 'music9.mp3?v=1', n: 'Magnificat (Vivaldi)', by: 'Timo Versemann' }], trackI = 0;
+  try { trackI = Math.min(TRACKS.length - 1, Math.max(0, parseInt(localStorage.getItem('nz-powder-tune'), 10) || 0)); } catch (e) {}
   function trackLabel() { var k = TRACKS[trackI]; if (el('ver')) el('ver').textContent = 'Version ' + VERSION + ' \u00b7 Music: ' + k.n + ' by ' + k.by + ' (CC0)'; if (el('tune')) el('tune').textContent = 'Music ' + (trackI + 1) + ' of ' + TRACKS.length + ': ' + k.n; }
   trackLabel();
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
@@ -1192,11 +1192,11 @@
     musicBus = AC.createGain(); musicBus.gain.value = 0.5; sfx.mf = AC.createBiquadFilter(); sfx.mf.type = 'lowpass'; sfx.mf.frequency.value = 900; musicBus.connect(sfx.mf); sfx.mf.connect(out);
     nextNote = AC.currentTime + 0.1; track();
   }
-  // The music track: "Neon Sign Circuit" by MintoDog, from opengameart.org, released under CC0 (public domain). It loops with no gap.
+  // The music track: the one picked from TRACKS, looped.
   // Until the file is loaded, or if it does not load, the code-made beat below plays in its place.
   var trackOn = false, trackTry = 0, trackHold = 0;
   if (el('tune')) el('tune').addEventListener('click', function (e) {   // the next track
-    e.stopPropagation(); this.blur(); trackI = (trackI + 1) % TRACKS.length; try { localStorage.setItem('nz-powder-track', String(trackI)); } catch (err) {} trackLabel();
+    e.stopPropagation(); this.blur(); trackI = (trackI + 1) % TRACKS.length; try { localStorage.setItem('nz-powder-tune', String(trackI)); } catch (err) {} trackLabel();
     if (sfx.track) { try { sfx.track.stop(); } catch (err) {} sfx.track = null; } trackOn = false; audio(); trackHold = AC ? AC.currentTime + 6 : 0; track();
   });
   function track() {
