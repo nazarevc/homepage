@@ -111,7 +111,13 @@
 "ts": 1796285301
 },
 "https://news.metal.com/newscontent/XEMN7ZG6RKWOCSP65U2HTHVM23A45RCJW632K6Y-smm-computing-power-weekly-review-h100-prices-rise-910b-adjusted-down-leasing-index-converges-at-both-ends": {
-"ts": 1797949920
+"ts": 1798575878
+},
+"https://nextmarket.substack.com/p/in-gpu-loans-the-guarantee-is-the-collateral": {
+"ts": 1798575876
+},
+"https://nexusresearchreports.substack.com/p/the-demand-was-never-the-question": {
+"ts": 1798575876
 },
 "https://nglobenews.com/en/article/us-coreweave-4-3-billion-meta-gpu-loan-2026-11-30": {
 "d": "AI cloud provider CoreWeave began marketing a $4.3 billion six-year loan on November 30, secured by Nvidia GPUs deployed under a take-or-pay compute contract with Meta, to fund GPU purchases and installation at its Dalton, Georgia data center.",
@@ -187,7 +193,7 @@
 "ts": 1796458875
 },
 "https://www.bloomberg.com/news/articles/2026-11-25/billions-in-data-center-deals-grind-to-halt-after-ai-chip-curbs": {
-"ts": 1797949919
+"ts": 1798575876
 },
 "https://www.bloomberg.com/news/articles/2026-11-30/core-scientific-gets-1-1-billion-bridge-loan-for-data-centers": {
 "ts": 1798068464
