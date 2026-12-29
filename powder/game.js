@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 81;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 82;                                            // shown above the title; keep equal to the ?v= number in index.html
   // The music tracks. All are released under CC0 (public domain): 1 to 3 from opengameart.org, 4 from Bandcamp, 5 to 7 from freemusicarchive.org. `bars` is the loop length where the file loops with no gap.
   var TRACKS = [{ f: 'music3.mp3?v=1', n: 'Night Prowler', by: 'Section 31' }, { f: 'music4.mp3?v=1', n: 'Technovillain', by: 'Joth' }, { f: 'music5.mp3?v=1', n: 'Winning the Race', by: 'Section 31' }, { f: 'music6.mp3?v=1', n: 'Techno Try', by: 'Twelvety9' }, { f: 'music7.mp3?v=1', n: 'Play Techno', by: 'Play House' }, { f: 'music8.mp3?v=1', n: 'Night Goodbye Scene', by: 'Pablo Perez' }, { f: 'music9.mp3?v=1', n: 'Magnificat (Vivaldi)', by: 'Timo Versemann' }], trackI = 0, trackPick = -1;   // trackPick: the track the player chose, or -1 for a random track at each event start (the default)
   try { var tp0 = parseInt(localStorage.getItem('nz-powder-pick'), 10); if (tp0 >= 0 && tp0 < TRACKS.length) trackPick = tp0; } catch (e) {}
@@ -2086,7 +2086,7 @@
       if (mode === 'air' && ev.phase) airIdle(dt); else if (netHold <= 0) { var dtp = dt * slowK; play(dtp); time += dt - dtp; rivalsStep(dtp); netStep(dt); ghostStep(); mapDraw(); if (state === 'play' && mode !== 'air') { while (secI + 1 < SECTIONS.length && s > SECTIONS[secI + 1][0]) { secI++; toast(SECTIONS[secI][1], '', 'gold'); } } } }
     else if (state === 'done') { if (rp) rpStep(dt); else { coast(dt); rivalsStep(dt); netStep(dt); } }
     else { x = cx(8); s = 8; y = ground(x, s); steer = Math.sin(clock) * 0.2; }
-    if (el('danceclip') && !film && showT <= 0 && state !== 'play') { var dl = danceFile && danceFor === riderI + '/' + (SKI ? 1 : 0) ? 'Share the dance clip' : 'Make a dance clip to share', dc = el('danceclip'); if (dc.textContent !== dl && dc.textContent.indexOf('clip') > 0 && dc.textContent.indexOf('not') < 0 && dc.textContent.indexOf('cannot') < 0) dc.textContent = dl; }
+    if (el('danceclip') && !film && !danceWait && showT <= 0 && state !== 'play') { var dl = danceFile && danceFor === riderI + '/' + (SKI ? 1 : 0) ? 'Share the dance clip' : 'Make a dance clip to share', dc = el('danceclip'); if (dc.textContent !== dl && dc.textContent.indexOf('clip') > 0 && dc.textContent.indexOf('not') < 0 && dc.textContent.indexOf('cannot') < 0) dc.textContent = dl; }
     if (showT > 0) { showT += dt; if (showT > (RD.clip ? Math.min(12, (RD.clip.n - 1) / RD.clip.fps) : 7)) showEnd(); }
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) el('toast').className = 'toast'; }
     if (lastBank && clock - lastBank > 1.6 && !chain.length && !airTricks.length) { lastBank = 0; showChain(); }
@@ -2098,13 +2098,15 @@
   // The phone shares a file only straight after a tap, so the button is pressed twice: once to make the clip, once to share it.
   var film = null, filmFile = null, filmTotal = 0;
   function filmOK() { return !!(window.MediaRecorder && canvas.captureStream && clips.length); }
-  var danceFile = null, danceFor = '';
+  var danceFile = null, danceFor = '', danceWait = false;
   function filmStart(isDance) {
     var w = 540, h = Math.round(Math.min(960, w * canvas.height / canvas.width) / 2) * 2, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     var type = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0]; if (!type) return false;
-    var rec; try { rec = new MediaRecorder(cv.captureStream(30), { mimeType: type, videoBitsPerSecond: 2500000 }); } catch (e) { return false; }
+    audio(); var stream = cv.captureStream(30), tap = null;
+    try { if (AC && out && AC.createMediaStreamDestination) { tap = AC.createMediaStreamDestination(); out.connect(tap); var at = tap.stream.getAudioTracks()[0]; if (at) stream.addTrack(at); } } catch (e) { tap = null; }   // the game's sound goes into the clip
+    var rec; try { rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000 }); } catch (e) { try { if (tap) out.disconnect(tap); } catch (e2) {} return false; }
     var parts = []; rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
-    rec.onstop = function () { var ext = type.indexOf('mp4') > 0 ? 'mp4' : 'webm', b = new Blob(parts, { type: type.split(';')[0] }); film = null; if (isDance) { if (!b.size) { el('danceclip').textContent = 'The clip did not record'; return; } danceFile = new File([b], 'powder-run-dance.' + ext, { type: b.type }); el('danceclip').textContent = 'Share the dance clip'; return; } if (!b.size) { el('clip').textContent = 'The clip did not record'; return; } filmFile = new File([b], 'powder-run.' + ext, { type: b.type }); el('clip').textContent = 'Share the clip'; };
+    rec.onstop = function () { try { if (tap) out.disconnect(tap); } catch (e) {} var ext = type.indexOf('mp4') > 0 ? 'mp4' : 'webm', b = new Blob(parts, { type: type.split(';')[0] }); film = null; if (isDance) { if (!b.size) { el('danceclip').textContent = 'The clip did not record'; return; } danceFile = new File([b], 'powder-run-dance.' + ext, { type: b.type }); el('danceclip').textContent = 'Share the dance clip'; return; } if (!b.size) { el('clip').textContent = 'The clip did not record'; return; } filmFile = new File([b], 'powder-run.' + ext, { type: b.type }); el('clip').textContent = 'Share the clip'; };
     film = { cv: cv, g: cv.getContext('2d'), rec: rec, n: 0, dance: !!isDance }; if (isDance) danceFile = null; else filmFile = null; return true;      // the recorder starts in filmFrame, once a frame of the game is on the clip's canvas
   }
   function filmFrame() {
@@ -2119,11 +2121,13 @@
   }
   function filmStop() { if (!film) return; if (film.rec.state !== 'inactive') film.rec.stop(); else { var id = film.dance ? 'danceclip' : 'clip'; film = null; if (el(id)) el(id).textContent = 'The clip did not record'; } }
   if (el('danceclip')) { if (!(window.MediaRecorder && canvas.captureStream)) el('danceclip').hidden = true; el('danceclip').addEventListener('click', function (e) {   // pressed twice, like the replay clip: once to make it, once to share it
-    e.stopPropagation(); this.blur(); if (state === 'play' || rp || showT > 0 || film) return; var key = riderI + '/' + (SKI ? 1 : 0);
+    e.stopPropagation(); this.blur(); if (state === 'play' || rp || showT > 0 || film || danceWait) return; var key = riderI + '/' + (SKI ? 1 : 0);
     if (danceFile && danceFor === key) { var d = { files: [danceFile], title: 'Powder Run', text: RD.n + ' dances on Powder Run' };
       if (navigator.canShare && navigator.canShare(d)) { navigator.share(d).catch(function () {}); return; }
       var a = document.createElement('a'); a.href = URL.createObjectURL(danceFile); a.download = danceFile.name; document.body.appendChild(a); a.click(); a.remove(); return; }
-    if (filmStart(true)) { danceFor = key; this.textContent = 'Making the clip'; el('dance').click(); } else this.textContent = 'This browser cannot record a clip';
+    var btn = this, n = 0; audio(); btn.textContent = 'Making the clip'; danceWait = true;
+    (function go() { if (!muted && AC && !trackOn && n++ < 25) { setTimeout(go, 200); return; } danceWait = false; if (state === 'play' || rp || showT > 0 || film) { btn.textContent = 'Make a dance clip to share'; return; }   // waits up to 5 seconds for the music to load, so the clip opens with sound
+      if (filmStart(true)) { danceFor = key; el('dance').click(); } else btn.textContent = 'This browser cannot record a clip'; })();
   }); }
   if (el('clip')) el('clip').addEventListener('click', function (e) {
     e.stopPropagation(); this.blur(); if (state !== 'done' || rp) return;
