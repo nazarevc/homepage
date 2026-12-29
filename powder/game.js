@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 83;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 84;                                            // shown above the title; keep equal to the ?v= number in index.html
   // The music tracks. All are released under CC0 (public domain): 1 to 3 from opengameart.org, 4 from Bandcamp, 5 to 7 from freemusicarchive.org. `bars` is the loop length where the file loops with no gap.
   var TRACKS = [{ f: 'music3.mp3?v=1', n: 'Night Prowler', by: 'Section 31' }, { f: 'music4.mp3?v=1', n: 'Technovillain', by: 'Joth' }, { f: 'music5.mp3?v=1', n: 'Winning the Race', by: 'Section 31' }, { f: 'music6.mp3?v=1', n: 'Techno Try', by: 'Twelvety9' }, { f: 'music7.mp3?v=1', n: 'Play Techno', by: 'Play House' }, { f: 'music8.mp3?v=1', n: 'Night Goodbye Scene', by: 'Pablo Perez' }, { f: 'music9.mp3?v=1', n: 'Magnificat (Vivaldi)', by: 'Timo Versemann' }], trackI = 0, trackPick = -1;   // trackPick: the track the player chose, or -1 for a random track at each event start (the default)
   try { var tp0 = parseInt(localStorage.getItem('nz-powder-pick'), 10); if (tp0 >= 0 && tp0 < TRACKS.length) trackPick = tp0; } catch (e) {}
@@ -1345,15 +1345,18 @@
     hd = 0; brk = 0; yaw = 0; pitch = 0; grab = false; rail = null; charging = false; sw = false; wipes++; meter = 0; rush = 0; sigN = 0; freeB = false; boostNow = false; shake = 0.8; S.crash(); toast(msg || 'Wipeout', '', 'bad');
   }
   // Five air tricks for each gear. Grab alone gives the first; Grab with a direction gives the others (the stick, a slide of the thumb off the Grab button, or keys 1 to 5).
-  var GRABS_B = { '': ['Indy', 250], l: ['Nose Grab', 300], r: ['Tail Grab', 300], u: ['Melon', 350], d: ['Stalefish', 400] };
-  var GRABS_S = { '': ['Safety', 250], l: ['Mute', 300], r: ['Tail Grab', 300], u: ['Spread Eagle', 350], d: ['Daffy', 400] };
+  // Boost held with Grab gives a second set of five (keys P, L, R, U, D).
+  var GRABS_B = { '': ['Indy', 250], l: ['Nose Grab', 300], r: ['Tail Grab', 300], u: ['Melon', 350], d: ['Stalefish', 400], P: ['Method', 450], L: ['Japan', 500], R: ['Crail', 500], U: ['Rocket Air', 550], D: ['Roast Beef', 600] };
+  var GRABS_S = { '': ['Safety', 250], l: ['Mute', 300], r: ['Tail Grab', 300], u: ['Spread Eagle', 350], d: ['Daffy', 400], P: ['Japan', 450], L: ['Mule Kick', 500], R: ['Truck Driver', 500], U: ['Iron Cross', 550], D: ['Backscratcher', 600] };
+  function bank2(k) { return k === '' ? 'P' : k.toUpperCase(); }
+  function dirOf(k) { return k === 'P' ? '' : k.toLowerCase(); }
   var GRABS = SKI ? GRABS_S : GRABS_B, lastGrab = '', sameN = 0, nagAt = -99;
   wheel();
   function nag() {                                            // the same grab three times running: the game says so, out loud where the browser can speak
     callout('Do not do the same lame trick every time'); if (muted || clock - nagAt < 12) return; nagAt = clock;
     try { if (window.speechSynthesis && window.SpeechSynthesisUtterance) { var u = new SpeechSynthesisUtterance("Don't do the same lame trick every time."); u.rate = 1.05; u.pitch = 0.9; u.volume = 1; speechSynthesis.cancel(); speechSynthesis.speak(u); } } catch (e) {}
   }
-  function wheel() { var w = el('wheel'); if (!w || !GRABS_B) return; var G = SKI ? GRABS_S : GRABS_B; w.innerHTML = '<b>Grab</b> ' + G[''][0] + '<br>\u2191 ' + G.u[0] + ' \u00b7 \u2193 ' + G.d[0] + '<br>\u2190 ' + G.l[0] + ' \u00b7 \u2192 ' + G.r[0]; }
+  function wheel() { var w = el('wheel'); if (!w || !GRABS_B) return; var G = SKI ? GRABS_S : GRABS_B; w.innerHTML = '<b>Grab</b> ' + G[''][0] + '<br>\u2191 ' + G.u[0] + ' \u00b7 \u2193 ' + G.d[0] + '<br>\u2190 ' + G.l[0] + ' \u00b7 \u2192 ' + G.r[0] + '<br><b>Boost + Grab</b> ' + G.P[0] + '<br>\u2191 ' + G.U[0] + ' \u00b7 \u2193 ' + G.D[0] + '<br>\u2190 ' + G.L[0] + ' \u00b7 \u2192 ' + G.R[0]; }
   var UBERS = { '': ['Sleigh Ride', 1600], l: ['Reindeer Games', 1800], r: ['Reindeer Games', 1800], u: ['Chimney Dive', 2000], d: ['Chimney Dive', 2000] };
   var grabAt0 = -9;                                           // when Grab was last pressed in the air: two quick presses make the signature move
   var SIGS = ['Dash Away', 'Tinsel Twister', 'Birch Switch', 'Meltdown'];                  // one per rider: Grab while you hold Boost, in the air
@@ -1424,14 +1427,14 @@
     if (bot) { var b = bot(); inp.sx = b.sx || 0; inp.sy = b.sy || 0; inp.jump = !!b.jump; inp.grab = !!b.grab; inp.boost = !!b.boost; inp.gdir = b.gdir == null ? null : b.gdir; return; }
     var L = keys.ArrowLeft || keys.a, Rk = keys.ArrowRight || keys.d, U = keys.ArrowUp || keys.w, D = keys.ArrowDown || keys.s;
     inp.sx = (L ? -1 : 0) + (Rk ? 1 : 0) || pad.sx || tilt.sx; inp.sy = (U ? -1 : 0) + (D ? 1 : 0) || pad.sy;
-    inp.jump = !!keys[' '] || pad.jump; var nk = keys['1'] ? '' : keys['2'] ? 'u' : keys['3'] ? 'd' : keys['4'] ? 'l' : keys['5'] ? 'r' : null;   // keys 1 to 5: one key for each air trick
+    inp.jump = !!keys[' '] || pad.jump; var nk = keys['1'] || keys['!'] ? '' : keys['2'] || keys['@'] || keys['"'] ? 'u' : keys['3'] || keys['#'] ? 'd' : keys['4'] || keys['$'] ? 'l' : keys['5'] || keys['%'] ? 'r' : null;   // keys 1 to 5: one key for each air trick
     inp.grab = !!(keys.z || keys.j || keys.e) || pad.grab || nk !== null; inp.gdir = nk !== null ? nk : pad.grab ? pad.gdir : null; inp.boost = !!(keys.Shift || keys.x || keys.k) || pad.boost;
   }
   function play(dt) {
     time += dt; readInput();
     var live = tumble <= 0; if (tumble > 0) { tumble -= dt; if (grounded) puff(x, y + 0.2, -s, 3, 5); } if (safe > 0) safe -= dt; if (santa > 0) santa -= dt; if (landT > 0) landT -= dt * 2.2;
     steer += ((live ? inp.sx : 0) - steer) * Math.min(1, dt * 7);
-    var boosting = live && inp.boost && (meter > 0 || santa > 0 || freeB); if (boosting && santa <= 0 && !freeB) meter = Math.max(0, meter - 0.22 * dt);
+    var boosting = live && inp.boost && !(grab && !grounded) && (meter > 0 || santa > 0 || freeB);   // Boost held with a grab picks the second set of tricks and spends no boost if (boosting && santa <= 0 && !freeB) meter = Math.max(0, meter - 0.22 * dt);
     if (boosting && !boostWas && (grounded || rail)) { if (sp < 42) sp += 2.6; shake = Math.max(shake, 0.3); S.boost(); puff(x, y + 0.2, -s + 1, 26, 7, 0, 5); }      // the kick as the boost comes in
     boostWas = boosting; boostNow = boosting || rush > 0;
     // jump: hold to charge, release to pop
@@ -1492,8 +1495,8 @@
         if (yawMom) { yaw += yawMom * dt; yawMom *= Math.pow(0.12, dt); if (Math.abs(yawMom) < 25) yawMom = 0; } if (pitchMom) { pitch += pitchMom * dt; pitchMom *= Math.pow(0.12, dt); if (Math.abs(pitchMom) < 25) pitchMom = 0; }
         if (Math.abs(inp.sx) > 0.2) yaw += inp.sx * (santa > 0 ? 580 : 500) * spinK * dt; else if (!yawMom) { var ty = Math.round(yaw / 180) * 180; yaw += clamp(ty - yaw, -330 * dt, 330 * dt); }
         if (Math.abs(inp.sy) > 0.45) pitch += (inp.sy > 0 ? 1 : -1) * (santa > 0 ? 500 : 440) * spinK * dt; else if (!pitchMom) { var tp = Math.round(pitch / 360) * 360; if (Math.abs(pitch - tp) > 150) tp = pitch > tp ? tp + 360 : tp - 360; pitch += clamp(tp - pitch, -480 * dt, 480 * dt); }
-        if (inp.grab && !grab) { var grabAt = grabAt0; grabAt0 = airT; grab = true; grabT = 0; var k = inp.gdir !== null ? inp.gdir : Math.abs(inp.sy) > 0.5 ? (inp.sy < 0 ? 'u' : 'd') : Math.abs(inp.sx) > 0.5 ? (inp.sx < 0 ? 'l' : 'r') : ''; grabKind = (santa > 0 ? 'U' : 'N') + k; if ((inp.boost || (airT - grabAt < 0.45 && airT > grabAt)) && meter >= 0.25) { meter -= 0.25; grabKind = 'G' + (riderI === 1 ? '' : 'u'); toast(SIGS[riderI] || SIGS[0], 'Signature move', 'gold'); } }
-        if (grab && inp.grab && inp.gdir !== null && grabKind.charAt(0) !== 'G' && grabKind.slice(1) !== inp.gdir) { if (grabT >= 0.25) endGrab(), grab = true; grabKind = grabKind.charAt(0) + inp.gdir; grabT = 0; }   // the thumb slides to another trick in the same air
+        if (inp.grab && !grab) { var grabAt = grabAt0; grabAt0 = airT; grab = true; grabT = 0; var k = inp.gdir !== null ? inp.gdir : Math.abs(inp.sy) > 0.5 ? (inp.sy < 0 ? 'u' : 'd') : Math.abs(inp.sx) > 0.5 ? (inp.sx < 0 ? 'l' : 'r') : ''; if (inp.boost && santa <= 0) k = bank2(k); grabKind = (santa > 0 ? 'U' : 'N') + k; if (airT - grabAt < 0.45 && airT > grabAt && meter >= 0.25) { meter -= 0.25; grabKind = 'G' + (riderI === 1 ? '' : 'u'); toast(SIGS[riderI] || SIGS[0], 'Signature move', 'gold'); } }
+        if (grab && inp.grab && grabKind.charAt(0) !== 'G') { var kc = grabKind.slice(1), two = kc !== dirOf(kc) || kc === 'P' || (inp.boost && grabKind.charAt(0) === 'N'), dn = inp.gdir !== null ? inp.gdir : dirOf(kc), kn = two && grabKind.charAt(0) === 'N' ? bank2(dn) : dn; if (kn !== kc) { if (grabT >= 0.25) endGrab(), grab = true; grabKind = grabKind.charAt(0) + kn; grabT = 0; } }   // a slide of the thumb, or Boost pressed late, changes the trick in the same air   // the thumb slides to another trick in the same air
         if (grab) { if (inp.grab) grabT += dt; else endGrab(); }
         // the count as it happens: each half turn and each full flip shows the moment it is complete
         var nS = Math.floor(Math.abs(yaw) / 180 + 0.12), nF = Math.floor(Math.abs(pitch) / 360 + 0.1); if (nS !== liveS || nF !== liveF) { if (nS > liveS || nF > liveF) { callout((nS ? nS * 180 + (nF ? ' + ' : '') : '') + (nF ? (nF > 1 ? ['', '', 'Double ', 'Triple ', 'Quad '][Math.min(nF, 4)] : '') + (pitch > 0 ? 'Backflip' : 'Frontflip') : '')); S.trick(nS + nF * 2); } liveS = nS; liveF = nF; }
@@ -1939,7 +1942,7 @@
 
   // ---------- drawing the frame ----------
   var look = new T.Vector3();
-  var GSG = /[?&]gsg=-1/.test(location.search) ? -1 : 1, deckY = 0, gOff = new T.Vector3(), gWant = new T.Vector3(), gT = new T.Vector3(), gSh = new T.Vector3(), grabGap = 0;
+  var GSG = /[?&]gsg=-1/.test(location.search) ? -1 : 1, deckY = 0, gOff = new T.Vector3(), gWant = new T.Vector3(), gT = new T.Vector3(), gT2 = new T.Vector3(), gSh = new T.Vector3(), grabGap = 0;
   var dropG = new T.Group(); dropG.visible = false; scene.add(dropG);
   function dropGear() { while (dropG.children.length) dropG.remove(dropG.children[0]); var c = deckG.clone(); c.visible = true; c.position.set(0, 0, 0); c.rotation.set(0, 0.5, 0.12); dropG.add(c); if (SKI) arms.forEach(function (A) { var q = new T.Mesh(limbGeo, Q.dark); q.scale.set(0.011, 1.05, 0.011); q.rotation.set(Math.PI / 2, 0, 0.3 + A.sd * 0.2); q.position.set(A.sd * 0.35, 0.03, 0.2); dropG.add(q); }); }
   function pose(dt) {
@@ -1958,7 +1961,7 @@
     var dz = 0, dy = 0, dx2 = 0, dpy = 0;
     if (tumble > 0 && playing) { dx2 = tumble * 17; dy = tumble * 11; dpy = Math.sin(Math.min(1, tumble) * 3.14) * 1.1; rider.position.y += Math.abs(Math.sin(tumble * 8)) * 0.55 * Math.min(1, tumble * 1.5); }   // a real tumble: he bounces, and the board flies off his feet
     else if (sig1) { dpy = 0.34; dz = Math.sin(clock * 5) * 0.12; }
-    else if (grab && !grounded) { if (uber) { dpy = 1.75; dy = clock * 14; if (k === 'u' || k === 'd') dx2 = 1.2; } else if (k === 'l') dy = 0.6; else if (k === 'r') dy = -0.6; else if (k === 'u') dx2 = -0.5; else if (k === 'd') dz = 0.5; else dx2 = 0.3; }
+    else if (grab && !grounded) { if (uber) { dpy = 1.75; dy = clock * 14; if (k === 'u' || k === 'd') dx2 = 1.2; } else if (k === 'l') dy = 0.6; else if (k === 'r') dy = -0.6; else if (k === 'u') dx2 = -0.5; else if (k === 'd') dz = 0.5; else if (SKI) dx2 = 0.3; else if (k === 'P') { dx2 = -0.5; dz = -0.75; dy = 0.35; } else if (k === 'L') { dz = 0.6; dy = 0.5; } else if (k === 'R') { dy = -0.75; dz = 0.3; } else if (k === 'U') dx2 = 0.75; else if (k === 'D') { dz = -0.55; dy = -0.4; } else dx2 = 0.3; }
     if (charging && grounded && playing) dx2 -= 0.1 * Math.min(1, charge / 0.5);
     if (danceOn && !dropG.visible) { dropGear(); var da = Math.min(1, doneT / 2.5) * 2.6 + 1.3; dropG.position.set(x + Math.sin(da) * 1.5, ground(x + Math.sin(da) * 1.5, s - Math.cos(da) * 1.5) + 0.03, -s + Math.cos(da) * 1.5); dropG.visible = true; } else if (!danceOn && dropG.visible) dropG.visible = false;
     deckG.visible = !danceOn; if (danceOn) { dx2 = dy = dz = 0; dpy = 0; }
@@ -1985,14 +1988,17 @@
     head.rotation.set(0, lerp((SKI ? (sw && onSnow ? 1.25 : 0) : 1.15) - twist, clamp(lyaw, -1.45, 1.45), lw), lerp(bend * 0.75, clamp(lpit, -0.45, 0.75), lw));
     if (RD.blob) { blob.position.set(hipX * 0.7, (hipY + 0.14) / 2, 0); blob.scale.set(0.3, (hipY + 0.02) / 2, 0.31); }
     // A grab: the hand must hold the board or the ski. Where the arm is too short, the knees come up and bring it to the hand.
-    var split = SKI && grab && !grounded && !uber && !sig1 && (k === 'u' || k === 'd') && !(tumble > 0 && playing); if (split) splitWas = k;
+    var split = SKI && grab && !grounded && !uber && !sig1 && (k === 'u' || k === 'd' || k === 'L' || k === 'U' || k === 'D') && !(tumble > 0 && playing); if (split) splitWas = k;
     splitK += ((split ? 1 : 0) - splitK) * Math.min(1, dt * 11); if (splitK < 0.002) splitK = 0;
-    skiG.forEach(function (g, i) { var sd = i ? 1 : -1; if (splitWas === 'u') { g.position.set(sd * 0.42 * splitK, 0, 0); g.rotation.set(0, -sd * 0.42 * splitK, -sd * 0.32 * splitK); } else { g.position.set(0, 0, -sd * 0.46 * splitK); g.rotation.set(sd * 0.95 * splitK, 0, 0); } });   // Spread Eagle: both skis out to the sides. Daffy: one tip up in front, one tail up behind
-    var gArm = SKI ? (k === 'l' ? -1 : 1) : (k === 'l' || k === 'u') ? -1 : 1, gOn = grab && !grounded && !uber && !sig1 && !split && !(tumble > 0 && playing); gWant.set(0, 0, 0);
+    skiG.forEach(function (g, i) { var sd = i ? 1 : -1; if (splitWas === 'L') { g.position.set(0.3 * splitK, 0.12 * splitK, 0); g.rotation.set(0, 0.9 * splitK, 0.25 * splitK); } else if (splitWas === 'U') { g.position.set(0, sd * 0.04 * splitK, 0); g.rotation.set(0, sd * 0.6 * splitK, 0); } else if (splitWas === 'D') { g.position.set(0, 0.1 * splitK, 0.12 * splitK); g.rotation.set(1.15 * splitK, 0, 0); } else if (splitWas === 'u') { g.position.set(sd * 0.42 * splitK, 0, 0); g.rotation.set(0, -sd * 0.42 * splitK, -sd * 0.32 * splitK); } else { g.position.set(0, 0, -sd * 0.46 * splitK); g.rotation.set(sd * 0.95 * splitK, 0, 0); } });   // Spread Eagle: both skis out to the sides. Daffy: one tip up in front, one tail up behind
+    var both = !SKI ? k === 'U' : k === 'R', gArm = SKI ? (k === 'l' ? -1 : 1) : (k === 'l' || k === 'u' || k === 'P' || k === 'L') ? -1 : 1, gOn = grab && !grounded && !uber && !sig1 && !split && !(tumble > 0 && playing); gWant.set(0, 0, 0);
     if (gOn) {
-      if (SKI) { if (k === 'l') gT.set(-gArm * 0.13, 0.07, -0.18); else if (k === 'r') gT.set(gArm * 0.14, 0.07, 0.36); else gT.set(gArm * 0.2, 0.06, 0.05); }   // Mute: the hand crosses to the other ski. Tail Grab. Safety: the outside of the ski under the boot
+      if (SKI && k === 'P') gT.set(-gArm * 0.13, 0.07, 0.24); else if (SKI && k === 'R') { gT.set(gArm * 0.13, 0.09, -0.6); gT2.set(-gArm * 0.13, 0.09, -0.6); }   // Japan: the hand goes behind to the other ski. Truck Driver: a hand on each tip
+      else if (!SKI && k === 'P') gT.set(-0.17, 0.08, 0); else if (!SKI && k === 'L') gT.set(0.17, 0.08, -0.3); else if (!SKI && k === 'R') gT.set(0.17, 0.08, -0.5); else if (!SKI && k === 'U') { gT.set(0.09, 0.1, -0.66); gT2.set(-0.09, 0.1, -0.66); } else if (!SKI && k === 'D') gT.set(-0.17, 0.08, 0.02);   // Method, Japan, Crail, Rocket Air (both hands on the nose), Roast Beef
+      else if (SKI) { if (k === 'l') gT.set(-gArm * 0.13, 0.07, -0.18); else if (k === 'r') gT.set(gArm * 0.14, 0.07, 0.36); else gT.set(gArm * 0.2, 0.06, 0.05); }   // Mute: the hand crosses to the other ski. Tail Grab. Safety: the outside of the ski under the boot
       else if (k === 'l') gT.set(0, 0.1, -0.64); else if (k === 'r') gT.set(0, 0.1, 0.64); else if (k === 'u') gT.set(-0.17, 0.08, -0.05); else if (k === 'd') gT.set(-0.17, 0.08, 0.3); else gT.set(0.17, 0.08, 0.05);   // Nose, Tail, Melon (front hand, heel edge), Stalefish (back hand, heel edge, behind the back leg), Indy
-      gT.applyEuler(deckG.rotation); gT.y += deckY; if (SKI) toB(gT);
+      gT.applyEuler(deckG.rotation); gT.y += deckY; if (SKI) toB(gT); if (both) { gT2.applyEuler(deckG.rotation); gT2.y += deckY; if (SKI) toB(gT2); }
+      if (SKI && k === 'P') { torso.rotation.y -= GSG * 0.6; torso.rotation.z += 0.15; } else if (both) torso.rotation.z -= 0.35; else
       if (!SKI && (k === 'l' || k === 'r')) { torso.rotation.x += GSG * gArm * 0.5; torso.rotation.z += 0.2; } else if (SKI && k === 'r') { torso.rotation.y -= GSG * gArm * 0.95; torso.rotation.z += 0.3; }   // the body turns to a nose or tail hold
       gSh.set(DM.shX, DM.shY, gArm * DM.shW).applyEuler(torso.rotation).add(torso.position);
       var gd = gSh.distanceTo(gT), reach = (DM.a1 + DM.a2) * 0.97 + 0.05; if (gd > reach) gWant.subVectors(gSh, gT).multiplyScalar(Math.min(0.46, gd - reach) / gd);
@@ -2012,7 +2018,8 @@
       else if (uber) A.to.set(0.05, dpy - 0.08, sd * 0.2);
       else if (pushT > 0 && playing) A.to.set(pushSide * 0.75, hipY + DM.shY * 0.75, sd * 0.2);                 // the shove: both hands out to the side he pushes
       else if (state === 'done' && sd < 0) A.to.set(0.2, hipY + 0.92, sd * 0.42 + Math.sin(clock * 8) * 0.16);   // a wave at the finish
-      else if (split) A.to.set(k === 'u' ? 0.05 : sd * 0.22, hipY + DM.shY * (k === 'u' ? 1.25 : 0.95), sd * (DM.shW + (k === 'u' ? 0.5 : 0.34)));   // arms wide and high in a Spread Eagle, out to the sides in a Daffy
+      else if (split) A.to.set(k === 'u' || k === 'U' ? 0.05 : k === 'D' ? 0.3 : sd * 0.22, hipY + DM.shY * (k === 'u' ? 1.25 : k === 'D' ? 1.3 : 0.95), sd * (DM.shW + (k === 'u' || k === 'U' ? 0.5 : 0.34)));   // arms wide and high in a Spread Eagle, out to the sides in a Daffy
+      else if (gOn && both && sd !== gArm) { A.to.copy(gT2).add(gOff); A.now.lerp(A.to, Math.min(1, dt * 9)); }
       else if (gOn && sd === gArm) { A.to.copy(gT).add(gOff); A.now.lerp(A.to, Math.min(1, dt * 9)); }                 // the grabbing hand goes to its hold
       else if (grab && !grounded) A.to.set(0.12, hipY + 0.2, sd * 0.3);                                 // the free arm stays low and loose
       else if (tuck > 0.3 && grounded) A.to.set(SKI ? 0.34 : -0.16, hipY + (SKI ? 0.12 : 0.04), sd * 0.1);                          // a tuck: hands behind the back
@@ -2199,8 +2206,8 @@
   })();
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   el('keys').innerHTML = coarse
-    ? '<b>Left thumb</b><span>Carve. Up to tuck, down to brake. In the air: spin and flip</span><b>Tilt</b><span>Or lean the phone to steer and spin</span><b>Jump</b><span>Hold to wind up. Let go right at the lip of a kicker for a perfect launch. Hold the stick to a side as you wind up and you spin faster</span><b>Grab</b><span>Hold in the air. Slide your thumb off the button, up, down, left or right, for the four other tricks</span><b>Push</b><span>On the snow the Grab button shoves a rival beside you</span><b>Boost</b><span>Spend the bar. Tricks fill it</span><b>Signature</b><span>In the air, tap Grab twice fast and hold. Costs a quarter of the bar</span><b>Chain</b><span>Land the next trick before the gold bar empties. A fall loses it all</span><b>Rails</b><span>Land on a candy cane to grind</span>'
-    : '<b>Arrows</b><span>Carve. Up to tuck, down to brake. In the air: spin and flip</span><b>Space</b><span>Hold to wind up. Let go right at the lip of a kicker for a perfect launch. Hold an arrow as you wind up and you spin faster</span><b>Z</b><span>In the air: grab. On the snow: push a rival beside you</span><b>Shift</b><span>Boost. Tricks fill the bar</span><b>Z, Z</b><span>In the air, tap twice fast and hold: the signature move. Costs a quarter of the bar</span><b>Chain</b><span>Land the next trick before the gold bar empties. A fall loses it all</span><b>Rails</b><span>Land on a candy cane to grind</span>';
+    ? '<b>Left thumb</b><span>Carve. Up to tuck, down to brake. In the air: spin and flip</span><b>Tilt</b><span>Or lean the phone to steer and spin</span><b>Jump</b><span>Hold to wind up. Let go right at the lip of a kicker for a perfect launch. Hold the stick to a side as you wind up and you spin faster</span><b>Grab</b><span>Hold in the air. Slide your thumb off the button, up, down, left or right, for the four other tricks. Hold Boost too for a second set of five</span><b>Push</b><span>On the snow the Grab button shoves a rival beside you</span><b>Boost</b><span>Spend the bar. Tricks fill it</span><b>Signature</b><span>In the air, tap Grab twice fast and hold. Costs a quarter of the bar</span><b>Chain</b><span>Land the next trick before the gold bar empties. A fall loses it all</span><b>Rails</b><span>Land on a candy cane to grind</span>'
+    : '<b>Arrows</b><span>Carve. Up to tuck, down to brake. In the air: spin and flip</span><b>Space</b><span>Hold to wind up. Let go right at the lip of a kicker for a perfect launch. Hold an arrow as you wind up and you spin faster</span><b>Z</b><span>In the air: grab. On the snow: push a rival beside you</span><b>1 to 5</b><span>The five air tricks, one key each. Hold X too for the second five</span><b>Shift</b><span>Boost. Tricks fill the bar</span><b>Z, Z</b><span>In the air, tap twice fast and hold: the signature move. Costs a quarter of the bar</span><b>Chain</b><span>Land the next trick before the gold bar empties. A fall loses it all</span><b>Rails</b><span>Land on a candy cane to grind</span>';
 
   // Tilt steering: lean the phone left and right. The stick still works and wins while it is held.
   // iPhone asks for leave to read motion, and only inside a tap, so the switch and the start button both ask.
