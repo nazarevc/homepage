@@ -5,9 +5,9 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 74;                                            // shown above the title; keep equal to the ?v= number in index.html
-  // The music tracks. All are from opengameart.org and released under CC0 (public domain). `bars` is the loop length where the file loops with no gap.
-  var TRACKS = [{ f: 'music.mp3?v=1', n: 'Neon Sign Circuit', by: 'MintoDog', L: 60 / 145 * 240 }, { f: 'music2.mp3?v=1', n: 'Neon Sign Circuit Climax', by: 'MintoDog', L: 60 / 160 * 240 }, { f: 'music3.mp3?v=1', n: 'Night Prowler', by: 'Section 31' }, { f: 'music4.mp3?v=1', n: 'Technovillain', by: 'Joth' }, { f: 'music5.mp3?v=1', n: 'Winning the Race', by: 'Section 31' }], trackI = 0;
+  var VERSION = 75;                                            // shown above the title; keep equal to the ?v= number in index.html
+  // The music tracks. All are released under CC0 (public domain): 1 to 5 from opengameart.org, 6 from Bandcamp, 7 to 9 from freemusicarchive.org. `bars` is the loop length where the file loops with no gap.
+  var TRACKS = [{ f: 'music.mp3?v=1', n: 'Neon Sign Circuit', by: 'MintoDog', L: 60 / 145 * 240 }, { f: 'music2.mp3?v=1', n: 'Neon Sign Circuit Climax', by: 'MintoDog', L: 60 / 160 * 240 }, { f: 'music3.mp3?v=1', n: 'Night Prowler', by: 'Section 31' }, { f: 'music4.mp3?v=1', n: 'Technovillain', by: 'Joth' }, { f: 'music5.mp3?v=1', n: 'Winning the Race', by: 'Section 31' }, { f: 'music6.mp3?v=1', n: 'Techno Try', by: 'Twelvety9' }, { f: 'music7.mp3?v=1', n: 'Play Techno', by: 'Play House' }, { f: 'music8.mp3?v=1', n: 'Night Goodbye Scene', by: 'Pablo Perez' }, { f: 'music9.mp3?v=1', n: 'Magnificat (Vivaldi)', by: 'Timo Versemann' }], trackI = 0;
   try { trackI = Math.min(TRACKS.length - 1, Math.max(0, parseInt(localStorage.getItem('nz-powder-track'), 10) || 0)); } catch (e) {}
   function trackLabel() { var k = TRACKS[trackI]; if (el('ver')) el('ver').textContent = 'Version ' + VERSION + ' \u00b7 Music: ' + k.n + ' by ' + k.by + ' (CC0)'; if (el('tune')) el('tune').textContent = 'Music ' + (trackI + 1) + ' of ' + TRACKS.length + ': ' + k.n; }
   trackLabel();
