@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 75;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 76;                                            // shown above the title; keep equal to the ?v= number in index.html
   // The music tracks. All are released under CC0 (public domain): 1 to 5 from opengameart.org, 6 from Bandcamp, 7 to 9 from freemusicarchive.org. `bars` is the loop length where the file loops with no gap.
   var TRACKS = [{ f: 'music.mp3?v=1', n: 'Neon Sign Circuit', by: 'MintoDog', L: 60 / 145 * 240 }, { f: 'music2.mp3?v=1', n: 'Neon Sign Circuit Climax', by: 'MintoDog', L: 60 / 160 * 240 }, { f: 'music3.mp3?v=1', n: 'Night Prowler', by: 'Section 31' }, { f: 'music4.mp3?v=1', n: 'Technovillain', by: 'Joth' }, { f: 'music5.mp3?v=1', n: 'Winning the Race', by: 'Section 31' }, { f: 'music6.mp3?v=1', n: 'Techno Try', by: 'Twelvety9' }, { f: 'music7.mp3?v=1', n: 'Play Techno', by: 'Play House' }, { f: 'music8.mp3?v=1', n: 'Night Goodbye Scene', by: 'Pablo Perez' }, { f: 'music9.mp3?v=1', n: 'Magnificat (Vivaldi)', by: 'Timo Versemann' }], trackI = 0;
   try { trackI = Math.min(TRACKS.length - 1, Math.max(0, parseInt(localStorage.getItem('nz-powder-track'), 10) || 0)); } catch (e) {}
@@ -1363,6 +1363,11 @@
     if (SCHOOL) schoolSaw(airTricks, nk); meter = Math.min(1, meter + airTricks.reduce(function (a, t) { return a + t.pts; }, 0) / 70000); gap = null; chain = chain.concat(airTricks); airTricks = []; chainT = CHAIN_T; showChain();
   }
   var sw = false;                                             // riding switch on a board, or backwards on skis: a landed 180 turns him round, the next one turns him back
+  var showT = 0;                                              // the Dance button on the start panel: the picked rider dances close up until a tap or the end of the clip
+  function dTime() { return showT > 0 ? showT : danceT; }
+  function showEnd() { if (showT <= 0) return; showT = 0; dropG.visible = false; if (state !== 'play') el('panel').hidden = false; }
+  if (el('dance')) el('dance').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state === 'play' || rp || showT > 0) return; audio(); showT = 0.001; doneT = Math.max(doneT, 9); el('panel').hidden = true; toast(RD.n || 'Dance', 'Tap to stop', 'hint'); });
+  document.addEventListener('pointerdown', function () { if (showT > 0.5) showEnd(); });
   var dance = false, danceT = 0, danceOn = false, DANCE_S = 6.5;   // the finish dance: the race winner, or any finisher in the other events; the gear comes off and the camera moves in
   function land() {
     var slp = ground(x, s + 0.5) - ground(x, s - 0.5), vn = -(vy - slp * v) / Math.sqrt(1 + slp * slp), hard = clamp((vn - 5) / 11, 0, 1);   // vn: how fast he meets the snow, square on
@@ -1885,7 +1890,7 @@
     sh.hidden = false; if (el('replay')) el('replay').hidden = !clips.length; filmTotal = total; filmFile = null; if (el('clip')) { el('clip').hidden = !filmOK(); el('clip').textContent = 'Make a replay clip to share'; } el('go').textContent = circ ? (circ.done ? 'Circuit done' : 'Next event') : 'Ride again'; el('panel').hidden = false; if (net) { if (net.dead) { netClear(); net = null; } netUI(); } el('dare').hidden = true; offerShare(total); if (mode !== 'race') record(total); else if (!wasNet && time > 30) record(Math.round(1000000 - time * 100));
   }
   function start() {
-    raceN = 4; pushedNow = [0, 0, 0]; audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [], phase: '', idle: 0, shown: lastClip }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(SCHOOL ? 0 : DAILY ? DWX : mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'race') { var ang = RIV.filter(function (r, i) { return GRUDGE[i] >= 1; }).map(function (r) { return r.n0 || r.n; }); if (ang.length) setTimeout(function () { if (state === 'play' && !netRace()) toast(ang.join(' and ') + (ang.length > 1 ? ' have' : ' has') + ' not forgotten', 'Watch your sides', 'bad'); }, 5200); }
+    showT = 0; raceN = 4; pushedNow = [0, 0, 0]; audio(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [], phase: '', idle: 0, shown: lastClip }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(SCHOOL ? 0 : DAILY ? DWX : mode === 'air' || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'race') { var ang = RIV.filter(function (r, i) { return GRUDGE[i] >= 1; }).map(function (r) { return r.n0 || r.n; }); if (ang.length) setTimeout(function () { if (state === 'play' && !netRace()) toast(ang.join(' and ') + (ang.length > 1 ? ' have' : ' has') + ' not forgotten', 'Watch your sides', 'bad'); }, 5200); }
     if (SCHOOL) schoolPlace(0); else if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
   }
   var secI = 0;
@@ -1925,7 +1930,7 @@
     if (tumble > 0 && playing) spin.rotation.set(tumble * 13, tumble * 8, 0);
     else { var sg = sw ? -1 : 1; spin.rotation.set(sg * ((onSnow ? Math.atan(sl) : Math.atan(sl) * 0.3) + pitch * Math.PI / 180),
       -yaw * Math.PI / 180 - (grounded ? hd + Math.atan(dcx) : Math.atan2(vx, Math.max(v, 1))) * (playing ? 1 : 0) + brk * 1.25 + (rail ? (grindEntry === 2 ? Math.PI / 2 : 0.25) : 0) + (sw ? Math.PI : 0), -sg * leanS); }
-    danceOn = dance && danceT > 0 && state === 'done' && !rp; var dB = danceOn ? clock * 7.2 : 0, dK = danceOn ? Math.min(1, danceT * 2.5) : 0;
+    danceOn = (dance && danceT > 0 && state === 'done' && !rp) || showT > 0; var dB = danceOn ? clock * 7.2 : 0, dK = danceOn ? Math.min(1, dTime() * 2.5) : 0;
     if (danceOn) { var ca = Math.min(1, doneT / 2.5) * 2.6; spin.rotation.set(0, (SKI ? ca + Math.PI : ca - Math.PI / 2) + Math.sin(dB * 0.5) * 0.35 * dK, 0); }   // he turns to the camera
     var leanKeep = leanS; if (sw) leanS = -leanS; if (danceOn) leanS = 0;                    // seen from his own body, a rider who faces the other way leans the other way
     // the board in his hands
@@ -1999,7 +2004,7 @@
     });
     handCurl += (((SKI && !danceOn) || (grab && !grounded) ? 1.3 : 0.45) - handCurl) * Math.min(1, dt * 10);
     if (gOn) { var gA = arms[gArm < 0 ? 0 : 1]; grabGap = gA.e.distanceTo(_v2.copy(gT).add(gOff)); } else grabGap = -1;
-    var clipOn = danceOn && RD.mesh && RD.clip; body.rotation.y = clipOn ? 0 : SKI ? Math.PI / 2 : 0; if (clipOn) { body.position.set(0, 0, 0); body.rotation.x = body.rotation.z = 0; spin.rotation.set(0, Math.min(1, doneT / 2.5) * 2.6 - Math.PI / 2, 0); clipPose(RD, danceT); } else if (RD.mesh) rig(RD);
+    var clipOn = danceOn && RD.mesh && RD.clip; body.rotation.y = clipOn ? 0 : SKI ? Math.PI / 2 : 0; if (clipOn) { body.position.set(0, 0, 0); body.rotation.x = body.rotation.z = 0; spin.rotation.set(0, Math.min(1, doneT / 2.5) * 2.6 - Math.PI / 2, 0); clipPose(RD, dTime()); } else if (RD.mesh) rig(RD);
     leanS = leanKeep;
     rider.visible = !(safe > 0 && safe <= 2 && tumble <= 0 && Math.floor(safe * 12) % 2);
     var hgt = Math.max(0, y - gy), k2 = Math.max(0.25, 1 - hgt * 0.06); shadow.position.set(x, gy + 0.06, -s); shadow.scale.set(k2 * 0.6, k2 * 1.05, 1); shadow.material.opacity = (moonLight.castShadow ? 0.14 : 0.42) * k2; shadow.rotation.set(-Math.PI / 2 + Math.atan(sl), 0, spin.rotation.y, 'YXZ');
@@ -2023,8 +2028,8 @@
       var ra = 1.0 - rp.ct * 0.28, rR = 5.6, rx = x + Math.cos(ra) * rR, rz = -s - Math.sin(ra) * rR;
       camera.position.set(rx, Math.max(y + 1.1, ground(rx, -rz) + 1.3), rz); look.set(x, y + 1.0, -s);
     }
-    else if (state === 'ready') { var a = Math.sin(clock * 0.3) * 0.9; camera.position.set(x + Math.sin(a) * 6.5, y + 2.8, -s + Math.cos(a) * 6.5); look.set(x, y - 1.5, -s - 18); }
-    else if (state === 'done') { var a2 = Math.min(1, doneT / 2.5) * 2.6, zk = danceOn ? smooth(Math.min(1, danceT / 0.9)) : 0, cR = lerp(7, 3.3, zk); camera.position.set(x + Math.sin(a2) * cR, camY + lerp(2.8, 1.5, zk), -s + Math.cos(a2) * cR); look.set(x, y + lerp(1.1, 0.95, zk), -s); }
+    else if (state === 'ready' && showT <= 0) { var a = Math.sin(clock * 0.3) * 0.9; camera.position.set(x + Math.sin(a) * 6.5, y + 2.8, -s + Math.cos(a) * 6.5); look.set(x, y - 1.5, -s - 18); }
+    else if (state === 'done' || showT > 0) { var a2 = Math.min(1, doneT / 2.5) * 2.6, zk = danceOn ? smooth(Math.min(1, dTime() / 0.9)) : 0, cR = lerp(7, 3.3, zk); camera.position.set(x + Math.sin(a2) * cR, camY + lerp(2.8, 1.5, zk), -s + Math.cos(a2) * cR); look.set(x, y + lerp(1.1, 0.95, zk), -s); }
     else if (pov) {                                           // through the rider's eyes: the board and the hill, and the world rolls when he does
       var ey = 1.5 * RD.k * (0.55 + 0.45 * crouchS), sy0 = spin.rotation.y, fwx = -Math.sin(sy0), fwz = -Math.cos(sy0), tum = tumble > 0 ? tumble : 0;
       camera.position.set(x + (Math.random() - 0.5) * shake * 0.5, y + ey + (Math.random() - 0.5) * shake * 0.5, -s - 0.15);
@@ -2074,6 +2079,7 @@
       if (mode === 'air' && ev.phase) airIdle(dt); else if (netHold <= 0) { var dtp = dt * slowK; play(dtp); time += dt - dtp; rivalsStep(dtp); netStep(dt); ghostStep(); mapDraw(); if (state === 'play' && mode !== 'air') { while (secI + 1 < SECTIONS.length && s > SECTIONS[secI + 1][0]) { secI++; toast(SECTIONS[secI][1], '', 'gold'); } } } }
     else if (state === 'done') { if (rp) rpStep(dt); else { coast(dt); rivalsStep(dt); netStep(dt); } }
     else { x = cx(8); s = 8; y = ground(x, s); steer = Math.sin(clock) * 0.2; }
+    if (showT > 0) { showT += dt; if (showT > (RD.clip ? Math.min(12, (RD.clip.n - 1) / RD.clip.fps) : 7)) showEnd(); }
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) el('toast').className = 'toast'; }
     if (lastBank && clock - lastBank > 1.6 && !chain.length && !airTricks.length) { lastBank = 0; showChain(); }
     hudT += dt; if (hudT > 0.1) { hudT = 0; hud(); }
@@ -2206,7 +2212,7 @@
   netUI(); (function (m) { if (m && !DAILY && !SCHOOL) netJoin(m[1].toLowerCase()); })(/[?&]room=([a-zA-Z0-9]{4,8})/.exec(location.search));
   if (manual) { tick(0.016); draw(); } else requestAnimationFrame(frame);
   window.__game = {
-    dance: function () { return [dance, danceT, danceOn, sw]; },
+    dance: function () { return [dance, danceT, danceOn, sw, showT]; },
     dbg: function () { return [rider.visible, rider.position.toArray(), camera.position.toArray(), deckG.position.toArray(), torso.position.toArray(), camV, safe, legs[0].foot.toArray(), legs[0].e.toArray(), legs[0].hip.toArray(), legs[0].k.toArray(), gOff.toArray(), grabKind, [DM.l1, DM.l2, DM.a1, DM.a2]]; },
     grabGap: function () { return [grabGap, gOff.length()]; },
     trackI: function () { return trackI; }, track: function () { return trackOn ? [sfx.track.loopStart, sfx.track.loopEnd, sfx.track.buffer.duration, AC.state] : null; },
