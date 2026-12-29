@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 62;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 63;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -132,6 +132,21 @@
   if (el('again')) el('again').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state === 'play' && time > 1 && !netRace()) start(); });
   if (el('replay')) el('replay').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state === 'done' && !rp && rpStart(true)) el('panel').hidden = true; });
   el('reroll').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); rename(); view(); sync(); });
+  // A name of the player's own. It is kept on this device with the hidden player id, so the same row on the board changes name.
+  (function () {
+    var p = el('name').parentNode, b = document.createElement('button'), inp = document.createElement('input'); b.type = 'button'; b.textContent = 'Type a name';
+    inp.type = 'text'; inp.maxLength = 16; inp.hidden = true; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Your name'); inp.style.cssText = 'pointer-events:auto;margin-left:.5em;padding:.3em .6em;border-radius:8px;border:1px solid currentColor;background:rgba(255,255,255,.92);color:#111;font:inherit;font-size:16px;width:11em';
+    b.style.pointerEvents = 'auto'; p.appendChild(b); p.appendChild(inp);
+    var BAD = /f+u+c+k|s+h+i+t|c+u+n+t|n+i+g+g|b+i+t+c+h|a+s+s+h+o+l+e|w+h+o+r+e|f+a+g|r+a+p+e|n+a+z+i|h+i+t+l+e+r|p+e+n+i+s|d+i+c+k|p+u+s+s+y|c+o+c+k/i;
+    function tidy(t) { return String(t || '').replace(/[^\w .\-']/g, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
+    function done(keep) { if (inp.hidden) return; var t = tidy(inp.value); inp.hidden = true; b.hidden = false; if (!keep || !t || t === who) return; if (BAD.test(t.replace(/1/g, 'i').replace(/3/g, 'e').replace(/0/g, 'o').replace(/4/g, 'a').replace(/5/g, 's').replace(/[^a-z]/gi, ''))) { b.textContent = 'Try another name'; return; }
+      b.textContent = 'Type a name'; who = t; try { localStorage.setItem('nz-sleigh-name', who); } catch (e) {} el('name').textContent = who; view(); sync(); }
+    ['click', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'keydown', 'keyup', 'keypress'].forEach(function (ev) { inp.addEventListener(ev, function (e) { e.stopPropagation(); }); b.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+    b.addEventListener('click', function () { inp.value = who; b.hidden = true; inp.hidden = false; inp.focus(); inp.select(); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') done(true); else if (e.key === 'Escape') done(false); });
+    inp.addEventListener('blur', function () { done(true); });
+  })();
+
 
   // Share your score: the phone's share sheet where there is one, the clipboard elsewhere.
   // A shared link carries the name and score, and the start screen shows them as a dare.
