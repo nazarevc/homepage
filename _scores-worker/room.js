@@ -14,7 +14,7 @@ function clean(n) { return String(n || '').replace(/[^\w .\-']/g, '').trim().sli
 
 export class Room {
   constructor(state, env) { this.env = env; this.slots = new Array(MAX).fill(null); this.phase = 'lobby'; this.mt = 0; this.ev = 'race'; this.res = []; this.quick = false; this.auto = null; }
-  list() { return this.slots.map((p, i) => p && { i, n: p.n, r: p.r }).filter(Boolean); }
+  list() { return this.slots.map((p, i) => p && { i, n: p.n, r: p.r, k: p.k ? 1 : 0 }).filter(Boolean); }
   host() { return this.slots.findIndex(Boolean); }
   send(p, m) { try { p.ws.send(typeof m === 'string' ? m : JSON.stringify(m)); } catch (e) {} }
   all(m, but) { const t = JSON.stringify(m); this.slots.forEach((p, i) => { if (p && i !== but) this.send(p, t); }); }
@@ -35,7 +35,7 @@ export class Room {
     // A rider on the other mountain: tell the game which one, take no place. The game loads that mountain and joins again.
     if (this.host() >= 0 && (['1', '2', '3'].includes(q.get('mt')) ? +q.get('mt') : 0) !== this.mt) { try { ws.send(JSON.stringify(Object.assign(this.room(), { t: 'hi', you: -1 }))); ws.close(1000, 'mt'); } catch (e) {} return new Response(null, { status: 101, webSocket: pair[0] }); }
     if (this.host() < 0) { this.mt = ['1', '2', '3'].includes(q.get('mt')) ? +q.get('mt') : 0; this.quick = /\/quick[a-z0-9]*\/?$/.test(new URL(req.url).pathname); this.ev = !this.quick && ['air', 'gifts'].includes(q.get('ev')) ? q.get('ev') : 'race'; this.phase = 'lobby'; this.res = []; }
-    const p = { ws, n: clean(q.get('n')), r: ['1', '2', '3'].includes(q.get('r')) ? +q.get('r') : 0, n0: 0, w0: 0, racing: false };
+    const p = { ws, n: clean(q.get('n')), r: ['1', '2', '3'].includes(q.get('r')) ? +q.get('r') : 0, k: q.get('k') === '1' ? 1 : 0, n0: 0, w0: 0, racing: false };
     this.slots[i] = p; this.plan();
     this.send(p, Object.assign(this.room(), { t: 'hi', you: i })); this.all(this.room(), i);
     ws.addEventListener('message', (e) => this.got(i, p, e.data));
@@ -55,7 +55,7 @@ export class Room {
     if (m.t === 'j' && this.phase === 'race') { this.all({ t: 'j', i, k: m.k | 0, p: Math.floor(+m.p) || 0 }, i); return; }
     if (m.t === 'fin' && this.phase === 'race' && p.racing) { p.racing = false; const time = +m.time, score = +m.score; if (!(time > 5 && time < 3600) || !(score >= 0 && score < 2e7)) { this.done(); return; } this.res.push({ i, n: p.n, time: Math.round(time * 100) / 100, score: Math.floor(score) }); this.res.sort(this.ev === 'race' ? (a, b) => a.time - b.time : (a, b) => b.score - a.score); this.all({ t: 'res', list: this.res }); this.done(); return; }
     if (m.t === 'again' && i === this.host() && !this.quick) { this.phase = 'lobby'; this.res = []; this.all(this.room()); return; }
-    if (m.t === 'me') { p.r = [1, 2, 3].includes(m.r) ? m.r : 0; this.all(this.room()); }
+    if (m.t === 'me') { p.r = [1, 2, 3].includes(m.r) ? m.r : 0; p.k = m.k === 1 ? 1 : 0; this.all(this.room()); }
   }
   stale() { if (this.phase === 'race' && Date.now() - this.t0 > 360000) { this.slots.forEach((x) => { if (x) x.racing = false; }); this.phase = 'lobby'; this.plan(); this.all(this.room()); } }   // a race is over after 6 minutes, whoever is still out
   done() { if (this.phase === 'race' && !this.slots.some((x) => x && x.racing)) { this.phase = 'lobby'; this.plan(); this.all(this.room()); } }
