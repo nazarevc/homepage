@@ -5,7 +5,7 @@
 // The store only adds. A post can add a player or raise a player's score. Nothing a client sends can
 // lower a score, remove a row or replace the list.
 const CAPS = { sleigh: 50000, powder: 20000000, sleighpv: 50000, powderpv: 20000000, powderair: 20000000, powderairpv: 20000000,
-  powderrace: 1000000, powderracepv: 1000000, powderraceday: 1000000, powderracedaypv: 1000000, powderracecanyon: 1000000, powderracecanyonpv: 1000000 };   // race boards hold a time: 1,000,000 minus hundredths of a second   // "pv" boards are for tests
+  powderrace: 1000000, powderracepv: 1000000, powderraceday: 1000000, powderracedaypv: 1000000, powderracecanyon: 1000000, powderracecanyonpv: 1000000, powderracetokyo: 1000000, powderracetokyopv: 1000000 };   // race boards hold a time: 1,000,000 minus hundredths of a second   // "pv" boards are for tests
 const ORIGINS = ['https://nazare.io', 'https://www.nazare.io'];
 const WINDOW = 600000, MAX_ROWS_PER_WINDOW = 80;
 

@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 59;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 60;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION;
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -19,8 +19,8 @@
   // ================= Scoreboard (same store and same player name as Sleigh Surf) =================
   // Three boards. Presents: points (the first table of the game). Big Air: points. Solo race: the fastest time, one table per mountain;
   // the store keeps the highest number, so a time is stored as 1,000,000 minus hundredths of a second. A live race with friends posts nothing.
-  var MT0 = (function () { var m = /[?&]mt=([012])/.exec(location.search); if (m) return +m[1]; try { return +localStorage.getItem('nz-powder-mt') || 0; } catch (e) { return 0; } })(); if (MT0 > 2) MT0 = 0;
-  var DAY = ['', 'day', 'canyon'][MT0];      // the name the boards and saved bests carry for this mountain
+  var MT0 = (function () { var m = /[?&]mt=([0123])/.exec(location.search); if (m) return +m[1]; try { return +localStorage.getItem('nz-powder-mt') || 0; } catch (e) { return 0; } })(); if (MT0 > 3) MT0 = 0;
+  var DAY = ['', 'day', 'canyon', 'tokyo'][MT0], REG = MT0, REGN = ['Verbier', 'Aspen', 'Snowbird', 'Tokyo'];      // the name the boards and saved bests carry for this mountain
   var API = '/api/scores/', PV = /preview/.test(location.pathname) || /[?&]manual/.test(location.search) ? 'pv' : '';   // the 'pv' boards are for tests
   // Daily run: one setup a day (mountain and weather from the date, UTC), Presents rules, and a board of its own for that day.
   var DSTR = new Date().toISOString().slice(0, 10).replace(/-/g, ''), DH = (function () { var h = 7; for (var i = 0; i < DSTR.length; i++) h = (h * 31 + DSTR.charCodeAt(i)) % 100003; return h; })(), DMT = DH % 2, DWX = (DH >> 1) % 3;
@@ -157,7 +157,8 @@
   // ================= The course =================
   // Two mountains. 0: Lantern Village, at night. 1: Bluebird Ridge, by day: steeper between the drops, wider, and the bends run the other way.
   // The world is built once, so a change of mountain loads the page again.
-  var MT = MT0, CANYON = MT === 2;                             // 0 Lantern Village by night, 1 Bluebird Ridge by day, 2 Ember Canyon at sunset
+  var TOKYO = MT0 === 3, MT = TOKYO ? 0 : MT0, CANYON = MT === 2;   // four places: 0 Verbier by night, 1 Aspen by day, 2 Snowbird at sunset, 3 Tokyo by night (REG). Tokyo is laid out on the night plan, so MT is 0 there.
+                              // 0 Lantern Village by night, 1 Bluebird Ridge by day, 2 Ember Canyon at sunset
   // Medals: bronze 1, silver 2, gold 3, the best per event and mountain, kept on this phone. Golds unlock two more riders.
   var MEDALS = {}; try { MEDALS = JSON.parse(localStorage.getItem('nz-powder-medals') || '{}') || {}; } catch (e) { MEDALS = {}; }
   var MEDN = ['', 'Bronze', 'Silver', 'Gold'], baking = false;
@@ -167,14 +168,15 @@
   // Like the mountain, this is fixed when the world is built, so a change to or from Big Air loads the page again.
   var EV0 = (/[?&]ev=(race|air|gifts)/.exec(location.search) || [])[1] || ''; if (!EV0) try { EV0 = localStorage.getItem('nz-powder-mode') || ''; } catch (e) {}
   var AIRW = EV0 === 'air';
-  var LEN = 3040, FINISH = 2900, STEP = 2, N = LEN / STEP + 1, PAR = CANYON ? 120 : MT ? 118 : 125;
+  var LEN = 3040, FINISH = 2900, STEP = 2, N = LEN / STEP + 1, PAR = CANYON ? 102 : MT ? 118 : 125;
   // [from, slope]: how steep the hill is from this point on (drop per metre).
   var SLOPES = [[0, 0.34], [150, 0.41], [396, 0.71], [520, 0.35], [800, 0.69], [900, 0.37], [1296, 0.76], [1410, 0.35], [1800, 0.69], [1900, 0.39], [2296, 0.78], [2420, 0.33], [2780, 0.15], [2900, -0.02], [2960, -0.12]];   // 19 to 38 degrees
   // [from, half width of the piste]
   var WIDTHS = [[0, 15], [150, 17], [520, 24], [800, 16], [900, 10], [1290, 20], [1410, 22], [1800, 16], [1900, 19], [2420, 21], [2850, 26]];
-  if (CANYON) { SLOPES.forEach(function (a) { if (a[0] < 2780 && a[1] < 0.5) a[1] += 0.05; }); WIDTHS.forEach(function (a) { if (a[0] < 2850) a[1] = Math.max(8.5, a[1] * 0.56); }); }      // Ember Canyon: half as wide
+  if (CANYON) { SLOPES.forEach(function (a) { if (a[0] < 2780) a[1] += a[1] < 0.5 ? 0.17 : 0.12; }); WIDTHS.forEach(function (a) { if (a[0] < 2850) a[1] = Math.max(8.5, a[1] * 0.56); }); }      // Ember Canyon: half as wide
   else if (MT) { SLOPES.forEach(function (a) { if (a[0] < 2780 && a[1] < 0.5) a[1] += 0.09; }); WIDTHS.forEach(function (a) { a[1] += a[1] < 14 ? 5 : 3; }); }
-  var SECTIONS = CANYON ? [[0, 'Drop In'], [520, 'Ember Park'], [900, 'The Slot'], [1410, 'Red Wall'], [1900, 'Echo Pipe'], [2420, 'Canyon Camp']] : MT ? [[0, 'Drop In'], [520, 'Sugar Bowl'], [900, 'The Narrows'], [1410, 'Larch Meadows'], [1900, 'Bluebird Pipe'], [2420, 'Bluebird Lodge']] : [[0, 'Drop In'], [520, 'Candy Cane Park'], [900, 'Icicle Canyon'], [1410, 'Reindeer Glades'], [1900, 'The Half Pipe'], [2420, 'Lantern Village']];
+  var SECTIONS = [[0, 520, 900, 1410, 1900, 2420], TOKYO ? ['Tokyo Tower', 'Shibuya Park', 'Shinjuku Alley', 'Ueno Gardens', 'Harajuku Pipe', 'Asakusa'] : CANYON ? ['Hidden Peak', 'Mineral Basin', 'Great Scott', 'The Cirque', 'Peruvian Pipe', 'Snowbird Center'] : MT ? ['Highland Bowl', 'Buttermilk Park', 'Spar Gulch', 'Aspen Glades', 'Buttermilk Pipe', 'Aspen Town'] : ['Mont Fort', 'La Chaux Park', 'Tortin Couloir', 'Bruson Glades', 'Verbier Pipe', 'Medran']];
+  SECTIONS = SECTIONS[0].map(function (q, i) { return [q, SECTIONS[1][i]]; });
   function stepAt(list, s) { var v = list[0][1]; for (var i = 0; i < list.length; i++) if (s >= list[i][0]) v = list[i][1]; return v; }
   var Hs = new Float32Array(N), Cx = new Float32Array(N), Wd = new Float32Array(N), Sl = new Float32Array(N);
   (function () {
@@ -189,7 +191,7 @@
     for (i = 0; i < N; i++) {
       var s = i * STEP; Hs[i] = h; h -= Sl[i] * STEP;
       var amp = smooth((s - 120) / 200) * (1 - smooth((s - 2700) / 150));
-      Cx[i] = (CANYON ? amp * (15 * Math.sin(s / 150 + 2) + 6 * Math.sin(s / 68 + 0.4)) : MT ? -amp * (25 * Math.sin(s / 300 + 0.7) + 7 * Math.sin(s / 118 + 2.1)) : amp * (20 * Math.sin(s / 235) + 9 * Math.sin(s / 97 + 1.3))) + (MT ? -1 : 1) * (s > 900 && s < 1290 ? 9 * Math.sin((s - 900) / 62 * Math.PI) * smooth((s - 900) / 40) * smooth((1290 - s) / 40) : 0);
+      Cx[i] = (TOKYO ? amp * (13 * Math.sin(s / 170 + 1) + 10 * Math.sin(s / 71 + 0.6)) : CANYON ? amp * (15 * Math.sin(s / 150 + 2) + 6 * Math.sin(s / 68 + 0.4)) : MT ? -amp * (25 * Math.sin(s / 300 + 0.7) + 7 * Math.sin(s / 118 + 2.1)) : amp * (20 * Math.sin(s / 235) + 9 * Math.sin(s / 97 + 1.3))) + (MT ? -1 : 1) * (s > 900 && s < 1290 ? 9 * Math.sin((s - 900) / 62 * Math.PI) * smooth((s - 900) / 40) * smooth((1290 - s) / 40) : 0);
     }
   })();
   function samp(arr, s) { var f = clamp(s / STEP, 0, N - 1.001), i = f | 0; return arr[i] + (arr[i + 1] - arr[i]) * (f - i); }
@@ -352,7 +354,7 @@
   arcs.forEach(function (a) {                                 // fly it once, with a middling pop, and hang the presents on that line
     var u = samp(Vn, a.s1) * a.f, x = cx(a.s1) + a.off, s = a.s1 - 0.01, y = ground(x, s), vy = (y - ground(x, s - 0.5)) / 0.5 * u + 2.6, pts = [], dt = 0.02;
     for (var i = 0; i < 400; i++) { s += u * dt; vy -= 9.81 * dt; y += vy * dt; if (y < base(x, s) + 0.3 && i > 5) break; pts.push([s, y]); }
-    for (i = 0; i < a.n; i++) { var q = pts[Math.round((i + 0.7) / (a.n + 0.4) * (pts.length - 1))]; gifts.push({ s: q[0], off: x - cx(q[0]), ay: q[1] - 0.6, hit: false }); }
+    for (i = 0; i < a.n; i++) { var q = pts[Math.round((i + 0.7) / (a.n + 0.4) * (pts.length - 1))]; var gw = samp(Wd, q[0]) - 2; gifts.push({ s: q[0], off: clamp(x - cx(q[0]), -gw, gw), ay: q[1] - 0.6, hit: false }); }
     a.len = s - a.s1;
   });
   gaps.forEach(function (g) { arcs.forEach(function (a) { if (a.s1 === g.s && a.off === 0) g.far = g.s + a.len * 0.94; }); });   // a gap is cleared by a flight a little short of that one
@@ -417,8 +419,9 @@
       var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx);
       back.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, fog: false })));
     }
-    if (CANYON) { ridge(2050, 100, 560, 43, 0xffe6d2, 0xa98a96, 0xd3a48e); ridge(1650, 10, 330, 57, 0xf6d2b8, 0x96646a, 0xc48c78); ridge(1250, -80, 150, 71, 0xe0a07c, 0x8c4a36, 0xb97858); }   // red rock mesas in the evening haze
+    if (CANYON) { ridge(2050, 100, 620, 43, 0xffe6d2, 0xa98a96, 0xd3a48e); ridge(1650, 10, 400, 57, 0xffd9c0, 0x8f7f8e, 0xc4988c); ridge(1250, -80, 190, 71, 0xf2c4a8, 0x7c6f7c, 0xb08a80); }   // the Wasatch in evening light
     else if (MT) { ridge(2050, 100, 560, 43, 0xffffff, 0x8fa5c4, 0xa9c2e0); ridge(1650, 10, 330, 57, 0xf2f7ff, 0x6f87a8, 0x8ea9c8); ridge(1250, -80, 150, 71, 0xe6eef6, 0x6d8a8c, 0x93adc2); }   // the near range is forest seen through haze
+    else if (TOKYO) { ridge(1900, -40, 120, 7, 0x16233c, 0x0c1526, 0x0a1220); (function () { var g = new T.CylinderGeometry(70, 980, 560, 32, 6, true), P = g.attributes.position, col = [], c = new T.Color(); for (var i = 0; i < P.count; i++) { var t = (P.getY(i) + 280) / 560, a = Math.atan2(P.getZ(i), P.getX(i)); c.set(t > 0.62 + 0.06 * Math.sin(a * 9) ? 0xb9c6e0 : 0x1a2844).lerp(new T.Color(0x0e1830), t > 0.62 ? 0 : 1 - t / 0.62); col.push(c.r, c.g, c.b); } g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); var m = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, fog: false })); m.position.set(-520, 110, -1850); back.add(m); })(); }   // Fuji on the skyline
     else { ridge(2050, 100, 560, 7, 0x8fa9cf, 0x1a2c4c, 0x0b1830); ridge(1650, 10, 330, 19, 0x53709c, 0x0f2038, 0x0a1628); ridge(1250, -80, 150, 31, 0x1a2f4c, 0x0b1a2e, 0x091424); }
   })();
 
@@ -545,22 +548,23 @@
     for (i = 0; i < P.count; i++) { var up = smooth((Nn.getY(i) - 0.35) / 0.3), sh = 0.8 + q() * 0.25; col.push(lerp(0.25 * sh, 0.88, up), lerp(0.28 * sh, 0.92, up), lerp(0.34 * sh, 0.98, up)); }
     g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); return g;
   })();
+  var aspenGeo = fuse([[new T.CylinderGeometry(0.09, 0.15, 5.4, 6), 0xece8dc, 2.7], [new T.IcosahedronGeometry(1.5, 0), 0xe0ae36, 5.6], [new T.IcosahedronGeometry(1.05, 0), 0xf0c84e, 7.1], [new T.IcosahedronGeometry(0.9, 0), 0xd89a2c, 4.6]]);   // an aspen: white trunk, gold crown
   var pineMat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), rockMat = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true });
   (function () {
     for (var a = 0; a < LEN; a += 120) {
-      var trees = [], back2 = [], rocks = [];
+      var trees = [], back2 = [], rocks = [], asp = [];
       for (var s = a; s < a + 120 && s < LEN; s += 5) for (var side = -1; side <= 1; side += 2) {
         var w = samp(Wd, s), ds = [w + rr(3.5, 8), w + rr(9, 22), w + rr(22, 46), w + rr(46, 62)];
         LANES.forEach(function (L, i) { var o = LO(i, s); if (Math.abs(o) > 8) ds.push(side * o + L.w + rr(3.5, 7), side * o + L.w + rr(8, 20)); });
-        ds.forEach(function (d, j) { if (j === 0 && R() < 0.45) return; var x = cx(s) + side * d, ss = s + rr(-2, 2), k = rr(0.9, 1.3) + Math.min(j, 2) * 0.35; if (edge(x, ss) < (NI < 0 ? 3.2 : 5.5)) return; var y = base(x, ss);
-          (j ? back2 : trees).push({ x: x, y: y - 0.3, z: -ss, k: k * 0.9, sy: k * rr(0.8, 1.1), ry: R() * 6, rx: rr(-0.04, 0.04) }); });
+        ds.forEach(function (d, j) { if (j === 0 && R() < 0.45) return; if (TOKYO) { R(); R(); R(); R(); R(); R(); return; } var x = cx(s) + side * d, ss = s + rr(-2, 2), k = rr(0.9, 1.3) + Math.min(j, 2) * 0.35; if (edge(x, ss) < (NI < 0 ? 3.2 : 5.5)) return; var y = base(x, ss);
+          (REG === 1 && (j === 0 || j === 4) ? asp : j ? back2 : trees).push({ x: x, y: y - 0.3, z: -ss, k: k * 0.9, sy: k * rr(0.8, 1.1), ry: R() * 6, rx: rr(-0.04, 0.04) }); });
       }
       solids.forEach(function (o) {
         if (o.s < a || o.s >= a + 120) return;
         if (o.kind === 'tree') { trees.push({ x: o.x, y: o.y - 0.2, z: -o.s, k: 0.9 }); o.r = 1.0; }
         if (o.kind === 'rock') { rocks.push({ x: o.x, y: o.y + 0.5, z: -o.s, sx: o.r * 1.2, sy: o.r * 0.85, sz: o.r, ry: R() * 6 }); }
       });
-      batch(treeGeo, pineMat, trees, a - 30, a + 150); batch(treeFar, pineMat, back2, a - 30, a + 150); batch(rockGeo, rockMat, rocks, a - 30, a + 150);
+      batch(treeGeo, pineMat, trees, a - 30, a + 150); batch(aspenGeo, pineMat, asp, a - 30, a + 150); batch(treeFar, pineMat, back2, a - 30, a + 150); batch(rockGeo, rockMat, rocks, a - 30, a + 150);
     }
   })();
   // Other obstacles.
@@ -608,14 +612,22 @@
       var f = function (o) { return -o.z >= a && -o.z < a + 300; };
       batch(new T.CylinderGeometry(0.09, 0.09, 1.2, 6), new T.MeshLambertMaterial({ color: 0xffffff }), poles.filter(f), a - 40, a + 340, true);
       batch(new T.CylinderGeometry(0.08, 0.1, 4.4, 6), M.dark, lampPosts.filter(f), a - 40, a + 340);
-      batch(new T.SphereGeometry(0.28, 8, 6), bas(0xffe2a0), bulbs.filter(f), a - 40, a + 340);
-      batch(new T.SphereGeometry(0.9, 8, 6), bas(0xffc060, { transparent: true, opacity: 0.16, depthWrite: false }), glow.filter(f), a - 40, a + 340);
+      batch(TOKYO ? new T.CylinderGeometry(0.34, 0.34, 0.8, 8) : new T.SphereGeometry(0.28, 8, 6), bas(TOKYO ? 0xff5a36 : 0xffe2a0), bulbs.filter(f), a - 40, a + 340);
+      batch(new T.SphereGeometry(0.9, 8, 6), bas(TOKYO ? 0xff4428 : 0xffc060, { transparent: true, opacity: 0.16, depthWrite: false }), glow.filter(f), a - 40, a + 340);
     }
+    var toriiMat = lam(0xd23a2a, { emissive: 0x3a0c08 });
+    var flagMat = new T.MeshBasicMaterial({ side: T.DoubleSide, map: tex(96, 64, function (g) {                // the flag of the place flies at every gate
+      if (TOKYO) { g.fillStyle = '#fff'; g.fillRect(0, 0, 96, 64); g.fillStyle = '#c8102e'; g.beginPath(); g.arc(48, 32, 19, 0, 6.3); g.fill(); }
+      else if (MT) { for (var i = 0; i < 13; i++) { g.fillStyle = i % 2 ? '#fff' : '#b22234'; g.fillRect(0, i * 64 / 13, 96, 64 / 13 + 1); } g.fillStyle = '#3c3b6e'; g.fillRect(0, 0, 40, 35); g.fillStyle = '#fff'; for (var a = 0; a < 5; a++) for (var b = 0; b < 4; b++) g.fillRect(4 + a * 7.4, 4 + b * 8, 2, 2); }
+      else { g.fillStyle = '#da291c'; g.fillRect(0, 0, 96, 64); g.fillStyle = '#fff'; g.fillRect(40, 12, 16, 40); g.fillRect(28, 24, 40, 16); }
+    }) });
     function banner(text, w, h, bg, fg) { return new T.MeshBasicMaterial({ map: tex(512, 96, function (g) { g.fillStyle = bg; g.fillRect(0, 0, 512, 96); g.fillStyle = fg; g.font = '600 54px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 50); }), side: T.DoubleSide }); }
     function gate(s, text, bg) {
       var w = samp(Wd, s) + 1.5, g = new T.Group(), c = cx(s), hgt = 8.5;
-      [-1, 1].forEach(function (sd) { var x = c + sd * w, y = base(x, s); var t = caneTex.clone(); t.needsUpdate = true; t.repeat.set(1, 6); var p = new T.Mesh(new T.CylinderGeometry(0.35, 0.35, hgt + 2, 10), new T.MeshLambertMaterial({ map: t, emissive: 0x2a1210 })); p.position.set(x, y + hgt / 2, -s); g.add(p); });
+      [-1, 1].forEach(function (sd) { var x = c + sd * w, y = base(x, s); var t = caneTex.clone(); t.needsUpdate = true; t.repeat.set(1, 6); var p = new T.Mesh(new T.CylinderGeometry(0.35, TOKYO ? 0.45 : 0.35, hgt + 2, 10), TOKYO ? toriiMat : new T.MeshLambertMaterial({ map: t, emissive: 0x2a1210 })); p.position.set(x, y + hgt / 2, -s); g.add(p); });
       var b = new T.Mesh(new T.PlaneGeometry(w * 2, 2.6), banner(text, 0, 0, bg || '#173a6b', '#f2c14e')); b.position.set(c, base(c, s) + hgt, -s); g.add(b);
+      if (TOKYO) { var k1 = new T.Mesh(new T.BoxGeometry(w * 2 + 5, 0.8, 1.1), toriiMat); k1.position.set(c, base(c, s) + hgt + 2.1, -s); g.add(k1); var k2 = new T.Mesh(new T.BoxGeometry(w * 2 + 6.4, 0.35, 1.5), M.dark); k2.position.set(c, base(c, s) + hgt + 2.65, -s); g.add(k2); }   // a torii
+      var fl = new T.Mesh(new T.PlaneGeometry(3, 2), flagMat); fl.position.set(c + w + 2.2, base(c + w, s) + hgt + 0.4, -s); g.add(fl); var fp = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, hgt + 2, 6), M.dark); fp.position.set(c + w + 0.6, base(c + w, s) + hgt / 2 + 0.4, -s); g.add(fp);
       near(g, s - 420, s + 30);
     }
     SECTIONS.forEach(function (sec) { gate(sec[0] + (sec[0] ? 12 : 60), sec[1]); });
@@ -627,7 +639,7 @@
     gate(FINISH, 'F I N I S H', '#d6453d');
     // Cabins with lit windows in the village and at the start.
     var winMat = bas(0xffd27a), roofMat = lam(0xe6eef7), wallMat = lam(0x5a3d2b);
-    function cabin(s, side, d) {
+    function cabin(s, side, d) { if (TOKYO) { rr(0, 1); rr(0, 1); return; }
       var x = cx(s) + side * (samp(Wd, s) + d), y = Math.min(base(x - 3.5, s - 3), base(x + 3.5, s - 3), base(x - 3.5, s + 3), base(x + 3.5, s + 3)), g = new T.Group(), k = rr(0.9, 1.3); g.position.set(x, y - 0.3, -s);   // dug into the bank: no corner hangs in the air g.rotation.y = side * -0.5 + rr(-0.3, 0.3); g.scale.setScalar(k);
       part(new T.BoxGeometry(7, 4.4, 6), wallMat, 0, 2.2, 0, g); var roof = part(new T.ConeGeometry(6.2, 3.4, 4), roofMat, 0, 6, 0, g); roof.rotation.y = Math.PI / 4;
       part(new T.BoxGeometry(1.2, 1.2, 0.1), winMat, -1.8, 2.5, 3.03, g); part(new T.BoxGeometry(1.2, 1.2, 0.1), winMat, 1.8, 2.5, 3.03, g); part(new T.BoxGeometry(0.1, 1.2, 1.2), winMat, -3.53 * -side, 2.5, 0, g);
@@ -672,22 +684,61 @@
     var ng = new T.PlaneGeometry(12.2, 1.3); ng.rotateY(Math.PI / 2);
     var nm = new T.MeshLambertMaterial({ map: tex(128, 32, function (g) { g.clearRect(0, 0, 128, 32); g.fillStyle = 'rgba(240,110,30,0.32)'; g.fillRect(0, 0, 128, 32); g.strokeStyle = '#f26a1b'; g.lineWidth = 1.6; for (var a = -32; a < 160; a += 8) { g.beginPath(); g.moveTo(a, 0); g.lineTo(a + 32, 32); g.moveTo(a + 32, 0); g.lineTo(a, 32); g.stroke(); } g.fillStyle = '#f26a1b'; g.fillRect(0, 0, 128, 3); g.fillRect(0, 29, 128, 3); }), transparent: true, side: T.DoubleSide, emissive: MT ? 0x000000 : 0x3a1a08, depthWrite: false });
     for (var a = 0; a < LEN; a += 300) batch(ng, nm, nets.filter(function (o) { return -o.z >= a && -o.z < a + 300; }), a - 40, a + 340);
-    if (CANYON) return;                                                                               // the canyon walls leave no room for a lift
-    var OFF = -64, GAP = 90, HT = 14, tops = [], masts = [], arms = [], steel = lam(MT ? 0x6f7a86 : 0x3a4658);
-    for (i = 0; i * GAP <= LEN; i++) { q = i * GAP; var tx = cx(q) + OFF, ty = base(tx, q); tops.push(ty + HT); masts.push({ x: tx, y: ty + HT / 2 - 1, z: -q, sy: HT + 2 }); arms.push({ x: tx, y: ty + HT, z: -q, sx: 5.6, sy: 0.35, sz: 0.5 }); }
-    function cableY(q) { var u = clamp(q / GAP, 0, tops.length - 1.001), k = Math.floor(u), t = u - k; return lerp(tops[k], tops[k + 1], t) - 1.6 * 4 * t * (1 - t); }   // it sags between the masts
+    // What runs overhead. Verbier: a chairlift. Aspen: a gondola with silver cabins. Snowbird: the big tram, one red car and one blue, high over the canyon. Tokyo: none.
+    if (TOKYO) return;
+    var OFF = CANYON ? 27 : -64, GAP = CANYON ? 480 : 90, HT = 14, CS = CANYON ? 720 : 32, SPD = CANYON ? 9 : 2.4, ROD = CANYON ? 3.4 : REG === 1 ? 1.8 : 2.6, tops = [], masts = [], arms = [], steel = lam(MT ? 0x6f7a86 : 0x3a4658);
+    for (i = 0; i * GAP <= LEN + GAP; i++) { q = Math.min(i * GAP, LEN - 4); var tx = cx(q) + OFF, ty = base(tx, q), top = CANYON ? samp(Hs, q) + 46 : ty + HT; tops.push(top); masts.push({ x: tx, y: (ty + top) / 2 - 1, z: -q, sy: top - ty + 2, sx: CANYON ? 2.6 : 1, sz: CANYON ? 2.6 : 1 }); arms.push({ x: tx, y: top, z: -q, sx: CANYON ? 9 : 5.6, sy: 0.35, sz: 0.5 }); }
+    function cableY(q) { var u = clamp(q / GAP, 0, tops.length - 1.001), k = Math.floor(u), t = u - k; return lerp(tops[k], tops[k + 1], t) - (CANYON ? 9 : 1.6) * 4 * t * (1 - t); }   // it sags between the masts
+    var W2 = CANYON ? 3.6 : 2.4;
     batch(new T.CylinderGeometry(0.32, 0.42, 1, 8), steel, masts, -1e9, 1e9); batch(boxGeo, steel, arms, -1e9, 1e9);
-    [-2.4, 2.4].forEach(function (d) { var pts = []; for (q = 0; q <= LEN - 10; q += 10) pts.push(new T.Vector3(cx(q) + OFF + d, cableY(q), -q)); var l = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: MT ? 0x3c4650 : 0x8a98ac })); l.frustumCulled = false; scene.add(l); });
-    var NCH = 40, rod = new T.InstancedMesh(new T.CylinderGeometry(0.05, 0.05, 2.6, 5), steel, NCH), seat = new T.InstancedMesh(new T.BoxGeometry(2.1, 0.9, 0.7), lam(MT ? 0xc23b34 : 0x8a2f2a), NCH);
-    rod.frustumCulled = seat.frustumCulled = false; scene.add(rod); scene.add(seat);
+    [-W2, W2].forEach(function (d) { var pts = []; for (q = 0; q <= LEN - 10; q += 10) pts.push(new T.Vector3(cx(q) + OFF + d, cableY(q), -q)); var l = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: MT ? 0x3c4650 : 0x8a98ac })); l.frustumCulled = false; scene.add(l); });
+    var NH = CANYON ? 5 : 20, carGeo = CANYON ? new T.BoxGeometry(3.2, 3, 5) : REG === 1 ? new T.BoxGeometry(1.7, 1.9, 1.7) : new T.BoxGeometry(2.1, 0.9, 0.7), rodGeo = new T.CylinderGeometry(CANYON ? 0.12 : 0.05, CANYON ? 0.12 : 0.05, ROD, 5);
+    var cars = [CANYON ? 0xc8302a : REG === 1 ? 0xc9d2dc : MT ? 0xc23b34 : 0x8a2f2a, CANYON ? 0x2a5fc0 : REG === 1 ? 0xc9d2dc : MT ? 0xc23b34 : 0x8a2f2a].map(function (c) { var m = new T.InstancedMesh(carGeo, lam(c), NH); m.frustumCulled = false; scene.add(m); return m; });
+    var rod = new T.InstancedMesh(rodGeo, steel, NH * 2); rod.frustumCulled = false; scene.add(rod);
     liftStep = function () {
-      var n = 0, from = Math.floor((s - 150) / 32) * 32;
-      for (var side = -1; side <= 1; side += 2) { var mv = (clock * 2.4) % 32;
-        for (var k = 0; k < NCH / 2; k++, n++) { var q = clamp(from + k * 32 + side * mv, 0, LEN - 12), px = cx(q) + OFF + side * 2.4, py = cableY(q);
-          dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1); dummy.position.set(px, py - 1.3, -q); dummy.updateMatrix(); rod.setMatrixAt(n, dummy.matrix);
-          dummy.position.set(px, py - 2.9, -q); dummy.updateMatrix(); seat.setMatrixAt(n, dummy.matrix); } }
-      rod.instanceMatrix.needsUpdate = seat.instanceMatrix.needsUpdate = true;
+      var n = 0, from = CANYON ? 0 : Math.floor((s - 150) / CS) * CS;
+      for (var side = 0; side < 2; side++) { var dir = side ? 1 : -1, mv = (clock * SPD) % CS;
+        for (var k = 0; k < NH; k++, n++) { var q = clamp(from + k * CS + dir * mv, 0, LEN - 12), px = cx(q) + OFF + dir * W2, py = cableY(q);
+          dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1); dummy.position.set(px, py - ROD / 2, -q); dummy.updateMatrix(); rod.setMatrixAt(n, dummy.matrix);
+          dummy.position.set(px, py - ROD - (CANYON ? 1.5 : REG === 1 ? 0.9 : 0.3), -q); dummy.updateMatrix(); cars[side].setMatrixAt(k, dummy.matrix); } cars[side].instanceMatrix.needsUpdate = true; }
+      rod.instanceMatrix.needsUpdate = true;
     };
+  })();
+  // Verbier: a village church with a steeple, below the last pitch.
+  if (!MT && !TOKYO && !AIRW) (function () { var q = 2500, x = cx(q) - samp(Wd, q) - 30, y = base(x, q) - 1, g = new T.Group(), wall = lam(0xd9d2c4), roof = lam(0x4a3428); g.position.set(x, y, -q);
+    part(new T.BoxGeometry(8, 7, 14), wall, 0, 3.5, 0, g); var r = part(new T.CylinderGeometry(0.1, 5.8, 4, 4), roof, 0, 9, 0, g); r.rotation.y = Math.PI / 4; r.scale.z = 1.8; part(new T.BoxGeometry(4, 16, 4), wall, 0, 8, -9, g); var sp = part(new T.ConeGeometry(3.2, 9, 4), roof, 0, 20.5, -9, g); sp.rotation.y = Math.PI / 4;
+    part(new T.BoxGeometry(1.2, 2.4, 0.2), bas(0xffd27a), 0, 12, -6.95, g); part(new T.BoxGeometry(0.2, 2.2, 1.2), bas(0xffd27a), 4.05, 4, 2, g); part(new T.BoxGeometry(0.2, 2.2, 1.2), bas(0xffd27a), 4.05, 4, -2, g); near(casts(g), q - 500, q + 80); })();
+  // Tokyo: the piste runs down a street. Towers with lit windows on both sides, blade signs in neon, the red and white tower, a train on a viaduct, a pagoda at the finish.
+  if (TOKYO) (function () {
+    var q, i, rnd = rng(77), box = new T.BoxGeometry(1, 1, 1); box.translate(0, 0.5, 0);
+    var winT = tex(128, 256, function (g) { g.fillStyle = '#0a0f1c'; g.fillRect(0, 0, 128, 256); var cs = ['#ffd98a', '#ffe9b8', '#9fe0ff', '#ff9ad0', '#fff3d0']; g.fillStyle = '#141b2c'; for (var fy = 0; fy < 16; fy++) g.fillRect(0, fy * 16, 128, 2); for (var y = 0; y < 16; y++) for (var x = 0; x < 6; x++) { var hsh = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1; if (hsh > 0.3) continue; g.fillStyle = cs[(x * 7 + y * 3) % 5]; g.globalAlpha = 0.55 + ((x * 5 + y) % 4) * 0.15; g.fillRect(x * 21 + 5, y * 16 + 5, 13, 8); } g.globalAlpha = 1; });
+    var bMat = new T.MeshBasicMaterial({ map: winT }), tints = [0xffffff, 0xc8d8ff, 0xffd8c8, 0xd8ffe8].map(function (c) { return new T.Color(c); }), B = [], signs = [[], [], [], [], [], [], []];
+    for (q = 30; q < FINISH + 120; q += 13) for (var side = -1; side <= 1; side += 2) {
+      var w = samp(Wd, q), d = w + 9; LANES.forEach(function (L, k) { var o = LO(k, q); if (o * side > 8) d = Math.max(d, Math.abs(o) + L.w + 9); });
+      for (var row = 0; row < 2; row++) { var bw = 9 + rnd() * 5, bh = (row ? 34 : 14) + rnd() * (row ? 46 : 22), dd = d + bw / 2 + row * (16 + rnd() * 8), x = cx(q) + side * dd;
+        if (edge(x - side * bw / 2, q) < 5) { rnd(); continue; }
+        B.push({ x: x, y: Math.min(base(x - side * bw / 2, q), base(x, q)) - 8, z: -q, sx: bw, sy: bh + 8 + (base(x, q) - base(x - side * bw / 2, q)), sz: 11, c: tints[Math.floor(rnd() * 4)] });
+        if (!row && rnd() < 0.42) signs[Math.floor(rnd() * 7)].push({ x: x - side * (bw / 2 + 1.3), y: base(x - side * bw / 2, q) + 6 + rnd() * 5, z: -q + 5.6 }); }
+    }
+    for (var a = 0; a < LEN; a += 300) { var f = function (o) { return -o.z >= a && -o.z < a + 300; }; batch(box, bMat, B.filter(f), a - 60, a + 360, true); }
+    ['\u96ea', '\u30e9\u30fc\u30e1\u30f3', '\u30b9\u30ce\u30fc', '\u6771\u4eac', '\u30ab\u30e9\u30aa\u30b1', '\u5bff\u53f8', '\u30b5\u30f3\u30bf'].forEach(function (t, k) {              // snow, ramen, "snow", Tokyo, karaoke, sushi, Santa
+      var col = ['#ff3b6b', '#35e0ff', '#ffd23b', '#7dff6b', '#ff7a2b', '#c58bff', '#ff4a4a'][k];
+      var m = new T.MeshBasicMaterial({ map: tex(64, 256, function (g) { g.fillStyle = '#0a0a14'; g.fillRect(0, 0, 64, 256); g.strokeStyle = col; g.lineWidth = 4; g.strokeRect(3, 3, 58, 250); g.fillStyle = col; g.font = '700 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; var n = t.length, h = 240 / Math.max(n, 2); for (var c = 0; c < n; c++) g.fillText(t[c], 32, 128 + (c - (n - 1) / 2) * h); }), side: T.DoubleSide });
+      for (var a = 0; a < LEN; a += 300) batch(new T.PlaneGeometry(2.2, 8.8), m, signs[k].filter(function (o) { return -o.z >= a && -o.z < a + 300; }), a - 60, a + 360);
+    });
+    // The tower: red and white bands of open lattice, lit from inside.
+    (function () { var q = 3040, tw = new T.Mesh(new T.CylinderGeometry(3, 62, 340, 4, 1, true), new T.MeshBasicMaterial({ fog: false, transparent: true, side: T.DoubleSide, alphaTest: 0.4, map: tex(128, 512, function (g) { g.clearRect(0, 0, 128, 512); for (var b = 0; b < 8; b++) { g.strokeStyle = b % 2 ? '#fff4e6' : '#ff5a2a'; g.lineWidth = 5; var y0 = b * 64; g.strokeRect(2, y0 + 2, 124, 60); g.beginPath(); g.moveTo(0, y0); g.lineTo(128, y0 + 64); g.moveTo(128, y0); g.lineTo(0, y0 + 64); g.moveTo(64, y0); g.lineTo(64, y0 + 64); g.stroke(); } g.fillStyle = '#ffe9c0'; g.fillRect(0, 196, 128, 22); }) }));
+      tw.rotation.y = Math.PI / 4; tw.position.set(cx(2900) - 70, samp(Hs, q) + 150, -q - 330); tw.frustumCulled = false; scene.add(tw); })();
+    // The viaduct across the street, and a white train with a blue stripe that crosses it.
+    var VS = 1880, vc = cx(VS), vw = samp(Wd, VS), vy = base(vc, VS) + 15, via = new T.Group(), conc = lam(0x59606e);
+    part(new T.BoxGeometry(vw * 2 + 150, 1.4, 6), conc, vc, vy, -VS, via); [-1, 1].forEach(function (sd) { [4, 34].forEach(function (o) { var px = vc + sd * (vw + o), gy = base(px, VS); part(new T.BoxGeometry(2.4, vy - gy + 6, 3), conc, px, (vy + gy) / 2 - 3, -VS, via); }); }); near(casts(via), VS - 430, VS + 40);
+    var train = new T.Group(); for (i = 0; i < 6; i++) { part(new T.BoxGeometry(12.4, 3, 3.2), lam(0xeef2f6, { emissive: 0x30343c }), i * 13, 1.6, 0, train); part(new T.BoxGeometry(12.5, 0.5, 3.3), lam(0x2456b8, { emissive: 0x0a1a40 }), i * 13, 1.5, 0, train); part(new T.BoxGeometry(11, 0.7, 3.3), bas(0xffe9a8), i * 13, 2.3, 0, train); }
+    train.position.set(vc, vy + 0.7, -VS); near(train, VS - 430, VS + 40);
+    liftStep = function () { train.position.x = vc - 260 + ((clock * 42) % 620); };
+    // A pagoda by the finish.
+    (function () { var q = 2850, x = cx(q) - samp(Wd, q) - 13, y = base(x, q) - 1, g = new T.Group(), red = lam(0xb8322a, { emissive: 0x2a0806 }), rf = lam(0x23303c); g.position.set(x, y, -q);
+      for (var t = 0; t < 5; t++) { var ww = 7 - t * 1.05; part(new T.BoxGeometry(ww, 3, ww), red, 0, 1.5 + t * 4.2, 0, g); var r = part(new T.ConeGeometry(ww * 1.05, 1.6, 4), rf, 0, 3.8 + t * 4.2, 0, g); r.rotation.y = Math.PI / 4; part(new T.BoxGeometry(ww * 0.5, 1, ww + 0.1), bas(0xffc870), 0, 1.6 + t * 4.2, 0, g); }
+      part(new T.CylinderGeometry(0.08, 0.08, 4, 5), bas(0xf2c14e), 0, 23.5, 0, g); near(casts(g), q - 500, q + 80); })();
   })();
   // ================= Surprises =================
   // Nothing here is needed to finish a run. Each one is there to be found.
@@ -1252,10 +1303,10 @@
   // ================= Events and rivals =================
   // Two events on the same mountain. Race: top to bottom against three rivals. Big Air: three tries at the three big gaps.
   var MODES = ['race', 'air', 'gifts'], mode = MODES.indexOf(EV0) >= 0 ? EV0 : 'race';
-  [].forEach.call(document.querySelectorAll('#mts button'), function (b, j) { b.className = j === MT ? 'on' : ''; b.addEventListener('click', function () { if (j === MT || state === 'play' || net || circ) return; try { localStorage.setItem('nz-powder-mt', String(j)); } catch (e) {} location.replace(location.pathname + '?ev=' + mode + '&mt=' + j); }); });
+  [].forEach.call(document.querySelectorAll('#mts button'), function (b, j) { b.className = j === REG ? 'on' : ''; b.addEventListener('click', function () { if (j === REG || state === 'play' || net || circ) return; try { localStorage.setItem('nz-powder-mt', String(j)); } catch (e) {} location.replace(location.pathname + '?ev=' + mode + '&mt=' + j); }); });
   function setMode(m, room) {
     try { localStorage.setItem('nz-powder-mode', m); } catch (e) {}
-    if ((m === 'air') !== AIRW) { location.replace(location.pathname + '?ev=' + m + '&mt=' + MT + (room ? '&room=' + room : '')); return false; }   // the other hill: load it
+    if ((m === 'air') !== AIRW) { location.replace(location.pathname + '?ev=' + m + '&mt=' + REG + (room ? '&room=' + room : '')); return false; }   // the other hill: load it
     mode = m; useBoard(m);
     var bs = el('modes'); if (bs) [].forEach.call(bs.children, function (b, j) { b.className = MODES[j] === m ? 'on' : ''; });
     if (el('blurb')) el('blurb').textContent = m === 'race' ? 'Race three rivals down the mountain, 2.9 km. Push them over before they push you. Or make a room and race friends live.' : m === 'gifts' ? 'The mountain to yourself. Collect the presents, chain tricks, fill the boost, beat the clock.' : 'Three huge jumps. Only points count: height and tricks. Land it clean or the jump counts for little.';
@@ -1282,7 +1333,7 @@
         P.push(wx, gy - 3, -q, wx + lean, gy + h, -q + rnd() * 3); if (n) { var b = n * 2; I.push(b - 2, b - 1, b, b - 1, b + 1, b); } n++;
       }
       var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g = g.toNonIndexed(); g.computeVertexNormals();
-      var m = new T.Mesh(g, new T.MeshLambertMaterial({ color: 0xa5523a, side: T.DoubleSide, flatShading: true })); m.frustumCulled = false; scene.add(m);
+      var m = new T.Mesh(g, new T.MeshLambertMaterial({ color: 0x9a949c, side: T.DoubleSide, flatShading: true })); m.frustumCulled = false; scene.add(m);
     });
   })();
   var RIV = [{ n: 'Krampus', T: 80, A: 5, L: 150, ph: 0.6, o: -3.5, mean: 0.9 }, { n: 'Frostwick', T: 86, A: 6, L: 120, ph: 2.1, o: 3.5, mean: 0.5 }, { n: 'Pip the penguin', T: 92, A: 4, L: 95, ph: 4, o: 7, mean: 0.3 }];
@@ -1292,7 +1343,7 @@
   setMode(mode);
   (function () {
     var box = el('daily'); if (!box) return; var b = document.createElement('button'); b.type = 'button'; var MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], day = +DSTR.slice(6) + ' ' + MN[+DSTR.slice(4, 6) - 1];
-    var what = (DMT ? 'Bluebird Ridge' : 'Lantern Village') + (DWX === 1 ? ' in heavy snow' : DWX === 2 ? ' in fog' : ', clear');
+    var what = REGN[DMT] + (DWX === 1 ? ' in heavy snow' : DWX === 2 ? ' in fog' : ', clear');
     if (DAILY) { ['modes', 'mts', 'circ', 'room'].forEach(function (id) { if (el(id)) el(id).hidden = true; }); if (el('blurb')) el('blurb').textContent = 'Daily run, ' + day + ': Presents on ' + what + '. The same for every rider today. The board below starts fresh each day.';
       b.textContent = 'Leave the daily run'; b.addEventListener('click', function (e) { e.stopPropagation(); if (state !== 'play') location.replace(location.pathname + '?ev=gifts'); }); }
     else { b.textContent = 'Daily run, ' + day + ': ' + what; b.addEventListener('click', function (e) { e.stopPropagation(); if (state !== 'play' && !net) location.replace(DURL); }); }
@@ -1377,7 +1428,7 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (!net && rejoin) netJoin(rejoin.code, 1); else if (net && net.ws.readyState > 1 && !(net.racing && state === 'play')) { var c = net.code; netLeave(); netJoin(c, 1); } });
   function netJoin(code, retry) {
     if (net) netLeave(); rejoin = null; if (!window.WebSocket) return; var qn = /^quick/.test(code) ? +code.slice(5) || 1 : 0; if (qn && setMode('race', code) === false) return; roomURL(code);
-    var ws; try { ws = new WebSocket(ROOM_URL + code + '?n=' + encodeURIComponent(who) + '&r=' + riderI + '&mt=' + MT + '&ev=' + mode); } catch (e) { return; }
+    var ws; try { ws = new WebSocket(ROOM_URL + code + '?n=' + encodeURIComponent(who) + '&r=' + riderI + '&mt=' + REG + '&ev=' + mode); } catch (e) { return; }
     var me = net = { ws: ws, code: code, open: false, you: -1, host: -1, phase: 'lobby', list: [], racing: false, count: 1, res: [], note: 'Joining the room', retry: retry || 0, qn: qn };
     ws.onopen = function () { me.open = true; me.note = ''; me.retry = 0; netUI(); };
     ws.onmessage = function (e) { var m; try { m = JSON.parse(e.data); } catch (x) { return; } if (net === me && m) netGot(m); };
@@ -1418,7 +1469,7 @@
   function netLeave() { rejoin = null; if (!net) return; var w = net.ws; netClear(); net = null; roomURL(''); try { w.close(); } catch (e) {} netUI(); }
   function netGot(m) {
     if (m.t === 'hi' || m.t === 'room') {
-      if (m.t === 'hi') { net.you = m.you; if (m.mt !== MT) { try { localStorage.setItem('nz-powder-mt', String(m.mt)); } catch (e) {} location.replace(location.pathname + '?ev=race&mt=' + m.mt + '&room=' + net.code); return; } }
+      if (m.t === 'hi') { net.you = m.you; if (m.mt !== REG) { try { localStorage.setItem('nz-powder-mt', String(m.mt)); } catch (e) {} location.replace(location.pathname + '?ev=race&mt=' + m.mt + '&room=' + net.code); return; } }
       if (m.t === 'hi' && m.quick && m.phase === 'race' && net.qn && net.qn < 4) { netJoin('quick' + (net.qn + 1)); return; }      // a race is on in that public room: try the next
       if (m.ev && m.ev !== mode) { var c0 = net.code; if (setMode(m.ev, c0) === false) return; toast('Event: ' + EVN[m.ev], '', 'hint'); }
       net.quick = !!m.quick; net.soonAt = m.soon ? Date.now() + m.soon : 0;
@@ -1609,7 +1660,7 @@
   function circLine() {
     var c = el('circ'); if (!c) return; c.textContent = '';
     var b = document.createElement('button'); b.type = 'button';
-    if (circ) { var d = document.createElement('div'); d.textContent = 'Circuit, event ' + (circ.i + 1) + ' of 4: ' + EVN[CIRC_EV[circ.i][0]] + (CIRC_EV[circ.i][1] ? ', Bluebird Ridge' : ', Lantern Village') + '. Medal points so far: ' + circ.pts.reduce(function (a, v) { return a + v; }, 0); c.appendChild(d); b.textContent = 'Leave the circuit'; b.addEventListener('click', function (e) { e.stopPropagation(); circ = null; try { localStorage.removeItem('nz-powder-circuit'); } catch (x) {} location.replace(location.pathname + '?ev=' + mode + '&mt=' + MT); }); }
+    if (circ) { var d = document.createElement('div'); d.textContent = 'Circuit, event ' + (circ.i + 1) + ' of 4: ' + EVN[CIRC_EV[circ.i][0]] + ', ' + REGN[CIRC_EV[circ.i][1]] + '. Medal points so far: ' + circ.pts.reduce(function (a, v) { return a + v; }, 0); c.appendChild(d); b.textContent = 'Leave the circuit'; b.addEventListener('click', function (e) { e.stopPropagation(); circ = null; try { localStorage.removeItem('nz-powder-circuit'); } catch (x) {} location.replace(location.pathname + '?ev=' + mode + '&mt=' + REG); }); }
     else { b.textContent = 'Circuit: 4 events, one total' + (MEDALS.circuit ? ' (best: ' + MEDN[MEDALS.circuit].toLowerCase() + ')' : ''); b.addEventListener('click', function (e) { e.stopPropagation(); if (state !== 'play' && !net) circGo(0); }); }
     c.appendChild(b);
   }
@@ -1829,7 +1880,7 @@
   window.addEventListener('resize', resize);
 
   // ================= Input =================
-  function go() { if (rp) { rpEnd(); return; } if (state === 'play') return; if (net) { if (net.host === net.you && net.open && net.list.length > 1 && !net.quick) { if (net.phase !== 'lobby') netSend({ t: 'again' }); netSend({ t: 'go' }); } return; } if (state === 'done' && doneT < 3.2) return; if (circ && state === 'done') { if (circ.done) { circ = null; try { localStorage.removeItem('nz-powder-circuit'); } catch (e) {} location.replace(location.pathname + '?ev=' + mode + '&mt=' + MT); } else circGo(circ.i + 1); return; } if (tilt.on) { tilt.zero = null; tiltAsk().then(function (ok) { if (!ok) { tilt.on = false; tiltLabel('motion access was refused'); } }); } start(); }
+  function go() { if (rp) { rpEnd(); return; } if (state === 'play') return; if (net) { if (net.host === net.you && net.open && net.list.length > 1 && !net.quick) { if (net.phase !== 'lobby') netSend({ t: 'again' }); netSend({ t: 'go' }); } return; } if (state === 'done' && doneT < 3.2) return; if (circ && state === 'done') { if (circ.done) { circ = null; try { localStorage.removeItem('nz-powder-circuit'); } catch (e) {} location.replace(location.pathname + '?ev=' + mode + '&mt=' + REG); } else circGo(circ.i + 1); return; } if (tilt.on) { tilt.zero = null; tiltAsk().then(function (ok) { if (!ok) { tilt.on = false; tiltLabel('motion access was refused'); } }); } start(); }
   el('go').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); go(); });
   window.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
