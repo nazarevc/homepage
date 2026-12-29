@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 80;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 81;                                            // shown above the title; keep equal to the ?v= number in index.html
   // The music tracks. All are released under CC0 (public domain): 1 to 3 from opengameart.org, 4 from Bandcamp, 5 to 7 from freemusicarchive.org. `bars` is the loop length where the file loops with no gap.
   var TRACKS = [{ f: 'music3.mp3?v=1', n: 'Night Prowler', by: 'Section 31' }, { f: 'music4.mp3?v=1', n: 'Technovillain', by: 'Joth' }, { f: 'music5.mp3?v=1', n: 'Winning the Race', by: 'Section 31' }, { f: 'music6.mp3?v=1', n: 'Techno Try', by: 'Twelvety9' }, { f: 'music7.mp3?v=1', n: 'Play Techno', by: 'Play House' }, { f: 'music8.mp3?v=1', n: 'Night Goodbye Scene', by: 'Pablo Perez' }, { f: 'music9.mp3?v=1', n: 'Magnificat (Vivaldi)', by: 'Timo Versemann' }], trackI = 0, trackPick = -1;   // trackPick: the track the player chose, or -1 for a random track at each event start (the default)
   try { var tp0 = parseInt(localStorage.getItem('nz-powder-pick'), 10); if (tp0 >= 0 && tp0 < TRACKS.length) trackPick = tp0; } catch (e) {}
@@ -1338,7 +1338,8 @@
   }
   function wipeout(msg) {
     pipeAir = false; var lost = chainSum(); chain = []; airTricks = []; showChain(lost ? 'lost' : '', lost ? fmt(lost) : ''); lastBank = clock;
-    tumble = 0.9; safe = 2.2; sp = Math.min(sp, Math.sqrt(v * v + vx * vx)) * 0.4; v *= 0.4; vx *= 0.4; hd = 0; brk = 0; yaw = 0; pitch = 0; grab = false; rail = null; charging = false; sw = false; wipes++; meter = Math.max(0, meter - 0.12); shake = 0.8; S.crash(); toast(msg || 'Wipeout', '', 'bad');
+    tumble = 1.9; safe = 3.2; sp = Math.min(sp, Math.sqrt(v * v + vx * vx)) * 0.25; v *= 0.25; vx *= 0.25;   // a fall costs: about two seconds down, most of the speed, all of the boost, the rush and the signature lights
+    hd = 0; brk = 0; yaw = 0; pitch = 0; grab = false; rail = null; charging = false; sw = false; wipes++; meter = 0; rush = 0; sigN = 0; freeB = false; boostNow = false; shake = 0.8; S.crash(); toast(msg || 'Wipeout', '', 'bad');
   }
   var GRABS = { '': ['Mitten Grab', 250], l: ['Tinsel Grab', 300], r: ['Mistletoe Grab', 300], u: ['Star Topper', 350], d: ['Stocking Stuffer', 350] };
   var UBERS = { '': ['Sleigh Ride', 1600], l: ['Reindeer Games', 1800], r: ['Reindeer Games', 1800], u: ['Chimney Dive', 2000], d: ['Chimney Dive', 2000] };
@@ -1393,7 +1394,7 @@
     yawMom = 0; pitchMom = 0; spinK = 1; closeAir();
   }
   function jump() {
-    if (state === 'play' && tumble > 0.25) { tumble = Math.max(0.25, tumble - 0.16); safe = Math.max(0.8, safe - 0.16); S.trick(1); return; }   // down: each tap of Jump gets him up sooner
+    if (state === 'play' && tumble > 0.9) { tumble = Math.max(0.9, tumble - 0.16); safe = Math.max(1.7, safe - 0.16); S.trick(1); return; }   // down: each tap of Jump gets him up sooner
     if (state !== 'play' || tumble > 0) return;
     var pow = 3.1 + 2.2 * clamp(charge / 0.5, 0, 1); charge = 0; charging = false;
     // a perfect launch: let go right at the lip of a kicker and it throws you higher
