@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 70;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 71;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION + ' \u00b7 Music: Neon Sign Circuit by MintoDog (CC0)';
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -179,7 +179,7 @@
   var MEDALS = {}; try { MEDALS = JSON.parse(localStorage.getItem('nz-powder-medals') || '{}') || {}; } catch (e) { MEDALS = {}; }
   var MEDN = ['', 'Bronze', 'Silver', 'Gold'], baking = false;
   function golds() { var n = 0; Object.keys(MEDALS).forEach(function (k) { if (MEDALS[k] >= 3) n++; }); return n; }
-  function unlocked() { var g = golds(); return g >= 3 ? 4 : g >= 1 ? 3 : 2; }                    // Krampus at one gold, Frostwick at three
+  function unlocked() { var g = golds(); return g >= 3 ? 4 : 3; }                                  // Krampus is open to all (his model came 29 Dec 2026); Frostwick at three golds
   // Big Air has its own bare hill: the three big kickers and nothing else. No rocks, trees, rails, rollers or small ramps.
   // Like the mountain, this is fixed when the world is built, so a change to or from Big Air loads the page again.
   var EV0 = (/[?&]ev=(race|air|gifts)/.exec(location.search) || [])[1] || ''; if (!EV0) try { EV0 = localStorage.getItem('nz-powder-mode') || ''; } catch (e) {}
@@ -1038,7 +1038,7 @@
   var RIDERS = [
     { n: 'Santa', model: { file: 'santa', B: [[-0.0307, 0.6861, -0.0], [-0.0307, 1.2598, -0.0], [-0.0307, 0.6861, -0.1093], [-0.0307, 0.4061, -0.1093], [-0.0307, 0.1534, -0.1093], [-0.0307, 0.6861, 0.1093], [-0.0307, 0.4061, 0.1093], [-0.0307, 0.1534, 0.1093], [-0.0307, 1.1983, -0.28], [-0.0307, 1.1983, -0.3893], [-0.0307, 1.1983, -0.6147], [-0.0307, 1.1983, 0.28], [-0.0307, 1.1983, 0.3893], [-0.0307, 1.1983, 0.6147], [-0.0307, 0.9661, -0.0], [-0.0307, 0.6861, -0.0], [-0.0307, 1.1983, -0.7649], [-0.0307, 1.1983, 0.7649]] }, t: tS, h: hS, k: 1.15, leg: Q.red, lr: 1, boot: Q.dark, fur: Q.white, arm: Q.red, ar: 1, cuff: Q.white, hand: Q.dark, shW: 0.21 },
     { n: 'Holly', model: { file: 'holly', k: 1.05, B: [[0.0269, 0.9608, -0.0], [0.0269, 1.3639, -0.0], [0.0269, 0.9608, -0.0974], [0.0269, 0.5375, -0.0974], [0.0269, 0.1008, -0.0974], [0.0269, 0.9608, 0.0974], [0.0269, 0.5375, 0.0974], [0.0269, 0.1008, 0.0974], [0.0269, 1.3236, -0.1512], [0.0269, 1.3236, -0.3762], [0.0269, 1.3236, -0.6383], [0.0269, 1.3236, 0.1512], [0.0269, 1.3236, 0.3762], [0.0269, 1.3236, 0.6383], [0.0269, 1.1556, -0.0], [0.0269, 0.9608, -0.0], [0.0269, 1.3236, -0.7323], [0.0269, 1.3236, 0.7323]] }, t: tE, h: hE, k: 1.1, leg: Q.skin, leg2: X.stripe, lr: 0.78, boot: Q.green, fur: Q.white, arm: Q.skin, arm2: Q.red, ar: 0.74, cuff: Q.white, hand: Q.red, shW: 0.19 },
-    { n: 'Krampus', t: tK, h: hK, k: 1.22, leg: X.fur, lr: 1.1, boot: Q.dark, fur: X.fur2, arm: X.fur, ar: 1.12, cuff: X.fur2, hand: Q.dark, shW: 0.25 },
+    { n: 'Krampus', model: { file: 'krampus', k: 1.0, B: [[0.2128, 0.7828, -0.0], [0.2128, 1.3073, -0.0], [0.2128, 0.7828, -0.1216], [0.2128, 0.4483, -0.1216], [0.2128, 0.1671, -0.1216], [0.2128, 0.7828, 0.1216], [0.2128, 0.4483, 0.1216], [0.2128, 0.1671, 0.1216], [0.2128, 1.2312, -0.2128], [0.2128, 1.2312, -0.4637], [0.2128, 1.2312, -0.7449], [0.2128, 1.2312, 0.2128], [0.2128, 1.2312, 0.4637], [0.2128, 1.2312, 0.7449], [0.2128, 1.1172, -0.0], [0.2128, 0.7828, -0.0], [0.2128, 1.2312, -0.8437], [0.2128, 1.2312, 0.8437]] }, t: tK, h: hK, k: 1.22, leg: X.fur, lr: 1.1, boot: Q.dark, fur: X.fur2, arm: X.fur, ar: 1.12, cuff: X.fur2, hand: Q.dark, shW: 0.25 },
     { n: 'Frostwick', t: tW, h: hW, k: 1.12, leg: Q.snow, lr: 1, boot: Q.dark, fur: Q.snow, arm: Q.wood, ar: 0.36, cuff: null, hand: Q.red, shW: 0.22, blob: 1 }
   ], riderI = 0, RD = RIDERS[0], DIM0 = { l1: 0.44, l2: 0.44, hipW: 0.1, shX: 0.02, shY: 0.5, shW: 0.21, a1: 0.3, a2: 0.29, nX: 0.03, nY: 0.72, legK: 0.76 }, DM = DIM0, PICK = 2;   // PICK: how many riders the start screen offers
   try { riderI = clamp(parseInt(localStorage.getItem('nz-powder-rider'), 10) || 0, 0, unlocked() - 1); } catch (e) {}
@@ -1622,7 +1622,7 @@
   // Four stances per rider (ride, crouch, air, grab), each baked once. A friend's figure holds all four and shows the one that friend is in.
   function statue1(k, pz, ski) {
     var r = RIDERS[k], ix = pz + (ski ? 4 : 0), ski0 = SKI; r.statues = r.statues || []; if (r.statues[ix]) return r.statues[ix].clone(); SKI = !!ski; gearLook();
-    var keep = riderI, sv = [grounded, grab, grabKind, charging, tuck, crouchS, leanS, rail, tumble, landT, clock, deckG.position.y]; baking = true; if (keep !== k) setRider(k);
+    var keep = riderI, sv = [grounded, grab, grabKind, charging, tuck, crouchS, leanS, rail, tumble, landT, clock, deckY]; baking = true; if (keep !== k) setRider(k);
     grounded = pz < 2; grab = pz === 3; grabKind = pz === 3 ? 'Nd' : ''; charging = pz === 1; tuck = 0; rail = null; tumble = 0; landT = 0; leanS = 0;
     for (var q = 0; q < 24; q++) pose(0.05);
     var inner = null; try {
@@ -1632,11 +1632,11 @@
     var tx = r.mesh.material.map, m = new T.Mesh(g, new T.MeshLambertMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.3 })); inner = new T.Group();
     inner.scale.setScalar(r.model.k || r.k || 1); inner.add(m); var dk = new T.Group(); inner.add(dk); if (ski) { m.rotation.y = Math.PI / 2; [-1, 1].forEach(function (sd) { var sm = new T.Mesh(new T.BoxGeometry(0.09, 0.03, 1.7), lam(k ? 0x2f9e6b : 0xf2c14e)); sm.position.x = sd * 0.13; dk.add(sm); }); arms.forEach(function (A) { var pc = A.pole.clone(); pc.visible = true; m.add(pc); }); } else dk.add(new T.Mesh(new T.BoxGeometry(0.3, 0.04, 1.5), lam(k ? 0x2f9e6b : 0x3b8fd6))); dk.position.y = pz === 3 ? 0.3 : 0.04; if (pz === 3) dk.rotation.z = 0.45;
     } catch (e) { inner = null; if (window.console) console.log('statue', e && e.message); }
-    grounded = sv[0]; grab = sv[1]; grabKind = sv[2]; charging = sv[3]; tuck = sv[4]; crouchS = sv[5]; leanS = sv[6]; rail = sv[7]; tumble = sv[8]; landT = sv[9]; clock = sv[10]; deckG.position.y = sv[11];
+    grounded = sv[0]; grab = sv[1]; grabKind = sv[2]; charging = sv[3]; tuck = sv[4]; crouchS = sv[5]; leanS = sv[6]; rail = sv[7]; tumble = sv[8]; landT = sv[9]; clock = sv[10]; deckY = sv[11];
     SKI = ski0; gearLook(); if (keep !== k) setRider(keep); baking = false; pose(0); if (!inner) return null; r.statues[ix] = inner; return inner.clone();
   }
   function statue(k, ski) {
-    if (k === 2 || k === 3) { var c = RIV[k - 2].gAI || RIV[k - 2].g; return c.clone(); }      // Krampus and Frostwick are built figures already
+    if ((k === 2 || k === 3) && !(RIDERS[k] && RIDERS[k].mesh)) { var c = RIV[k - 2].gAI || RIV[k - 2].g; return c.clone(); }      // Krampus and Frostwick are built figures already
     var r = RIDERS[k]; if (!r || !r.mesh) return null; var grp = new T.Group(); grp.userData.pz = [];
     for (var pz = 0; pz < 4; pz++) { var st = statue1(k, pz, ski); if (!st) return null; st.visible = pz === 0; grp.userData.pz.push(st); grp.add(st); } casts(grp); return grp;
   }
@@ -1889,6 +1889,7 @@
 
   // ---------- drawing the frame ----------
   var look = new T.Vector3();
+  var GSG = /[?&]gsg=-1/.test(location.search) ? -1 : 1, deckY = 0, gOff = new T.Vector3(), gWant = new T.Vector3(), gT = new T.Vector3(), gSh = new T.Vector3(), grabGap = 0;
   function pose(dt) {
     clock += dt;
     var gy = ground(x, s), sl = (ground(x, s + 0.6) - ground(x, s - 0.6)) / 1.2;
@@ -1904,10 +1905,10 @@
     else if (sig1) { dpy = 0.34; dz = Math.sin(clock * 5) * 0.12; }
     else if (grab && !grounded) { if (uber) { dpy = 1.75; dy = clock * 14; if (k === 'u' || k === 'd') dx2 = 1.2; } else if (k === 'l') dy = 0.6; else if (k === 'r') dy = -0.6; else if (k === 'u') dx2 = -0.5; else if (k === 'd') dz = 0.5; else dx2 = 0.3; }
     if (charging && grounded && playing) dx2 -= 0.1 * Math.min(1, charge / 0.5);
-    deckG.rotation.set(dx2, dy, dz); deckG.position.y += (dpy - deckG.position.y) * Math.min(1, dt * 14);
+    deckG.rotation.set(dx2, dy, dz); deckY += (dpy - deckY) * Math.min(1, dt * 14); deckG.position.y = deckY;
     // how low he rides: 1 is standing tall
     var cT = 0.8 - Math.abs(leanS) * (SKI ? 0.12 : 0.16) - Math.min(0.1, sp * 0.003) + (SKI && grounded ? Math.sin(clock * 2.6) * 0.018 : 0);
-    if (!playing) cT = state === 'done' ? 0.9 : 0.84; else if (tumble > 0) cT = 0.6; else if (charging) cT = 0.52; else if (sig1) cT = 0.44; else if (!onSnow) cT = grab ? 0.5 : 0.66; else if (tuck > 0.3) cT = 0.5;
+    if (!playing) cT = state === 'done' ? 0.9 : 0.84; else if (tumble > 0) cT = 0.6; else if (charging) cT = 0.52; else if (sig1) cT = 0.44; else if (!onSnow) cT = grab ? 0.42 : 0.66; else if (tuck > 0.3) cT = 0.5;
     cT -= Math.max(0, landT) * 0.34; crouchS += (clamp(cT, 0.42, 1) - crouchS) * Math.min(1, dt * (cT > crouchS ? 9 : 16));
     var heel = SKI ? 0 : Math.max(0, -leanS), toe = SKI ? 0 : Math.max(0, leanS), hipY = 0.13 + DM.legK * crouchS, hipX = 0.03 - (1 - crouchS) * 0.2 - heel * 0.1 + toe * 0.06 + (SKI ? tuck * 0.05 : 0);
     var bend = 0.12 + (1 - crouchS) * 1.25 * (1 - toe * 1.1) + tuck * (SKI ? 0.62 : 0.46) + heel * 0.2, twist = SKI ? 0 : onSnow ? 0.35 - tuck * 0.2 : 0.15;
@@ -1924,8 +1925,20 @@
     torso.position.set(hipX, hipY, 0); torso.rotation.set(-skL * 0.5, twist, -bend - Math.abs(skL) * 0.15);
     head.rotation.set(0, lerp((SKI ? 0 : 1.15) - twist, clamp(lyaw, -1.45, 1.45), lw), lerp(bend * 0.75, clamp(lpit, -0.45, 0.75), lw));
     if (RD.blob) { blob.position.set(hipX * 0.7, (hipY + 0.14) / 2, 0); blob.scale.set(0.3, (hipY + 0.02) / 2, 0.31); }
+    // A grab: the hand must hold the board or the ski. Where the arm is too short, the knees come up and bring it to the hand.
+    var gArm = (k === 'l' || k === 'u') ? -1 : 1, gOn = grab && !grounded && !uber && !sig1 && !(tumble > 0 && playing); gWant.set(0, 0, 0);
+    if (gOn) {
+      if (SKI) { if (k === 'l') gT.set(gArm * 0.13, 0.07, -0.5); else if (k === 'r') gT.set(gArm * 0.14, 0.07, 0.36); else if (k === 'u') gT.set(-gArm * 0.13, 0.07, -0.18); else if (k === 'd') gT.set(gArm * 0.2, 0.06, 0.4); else gT.set(gArm * 0.2, 0.06, 0.05); }
+      else if (k === 'l') gT.set(0, 0.1, -0.64); else if (k === 'r') gT.set(0, 0.1, 0.64); else if (k === 'u') gT.set(-0.17, 0.08, -0.05); else if (k === 'd') gT.set(0.17, 0.08, 0.42); else gT.set(0.17, 0.08, 0.05);
+      gT.applyEuler(deckG.rotation); gT.y += deckY; if (SKI) toB(gT);
+      if (!SKI && (k === 'l' || k === 'r')) { torso.rotation.x += GSG * gArm * 0.5; torso.rotation.z += 0.2; } else if (SKI && k === 'r') { torso.rotation.y -= GSG * gArm * 0.95; torso.rotation.z += 0.3; }   // the body turns to a nose or tail hold
+      gSh.set(DM.shX, DM.shY, gArm * DM.shW).applyEuler(torso.rotation).add(torso.position);
+      var gd = gSh.distanceTo(gT), reach = (DM.a1 + DM.a2) * 0.97 + 0.05; if (gd > reach) gWant.subVectors(gSh, gT).multiplyScalar(Math.min(0.46, gd - reach) / gd);
+    }
+    gOff.lerp(gWant, Math.min(1, dt * 13)); if (SKI) deckG.position.set(gOff.z, deckY + gOff.y, -gOff.x); else deckG.position.set(gOff.x, deckY + gOff.y, gOff.z);
     legs.forEach(function (L) {
-      if (sig1) L.foot.set(0.8, hipY - 0.12 + Math.sin(clock * 9 + L.sd) * 0.05, L.sd * 0.13); else if (uber) L.foot.set(0.12, hipY - 0.5, L.sd * 0.16); else if (SKI) toB(L.foot.set(L.sd * (0.13 + Math.abs(skL) * 0.05), 0.11, -L.sd * skL * 0.1).applyEuler(deckG.rotation));      // the inside ski leads else L.foot.set(0, 0.11, L.sd * 0.27).applyEuler(deckG.rotation);
+      if (sig1) L.foot.set(0.8, hipY - 0.12 + Math.sin(clock * 9 + L.sd) * 0.05, L.sd * 0.13); else if (uber) L.foot.set(0.12, hipY - 0.5, L.sd * 0.16); else if (SKI) toB(L.foot.set(L.sd * (0.13 + Math.abs(skL) * 0.05), 0.11, -L.sd * skL * 0.1).applyEuler(deckG.rotation)); else L.foot.set(0, 0.11, L.sd * 0.27).applyEuler(deckG.rotation);      // on skis the inside ski leads
+      if (!sig1 && !uber) L.foot.add(gOff);
       L.hip.set(hipX, hipY, L.sd * DM.hipW); var e = limb(L.thigh, L.shin, L.hip, L.foot, DM.l1, DM.l2, KNEE, L.k); L.e.copy(e); L.knee.position.copy(L.k); L.boot.position.copy(e); L.boot.position.x += 0.03; L.fur.position.copy(e).lerp(L.k, 0.24);
     });
     arms.forEach(function (A) {
@@ -1935,7 +1948,7 @@
       else if (uber) A.to.set(0.05, dpy - 0.08, sd * 0.2);
       else if (pushT > 0 && playing) A.to.set(pushSide * 0.75, hipY + DM.shY * 0.75, sd * 0.2);                 // the shove: both hands out to the side he pushes
       else if (state === 'done' && sd < 0) A.to.set(0.2, hipY + 0.92, sd * 0.42 + Math.sin(clock * 8) * 0.16);   // a wave at the finish
-      else if (grab && !grounded && ((k === 'l' || k === 'u') ? sd < 0 : sd > 0)) { if (k === 'l') A.to.set(0, 0.1, -0.62); else if (k === 'r') A.to.set(0, 0.1, 0.62); else if (k === 'u') A.to.set(-0.17, 0.08, -0.05); else if (k === 'd') A.to.set(0.17, 0.08, 0.42); else A.to.set(0.17, 0.08, 0.05); A.to.applyEuler(deckG.rotation); if (SKI) toB(A.to); }
+      else if (gOn && sd === gArm) { A.to.copy(gT).add(gOff); A.now.lerp(A.to, Math.min(1, dt * 9)); }                 // the grabbing hand goes to its hold
       else if (grab && !grounded) A.to.set(0.12, hipY + 0.2, sd * 0.3);                                 // the free arm stays low and loose
       else if (tuck > 0.3 && grounded) A.to.set(SKI ? 0.34 : -0.16, hipY + (SKI ? 0.12 : 0.04), sd * 0.1);                          // a tuck: hands behind the back
       else if (!onSnow) A.to.set(0.14, hipY + 0.04, sd * 0.3);
@@ -1949,6 +1962,7 @@
       A.pd.lerp(A.pt, Math.min(1, dt * 8)); _m.copy(A.pd).normalize().multiplyScalar(1.05).add(A.e); _s.copy(A.e); stretch(A.pole, _s, _d.copy(_m)); A.pole.scale.x = A.pole.scale.z = 0.011; A.bask.position.copy(_d).lerp(_s, 0.06);
     });
     handCurl += ((SKI || (grab && !grounded) ? 1.3 : 0.45) - handCurl) * Math.min(1, dt * 10);
+    if (gOn) { var gA = arms[gArm < 0 ? 0 : 1]; grabGap = gA.e.distanceTo(_v2.copy(gT).add(gOff)); } else grabGap = -1;
     if (RD.mesh) rig(RD);
     rider.visible = !(safe > 0 && safe <= 2 && tumble <= 0 && Math.floor(safe * 12) % 2);
     var hgt = Math.max(0, y - gy), k2 = Math.max(0.25, 1 - hgt * 0.06); shadow.position.set(x, gy + 0.06, -s); shadow.scale.set(k2 * 0.6, k2 * 1.05, 1); shadow.material.opacity = (moonLight.castShadow ? 0.14 : 0.42) * k2; shadow.rotation.set(-Math.PI / 2 + Math.atan(sl), 0, spin.rotation.y, 'YXZ');
@@ -2155,6 +2169,8 @@
   netUI(); (function (m) { if (m && !DAILY && !SCHOOL) netJoin(m[1].toLowerCase()); })(/[?&]room=([a-zA-Z0-9]{4,8})/.exec(location.search));
   if (manual) { tick(0.016); draw(); } else requestAnimationFrame(frame);
   window.__game = {
+    dbg: function () { return [rider.visible, rider.position.toArray(), camera.position.toArray(), deckG.position.toArray(), torso.position.toArray(), camV, safe, legs[0].foot.toArray(), legs[0].e.toArray(), legs[0].hip.toArray(), legs[0].k.toArray(), gOff.toArray(), grabKind, [DM.l1, DM.l2, DM.a1, DM.a2]]; },
+    grabGap: function () { return [grabGap, gOff.length()]; },
     track: function () { return trackOn ? [sfx.track.loopStart, sfx.track.loopEnd, sfx.track.buffer.duration, AC.state] : null; },
     state: function () { return state; }, start: start, draw: draw, tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) tick(dt); },
     info: function () { return { lane: lastNI, pen: egg.pen ? egg.pen.s : 0, got: Object.keys(egg.got).join(','), x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
