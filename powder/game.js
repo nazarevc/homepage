@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 66;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 67;                                            // shown above the title; keep equal to the ?v= number in index.html
   if (el('ver')) el('ver').textContent = 'Version ' + VERSION + ' \u00b7 Music: Neon Sign Circuit by MintoDog (CC0)';
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -1888,7 +1888,7 @@
     var gy = ground(x, s), sl = (ground(x, s + 0.6) - ground(x, s - 0.6)) / 1.2;
     rider.position.set(x, y, -s);
     var onSnow = grounded || !!rail, playing = state === 'play' || !!rp, dcx = bendAt(x, s), k = grabKind.slice(1), sig1 = grab && !grounded && grabKind === 'Gu' && riderI === 0, uber = grab && !grounded && grabKind.charAt(0) !== 'N' && !sig1;   // sig1: Santa's own move, he sits on the board and drives it like a sleigh
-    var leanT = grounded && playing ? clamp(Math.atan(latA / G) * 0.8, -0.62, 0.62) - brk * 0.42 : 0; leanS += (leanT - leanS) * Math.min(1, dt * 9);
+    var leanT = grounded && playing ? (SKI ? clamp(Math.atan(latA / G) * 0.95 + steer * 0.1, -0.78, 0.78) - brk * 0.3 : clamp(Math.atan(latA / G) * 0.8, -0.62, 0.62) - brk * 0.42) : 0; leanS += (leanT - leanS) * Math.min(1, dt * 9);
     if (tumble > 0 && playing) spin.rotation.set(tumble * 13, tumble * 8, 0);
     else spin.rotation.set((onSnow ? Math.atan(sl) : Math.atan(sl) * 0.3) + pitch * Math.PI / 180,
       -yaw * Math.PI / 180 - (grounded ? hd + Math.atan(dcx) : Math.atan2(vx, Math.max(v, 1))) * (playing ? 1 : 0) + brk * 1.25 + (rail ? (grindEntry === 2 ? Math.PI / 2 : 0.25) : 0), -leanS);
@@ -1900,7 +1900,7 @@
     if (charging && grounded && playing) dx2 -= 0.1 * Math.min(1, charge / 0.5);
     deckG.rotation.set(dx2, dy, dz); deckG.position.y += (dpy - deckG.position.y) * Math.min(1, dt * 14);
     // how low he rides: 1 is standing tall
-    var cT = 0.8 - Math.abs(leanS) * 0.16 - Math.min(0.1, sp * 0.003);
+    var cT = 0.8 - Math.abs(leanS) * (SKI ? 0.12 : 0.16) - Math.min(0.1, sp * 0.003) + (SKI && grounded ? Math.sin(clock * 2.6) * 0.018 : 0);
     if (!playing) cT = state === 'done' ? 0.9 : 0.84; else if (tumble > 0) cT = 0.6; else if (charging) cT = 0.52; else if (sig1) cT = 0.44; else if (!onSnow) cT = grab ? 0.5 : 0.66; else if (tuck > 0.3) cT = 0.5;
     cT -= Math.max(0, landT) * 0.34; crouchS += (clamp(cT, 0.42, 1) - crouchS) * Math.min(1, dt * (cT > crouchS ? 9 : 16));
     var heel = SKI ? 0 : Math.max(0, -leanS), toe = SKI ? 0 : Math.max(0, leanS), hipY = 0.13 + DM.legK * crouchS, hipX = 0.03 - (1 - crouchS) * 0.2 - heel * 0.1 + toe * 0.06 + (SKI ? tuck * 0.05 : 0);
@@ -1913,11 +1913,13 @@
     twist = lerp(twist, clamp(lyaw * 0.35, -0.5, 0.5), lw * (playing ? 1 : 0.5));
     if (sig1) { bend = -0.38; twist = 0; }
     if (charging && (grounded || rail)) twist -= windX * 0.7;
-    torso.position.set(hipX, hipY, 0); torso.rotation.set(0, twist, -bend);
+    var skL = SKI && onSnow && tumble <= 0 ? leanS : 0;                                                  // on skis the hips drop into the turn, the shoulders stay level over the outside ski, and the chest faces down the hill
+    if (SKI) twist += skL * 0.3;
+    torso.position.set(hipX, hipY, 0); torso.rotation.set(-skL * 0.5, twist, -bend - Math.abs(skL) * 0.15);
     head.rotation.set(0, lerp((SKI ? 0 : 1.15) - twist, clamp(lyaw, -1.45, 1.45), lw), lerp(bend * 0.75, clamp(lpit, -0.45, 0.75), lw));
     if (RD.blob) { blob.position.set(hipX * 0.7, (hipY + 0.14) / 2, 0); blob.scale.set(0.3, (hipY + 0.02) / 2, 0.31); }
     legs.forEach(function (L) {
-      if (sig1) L.foot.set(0.8, hipY - 0.12 + Math.sin(clock * 9 + L.sd) * 0.05, L.sd * 0.13); else if (uber) L.foot.set(0.12, hipY - 0.5, L.sd * 0.16); else if (SKI) toB(L.foot.set(L.sd * 0.13, 0.11, 0).applyEuler(deckG.rotation)); else L.foot.set(0, 0.11, L.sd * 0.27).applyEuler(deckG.rotation);
+      if (sig1) L.foot.set(0.8, hipY - 0.12 + Math.sin(clock * 9 + L.sd) * 0.05, L.sd * 0.13); else if (uber) L.foot.set(0.12, hipY - 0.5, L.sd * 0.16); else if (SKI) toB(L.foot.set(L.sd * (0.13 + Math.abs(skL) * 0.05), 0.11, -L.sd * skL * 0.1).applyEuler(deckG.rotation));      // the inside ski leads else L.foot.set(0, 0.11, L.sd * 0.27).applyEuler(deckG.rotation);
       L.hip.set(hipX, hipY, L.sd * DM.hipW); var e = limb(L.thigh, L.shin, L.hip, L.foot, DM.l1, DM.l2, KNEE, L.k); L.e.copy(e); L.knee.position.copy(L.k); L.boot.position.copy(e); L.boot.position.x += 0.03; L.fur.position.copy(e).lerp(L.k, 0.24);
     });
     arms.forEach(function (A) {
@@ -1931,13 +1933,13 @@
       else if (grab && !grounded) A.to.set(0.12, hipY + 0.2, sd * 0.3);                                 // the free arm stays low and loose
       else if (tuck > 0.3 && grounded) A.to.set(SKI ? 0.34 : -0.16, hipY + (SKI ? 0.12 : 0.04), sd * 0.1);                          // a tuck: hands behind the back
       else if (!onSnow) A.to.set(0.14, hipY + 0.04, sd * 0.3);
-      else if (SKI && onSnow) A.to.set(0.27 + brk * 0.05, hipY + 0.12 - (leanS * sd > 0 ? 0.1 : 0) * Math.abs(leanS), sd * 0.31);            // a skier holds the hands forward and wide
+      else if (SKI && onSnow) { var ins = leanS * sd > 0 ? Math.abs(leanS) : 0, outs = leanS * sd < 0 ? Math.abs(leanS) : 0; A.to.set(0.27 + brk * 0.05 + outs * 0.16 - ins * 0.05, hipY + 0.12 - ins * 0.3 + outs * 0.16 + Math.sin(clock * 2.6 + sd) * 0.015, sd * (0.31 + ins * 0.22) + leanS * 0.16); }            // a skier holds the hands forward and wide
       else A.to.set(0.1 + leanS * 0.06 + brk * 0.08, hipY - 0.1 - Math.abs(leanS) * (leanS * sd > 0 ? 0.02 : 0.1) + brk * 0.12, sd * (0.25 - tuck * 0.1));   // arms hang loose by the hips; a carve moves them only a little
       A.now.lerp(A.to, Math.min(1, dt * 7));
       var e = limb(A.up, A.fore, A.sh, A.now, DM.a1, DM.a2, ELBOW, A.k); A.e.copy(e); A.hand.position.copy(e); A.cuff.position.copy(e).lerp(A.k, 0.25);
     });
     if (SKI) arms.forEach(function (A) {                        // the poles: back and down on the snow, level under the arms in a tuck or in the air
-      if (tumble > 0 && playing) A.pt.set(Math.sin(clock * 17 + A.sd), 1, A.sd); else if ((tuck > 0.3 && grounded) || !onSnow) A.pt.set(-1, 0.1, A.sd * 0.12); else A.pt.set(-0.5, -0.8, A.sd * 0.14);
+      if (tumble > 0 && playing) A.pt.set(Math.sin(clock * 17 + A.sd), 1, A.sd); else if ((tuck > 0.3 && grounded) || !onSnow) A.pt.set(-1, 0.1, A.sd * 0.12); else { var pin = leanS * A.sd > 0 ? Math.abs(leanS) : 0; A.pt.set(-0.5 + pin * 0.3, -0.8, A.sd * (0.14 + pin * 0.35)); }
       A.pd.lerp(A.pt, Math.min(1, dt * 8)); _m.copy(A.pd).normalize().multiplyScalar(1.05).add(A.e); _s.copy(A.e); stretch(A.pole, _s, _d.copy(_m)); A.pole.scale.x = A.pole.scale.z = 0.011; A.bask.position.copy(_d).lerp(_s, 0.06);
     });
     if (RD.mesh) rig(RD);
