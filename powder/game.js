@@ -5,8 +5,12 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 72;                                            // shown above the title; keep equal to the ?v= number in index.html
-  if (el('ver')) el('ver').textContent = 'Version ' + VERSION + ' \u00b7 Music: Neon Sign Circuit by MintoDog (CC0)';
+  var VERSION = 73;                                            // shown above the title; keep equal to the ?v= number in index.html
+  // The music tracks. All are from opengameart.org and released under CC0 (public domain). `bars` is the loop length where the file loops with no gap.
+  var TRACKS = [{ f: 'music.mp3?v=1', n: 'Neon Sign Circuit', by: 'MintoDog', L: 60 / 145 * 240 }, { f: 'music2.mp3?v=1', n: 'Neon Sign Circuit Climax', by: 'MintoDog', L: 60 / 160 * 240 }, { f: 'music3.mp3?v=1', n: 'Night Prowler', by: 'Section 31' }, { f: 'music4.mp3?v=1', n: 'Technovillain', by: 'Joth' }, { f: 'music5.mp3?v=1', n: 'Winning the Race', by: 'Section 31' }], trackI = 0;
+  try { trackI = Math.min(TRACKS.length - 1, Math.max(0, parseInt(localStorage.getItem('nz-powder-track'), 10) || 0)); } catch (e) {}
+  function trackLabel() { var k = TRACKS[trackI]; if (el('ver')) el('ver').textContent = 'Version ' + VERSION + ' \u00b7 Music: ' + k.n + ' by ' + k.by + ' (CC0)'; if (el('tune')) el('tune').textContent = 'Music ' + (trackI + 1) + ' of ' + TRACKS.length + ': ' + k.n; }
+  trackLabel();
   var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -1084,12 +1088,19 @@
       var mesh = new T.SkinnedMesh(g, mat); body.add(mesh); mesh.bind(new T.Skeleton(bones, inv), new T.Matrix4()); mesh.frustumCulled = false; mesh.castShadow = true; mesh.visible = false;
       var l1 = B[2][1] - B[3][1], l2 = B[3][1] - B[4][1];
       r.dim = { l1: l1, l2: l2, hipW: Math.abs(B[2][2]), shX: B[8][0] - B[0][0], shY: B[8][1] - B[0][1], shW: Math.abs(B[8][2]), a1: Math.abs(B[9][2] - B[8][2]), a2: Math.abs(B[10][2] - B[9][2]), nX: B[1][0] - B[0][0], nY: B[1][1] - B[0][1], legK: (l1 + l2) * 0.864 };
+      fetch('riders/' + m.file + '.dance.bin?v=' + VERSION).then(function (x) { if (!x.ok) throw 0; return x.arrayBuffer(); }).then(function (b) { var h = new Uint32Array(b, 0, 2); r.clip = { n: h[0], fps: h[1], d: new Float32Array(b, 8) }; }).catch(function () {});   // his finish dance, when there is one
       r.mesh = mesh; r.bones = bones; if (RD === r) setRider(riderI);
     }).catch(function () {});                                  // no file, or an old phone: the built rider stays
   }
   var _qp = new T.Quaternion(), _qm = new T.Quaternion(), _v1 = new T.Vector3(), _v2 = new T.Vector3(), XAX = new T.Vector3(1, 0, 0), handCurl = 0.4, CURL = /[?&]curl=-1/.test(location.search) ? -1 : 1;
   function setBone(b, at, q) { b.matrix.compose(at, q, ONE); b.matrixWorldNeedsUpdate = true; }
   function aim(from, to, rest) { _d.subVectors(to, from); var l = _d.length(); if (l < 1e-5) return _q.identity(); return _q.setFromUnitVectors(rest, _d.multiplyScalar(1 / l)); }
+  var _c0 = new T.Quaternion(), _c1 = new T.Quaternion();
+  function clipPose(r, t) {                                    // plays the dance clip: each joint gets its move from the rest place
+    var c = r.clip, B = r.model.B, f = (t * c.fps) % (c.n - 1), i0 = Math.floor(f), u = f - i0, d = c.d, g, a, b;
+    for (g = 0; g < 18; g++) { a = (i0 * 18 + g) * 7; b = a + 126; _c0.set(d[a], d[a + 1], d[a + 2], d[a + 3]); _c1.set(d[b], d[b + 1], d[b + 2], d[b + 3]); _c0.slerp(_c1, u);
+      _v1.set(B[g][0], B[g][1], B[g][2]).applyQuaternion(_c0); _v1.x += lerp(d[a + 4], d[b + 4], u); _v1.y += lerp(d[a + 5], d[b + 5], u); _v1.z += lerp(d[a + 6], d[b + 6], u); setBone(r.bones[g], _v1, _c0); }
+  }
   function rig(r) {
     var b = r.bones, i, ext = b.length > 17, B = r.model.B;
     if (ext) {                                                  // a rigged model: the bend, twist and lean are spread over pelvis, mid spine and chest
@@ -1183,17 +1194,22 @@
   }
   // The music track: "Neon Sign Circuit" by MintoDog, from opengameart.org, released under CC0 (public domain). It loops with no gap.
   // Until the file is loaded, or if it does not load, the code-made beat below plays in its place.
-  var trackOn = false;
+  var trackOn = false, trackTry = 0, trackHold = 0;
+  if (el('tune')) el('tune').addEventListener('click', function (e) {   // the next track
+    e.stopPropagation(); this.blur(); trackI = (trackI + 1) % TRACKS.length; try { localStorage.setItem('nz-powder-track', String(trackI)); } catch (err) {} trackLabel();
+    if (sfx.track) { try { sfx.track.stop(); } catch (err) {} sfx.track = null; } trackOn = false; audio(); trackHold = AC ? AC.currentTime + 6 : 0; track();
+  });
   function track() {
-    if (!window.fetch || !AC) return;
-    fetch('music.mp3?v=1').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (ab) {
+    if (!window.fetch || !AC) return; var my = ++trackTry, K = TRACKS[trackI];
+    fetch(K.f).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (ab) {
       return new Promise(function (ok, no) { var p = AC.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); });
     }).then(function (buf) {
-      if (trackOn || !buf || buf.duration < 30) return;
-      var L = 60 / 145 * 240, d = buf.getChannelData(0), lead = 0, cap = Math.floor(buf.sampleRate * 0.08);   // 60 bars at 145 beats a minute
+      if (trackOn || my !== trackTry || !buf || buf.duration < 30) return;
+      var L = K.L || 1e9, d = buf.getChannelData(0), lead = 0, cap = Math.floor(buf.sampleRate * 0.08), end = d.length - 1;
+      if (!K.L) { while (end > d.length - buf.sampleRate * 3 && Math.abs(d[end]) < 0.004) end--; L = end / buf.sampleRate; }   // a file with no set loop length plays to its last sound
       while (lead < cap && Math.abs(d[lead]) < 0.004) lead++; if (lead >= cap) lead = 0; lead /= buf.sampleRate;
       var src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; src.loop = true;
-      if (buf.duration >= lead + L - 0.02) { src.loopStart = lead; src.loopEnd = Math.min(buf.duration, lead + L); }
+      if (K.L ? buf.duration >= lead + L - 0.02 : true) { src.loopStart = lead; src.loopEnd = Math.min(buf.duration, K.L ? lead + L : L); }
       g.gain.setValueAtTime(0.0001, AC.currentTime); g.gain.linearRampToValueAtTime(0.85, AC.currentTime + 1.2);
       src.connect(g); g.connect(musicBus); src.start(0, lead); trackOn = true; sfx.track = src;
     }).catch(function () {});
@@ -1240,7 +1256,7 @@
     var n = AC.createBufferSource(); n.buffer = sfx.noise; var ng = AC.createGain(); ng.gain.value = 0.25; n.connect(ng); fs.forEach(function (f) { ng.connect(f); }); n.start(t, Math.random()); n.stop(t + 0.3);
   }
   function music() {
-    if (!AC || muted || trackOn) return;
+    if (!AC || muted || trackOn || AC.currentTime < trackHold) return;
     if (nextNote < AC.currentTime - 0.3) nextNote = AC.currentTime + 0.05;
     while (nextNote < AC.currentTime + 0.14) {
       var st = stepN % 16, bar = Math.floor(stepN / 16) % 4, sec = Math.floor(stepN / 64) % 4, hook = sec === 1 || sec === 3, t = nextNote + (st % 2 ? SPB * 0.28 : 0), hot = state === 'play', full = hot && (meter >= 0.98 || santa > 0 || freeB);
@@ -1272,7 +1288,7 @@
   var inp = { sx: 0, sy: 0, jump: false, grab: false, boost: false }, keys = {}, pad = { sx: 0, sy: 0, jump: false, grab: false, boost: false }, bot = null;
   function reset() {
     x = cx(8); s = 8; y = ground(x, s); v = 0; vx = 0; vy = 0; sp = 0; hd = 0; latA = 0; brk = 0; tuck = 0; landT = 0; crouchS = 0.8; leanS = 0; grounded = true; rail = null; steer = 0; yaw = 0; pitch = 0; airT = 0; airH = 0; tumble = 0; safe = 0;
-    runN++; sigN = 0; freeB = false; meter = 0.25; santa = 0; score = 0; time = 0; chain = []; chainT = 0; airTricks = []; stale = {}; wipes = 0; bestCombo = 0; giftsGot = 0; tricksDone = 0; rush = 0;
+    runN++; sigN = 0; freeB = false; meter = 0.25; santa = 0; score = 0; time = 0; chain = []; chainT = 0; airTricks = []; stale = {}; wipes = 0; bestCombo = 0; giftsGot = 0; tricksDone = 0; rush = 0; sw = false; dance = false; danceT = 0;
     tape = []; clips = []; clipDue = null; rp = null; rpSeen = false; airZ = 0; slowK = 1; slowLeft = 1.4;
     railLock = 0; charge = 0; charging = false; grab = false; grabT = 0; grabKind = ''; grindT = 0; gap = null; camY = y; camX = x; fov = 64; shake = 0; doneT = 0; hinted = {};
     gifts.forEach(function (g) { g.hit = false; }); solids.forEach(function (o) { o.hop = 0; }); lastNI = -1; laneSeen = {}; egg.got = {}; egg.pen = null; egg.men = 0; penguin.visible = false; gold.visible = true; surfLook(); trkClear(); showChain(); hud();
@@ -1316,7 +1332,7 @@
   }
   function wipeout(msg) {
     pipeAir = false; var lost = chainSum(); chain = []; airTricks = []; showChain(lost ? 'lost' : '', lost ? fmt(lost) : ''); lastBank = clock;
-    tumble = 0.9; safe = 2.2; sp = Math.min(sp, Math.sqrt(v * v + vx * vx)) * 0.4; v *= 0.4; vx *= 0.4; hd = 0; brk = 0; yaw = 0; pitch = 0; grab = false; rail = null; charging = false; wipes++; meter = Math.max(0, meter - 0.12); shake = 0.8; S.crash(); toast(msg || 'Wipeout', '', 'bad');
+    tumble = 0.9; safe = 2.2; sp = Math.min(sp, Math.sqrt(v * v + vx * vx)) * 0.4; v *= 0.4; vx *= 0.4; hd = 0; brk = 0; yaw = 0; pitch = 0; grab = false; rail = null; charging = false; sw = false; wipes++; meter = Math.max(0, meter - 0.12); shake = 0.8; S.crash(); toast(msg || 'Wipeout', '', 'bad');
   }
   var GRABS = { '': ['Mitten Grab', 250], l: ['Tinsel Grab', 300], r: ['Mistletoe Grab', 300], u: ['Star Topper', 350], d: ['Stocking Stuffer', 350] };
   var UBERS = { '': ['Sleigh Ride', 1600], l: ['Reindeer Games', 1800], r: ['Reindeer Games', 1800], u: ['Chimney Dive', 2000], d: ['Chimney Dive', 2000] };
@@ -1346,6 +1362,8 @@
     if (gap && s > gap.far) addTrick(airTricks, 'gap' + gap.s, gap.name + ' Gap', 700);
     if (SCHOOL) schoolSaw(airTricks, nk); meter = Math.min(1, meter + airTricks.reduce(function (a, t) { return a + t.pts; }, 0) / 70000); gap = null; chain = chain.concat(airTricks); airTricks = []; chainT = CHAIN_T; showChain();
   }
+  var sw = false;                                             // riding switch on a board, or backwards on skis: a landed 180 turns him round, the next one turns him back
+  var dance = false, danceT = 0, danceOn = false, DANCE_S = 6.5;   // the finish dance: the race winner, or any finisher in the other events; the gear comes off and the camera moves in
   function land() {
     var slp = ground(x, s + 0.5) - ground(x, s - 0.5), vn = -(vy - slp * v) / Math.sqrt(1 + slp * slp), hard = clamp((vn - 5) / 11, 0, 1);   // vn: how fast he meets the snow, square on
     var dcx = bendAt(x, s), lat = vx - dcx * v; lastNI = NI;
@@ -1353,11 +1371,13 @@
     if (airT > 0.25 && !aligned()) { wipeout('Wipeout'); return; }
     if (airT > 1.0 && tumble <= 0) clipDue = { at: time + 0.7, len: airT + 1.6, val: airH * 120 + airT * 400 + (Math.abs(yaw) + Math.abs(pitch)) * 3 + (grab ? 400 : 0) + (gap ? 600 : 0), cap: (gap ? gap.name + ': ' : '') + airT.toFixed(1) + ' s of air, ' + Math.round(airH) + ' m high' };
     if (airT > 0.25) {
+      var swNow = Math.abs(Math.round(yaw / 180)) % 2 === 1; if (swNow) { sw = !sw; if (sw) score += 150; }
       var skew = Math.abs(yaw - Math.round(yaw / 180) * 180) / 58;                                   // board not yet in line with the way he travels
       sp *= 1 - 0.16 * hard * hard - 0.14 * skew; landT = Math.max(landT, 0.35 + hard * 0.65);
       if (skew > 0.6 && chain.length) { chain.forEach(function (t) { t.pts = Math.round(t.pts / 2); }); toast('Sketchy landing', 'The chain is cut in half', 'bad'); }
       S.land(hard); shake = Math.max(shake, hard * 0.6 + Math.min(0.25, airT * 0.08)); puff(x, y + 0.2, -s, 14 + hard * 30 + Math.min(20, airT * 8), 4 + hard * 4 + Math.min(3, airT));
-      if (airT > 0.7 && hard < 0.45 && skew < 0.3) { sp += 1.5 + Math.min(3.5, airT * 1.2); meter = Math.min(1, meter + 0.03); callout('Clean landing: speed up'); }        // a clean landing carries the speed on, and adds some
+      if (airT > 0.7 && hard < 0.45 && skew < 0.3) { sp += 1.5 + Math.min(3.5, airT * 1.2); meter = Math.min(1, meter + 0.03); if (!swNow) callout('Clean landing: speed up'); }
+      if (swNow) callout(sw ? (SKI ? 'Backwards: +150' : 'Switch: +150') : (SKI ? 'Forwards again' : 'Regular again'));        // a clean landing carries the speed on, and adds some
     }
     yawMom = 0; pitchMom = 0; spinK = 1; closeAir();
   }
@@ -1674,7 +1694,7 @@
   // The other riders, every frame, in real time.
   function netStep(dt) {
     if (!netRace() || dt <= 0) return;
-    netBeat -= dt; if (netBeat <= 0 && (state === 'play' || state === 'done')) { netBeat = 0.1; netSend({ t: 's', d: [Math.round(x * 100) / 100, Math.round(s * 100) / 100, Math.round(y * 100) / 100, Math.round(v * 10) / 10, Math.round(vx * 10) / 10, Math.round(vy * 10) / 10, Math.round(yaw), (tumble > 0 ? 1 : 0) + (state === 'done' ? 2 : 0) + (grounded || rail ? 0 : 4), Math.round(pitch), !(grounded || rail) ? (grab ? 3 : 2) : charging || tuck > 0.3 ? 1 : 0] }); }
+    netBeat -= dt; if (netBeat <= 0 && (state === 'play' || state === 'done')) { netBeat = 0.1; netSend({ t: 's', d: [Math.round(x * 100) / 100, Math.round(s * 100) / 100, Math.round(y * 100) / 100, Math.round(v * 10) / 10, Math.round(vx * 10) / 10, Math.round(vy * 10) / 10, Math.round(yaw) + (sw ? 180 : 0), (tumble > 0 ? 1 : 0) + (state === 'done' ? 2 : 0) + (grounded || rail ? 0 : 4), Math.round(pitch), !(grounded || rail) ? (grab ? 3 : 2) : charging || tuck > 0.3 ? 1 : 0] }); }
     RIV.forEach(function (r) {
       var n = r.net; if (!n || n.gone || !n.d) { r.g.visible = false; if (!n || n.gone) { r.s = -999; r.done = 0; } return; }
       var d = n.d, age = Math.min(0.6, clock - n.at), air = d[7] & 4, k = Math.min(1, dt * 9);
@@ -1810,6 +1830,7 @@
     wasNet = netRace(); if (net && net.dead) { var dc = net.code; net = null; netClear(); netJoin(dc, 1); } myPlace = mode === 'race' ? place() : 0;
     if (mode === 'race' && !wasNet) { GRUDGE = GRUDGE.map(function (g, i) { return pushedNow[i] ? g : Math.max(0, g - 1); }); grudgeSave(); } if (myPlace) { score += PLACE_PTS[myPlace]; if (netRace()) netSend({ t: 'fin', time: time, score: score }); else ghostSave(); } else if (netRace()) netSend({ t: 'fin', time: Math.max(6, time), score: score }); ghostFig.visible = false;
     if (mapC) mapC.hidden = true;
+    dance = !SCHOOL && (mode !== 'race' || myPlace === 1); danceT = 0;
     state = 'done'; doneT = 0; S.finish(); S.crowd(mode === 'race' ? [0, 1, 0.6, 0.3, 0.1][myPlace] || 0.3 : 0.5); seen = true; try { localStorage.setItem('nz-powder-seen', '1'); } catch (e) {}
     el('pads').className = 'pads'; toast(mode === 'air' ? 'Big Air done' : myPlace === 1 ? 'You win' : 'Finish', mode === 'air' ? fmt(score) + ' points' : (myPlace ? ord(myPlace) + ' of ' + nRacers() + ', ' : '') + mmss(time), 'gold');
   }
@@ -1817,7 +1838,8 @@
     doneT += dt; v += (0 - v) * Math.min(1, dt * 1.2); sp = v; vx = 0; brk = grounded ? Math.min(1, v / 8) : 0; tuck = 0; latA = 0; hd *= 0.9; steer *= 0.9; boostNow = false;
     if (grounded) { var sN = s + v * dt, gN = ground(x, sN); y = gN; s = sN; vy = 0; } else { s += v * dt; vy -= G * dt; y += vy * dt; if (y <= ground(x, s)) { y = ground(x, s); grounded = true; yaw = 0; pitch = 0; } }
     if (Math.floor(doneT * 2.5) !== Math.floor((doneT - dt) * 2.5) && doneT < 9) { burst(cx(FINISH + 60) + (Math.random() - 0.5) * 90, y + 30 + Math.random() * 30, -(s + 40 + Math.random() * 80)); hiss(0.5, 500, 0.12, 0, null, 'lowpass'); }
-    if (doneT > 2.4 && el('panel').hidden) { if (!rpSeen && rpStart(false)) return; sheet(); }
+    if (dance && grounded && v < 1.2 && doneT > 1.4) danceT += dt;
+    if (doneT > 2.4 && el('panel').hidden && (!dance || danceT > DANCE_S || doneT > 12)) { if (!rpSeen && rpStart(false)) return; sheet(); }
   }
   function medalOf(total) {
     if (mode === 'race') return wasNet ? 0 : [0, 3, 2, 1, 0][myPlace] || 0;
@@ -1890,6 +1912,8 @@
   // ---------- drawing the frame ----------
   var look = new T.Vector3();
   var GSG = /[?&]gsg=-1/.test(location.search) ? -1 : 1, deckY = 0, gOff = new T.Vector3(), gWant = new T.Vector3(), gT = new T.Vector3(), gSh = new T.Vector3(), grabGap = 0;
+  var dropG = new T.Group(); dropG.visible = false; scene.add(dropG);
+  function dropGear() { while (dropG.children.length) dropG.remove(dropG.children[0]); var c = deckG.clone(); c.visible = true; c.position.set(0, 0, 0); c.rotation.set(0, 0.5, 0.12); dropG.add(c); if (SKI) arms.forEach(function (A) { var q = new T.Mesh(limbGeo, Q.dark); q.scale.set(0.011, 1.05, 0.011); q.rotation.set(Math.PI / 2, 0, 0.3 + A.sd * 0.2); q.position.set(A.sd * 0.35, 0.03, 0.2); dropG.add(q); }); }
   function pose(dt) {
     clock += dt;
     var gy = ground(x, s), sl = (ground(x, s + 0.6) - ground(x, s - 0.6)) / 1.2;
@@ -1897,18 +1921,24 @@
     var onSnow = grounded || !!rail, playing = state === 'play' || !!rp, dcx = bendAt(x, s), k = grabKind.slice(1), sig1 = grab && !grounded && grabKind === 'Gu' && riderI === 0, uber = grab && !grounded && grabKind.charAt(0) !== 'N' && !sig1;   // sig1: Santa's own move, he sits on the board and drives it like a sleigh
     var leanT = grounded && playing ? (SKI ? clamp(Math.atan(latA / G) * 0.95 + steer * 0.1, -0.78, 0.78) - brk * 0.3 : clamp(Math.atan(latA / G) * 0.8, -0.62, 0.62) - brk * 0.42) : 0; leanS += (leanT - leanS) * Math.min(1, dt * 9);
     if (tumble > 0 && playing) spin.rotation.set(tumble * 13, tumble * 8, 0);
-    else spin.rotation.set((onSnow ? Math.atan(sl) : Math.atan(sl) * 0.3) + pitch * Math.PI / 180,
-      -yaw * Math.PI / 180 - (grounded ? hd + Math.atan(dcx) : Math.atan2(vx, Math.max(v, 1))) * (playing ? 1 : 0) + brk * 1.25 + (rail ? (grindEntry === 2 ? Math.PI / 2 : 0.25) : 0), -leanS);
+    else { var sg = sw ? -1 : 1; spin.rotation.set(sg * ((onSnow ? Math.atan(sl) : Math.atan(sl) * 0.3) + pitch * Math.PI / 180),
+      -yaw * Math.PI / 180 - (grounded ? hd + Math.atan(dcx) : Math.atan2(vx, Math.max(v, 1))) * (playing ? 1 : 0) + brk * 1.25 + (rail ? (grindEntry === 2 ? Math.PI / 2 : 0.25) : 0) + (sw ? Math.PI : 0), -sg * leanS); }
+    danceOn = dance && danceT > 0 && state === 'done' && !rp; var dB = danceOn ? clock * 7.2 : 0, dK = danceOn ? Math.min(1, danceT * 2.5) : 0;
+    if (danceOn) { var ca = Math.min(1, doneT / 2.5) * 2.6; spin.rotation.set(0, (SKI ? ca + Math.PI : ca - Math.PI / 2) + Math.sin(dB * 0.5) * 0.35 * dK, 0); }   // he turns to the camera
+    var leanKeep = leanS; if (sw) leanS = -leanS; if (danceOn) leanS = 0;                    // seen from his own body, a rider who faces the other way leans the other way
     // the board in his hands
     var dz = 0, dy = 0, dx2 = 0, dpy = 0;
     if (tumble > 0 && playing) { dx2 = tumble * 17; dy = tumble * 11; dpy = Math.sin(Math.min(1, tumble) * 3.14) * 1.1; rider.position.y += Math.abs(Math.sin(tumble * 8)) * 0.55 * Math.min(1, tumble * 1.5); }   // a real tumble: he bounces, and the board flies off his feet
     else if (sig1) { dpy = 0.34; dz = Math.sin(clock * 5) * 0.12; }
     else if (grab && !grounded) { if (uber) { dpy = 1.75; dy = clock * 14; if (k === 'u' || k === 'd') dx2 = 1.2; } else if (k === 'l') dy = 0.6; else if (k === 'r') dy = -0.6; else if (k === 'u') dx2 = -0.5; else if (k === 'd') dz = 0.5; else dx2 = 0.3; }
     if (charging && grounded && playing) dx2 -= 0.1 * Math.min(1, charge / 0.5);
+    if (danceOn && !dropG.visible) { dropGear(); var da = Math.min(1, doneT / 2.5) * 2.6 + 1.3; dropG.position.set(x + Math.sin(da) * 1.5, ground(x + Math.sin(da) * 1.5, s - Math.cos(da) * 1.5) + 0.03, -s + Math.cos(da) * 1.5); dropG.visible = true; } else if (!danceOn && dropG.visible) dropG.visible = false;
+    deckG.visible = !danceOn; if (danceOn) { dx2 = dy = dz = 0; dpy = 0; }
     deckG.rotation.set(dx2, dy, dz); deckY += (dpy - deckY) * Math.min(1, dt * 14); deckG.position.y = deckY;
     // how low he rides: 1 is standing tall
     var cT = 0.8 - Math.abs(leanS) * (SKI ? 0.12 : 0.16) - Math.min(0.1, sp * 0.003) + (SKI && grounded ? Math.sin(clock * 2.6) * 0.018 : 0);
     if (!playing) cT = state === 'done' ? 0.9 : 0.84; else if (tumble > 0) cT = 0.6; else if (charging) cT = 0.52; else if (sig1) cT = 0.44; else if (!onSnow) cT = grab ? 0.42 : 0.66; else if (tuck > 0.3) cT = 0.5;
+    if (danceOn) cT = 0.86 - Math.abs(Math.sin(dB)) * 0.13 * dK;                                       // the bounce
     cT -= Math.max(0, landT) * 0.34; crouchS += (clamp(cT, 0.42, 1) - crouchS) * Math.min(1, dt * (cT > crouchS ? 9 : 16));
     var heel = SKI ? 0 : Math.max(0, -leanS), toe = SKI ? 0 : Math.max(0, leanS), hipY = 0.13 + DM.legK * crouchS, hipX = 0.03 - (1 - crouchS) * 0.2 - heel * 0.1 + toe * 0.06 + (SKI ? tuck * 0.05 : 0);
     var bend = 0.12 + (1 - crouchS) * 1.25 * (1 - toe * 1.1) + tuck * (SKI ? 0.62 : 0.46) + heel * 0.2, twist = SKI ? 0 : onSnow ? 0.35 - tuck * 0.2 : 0.15;
@@ -1919,11 +1949,12 @@
     lookW += (lwant - lookW) * Math.min(1, dt * (lwant > lookW ? 7 : 5)); var lw = smooth(lookW);
     twist = lerp(twist, clamp(lyaw * 0.35, -0.5, 0.5), lw * (playing ? 1 : 0.5));
     if (sig1) { bend = -0.38; twist = 0; }
+    if (danceOn) { bend = 0.1 + Math.sin(dB) * 0.08; twist = Math.sin(dB * 0.5) * 0.5 * dK; hipX = 0; }
     if (charging && (grounded || rail)) twist -= windX * 0.7;
     var skL = SKI && onSnow && tumble <= 0 ? leanS : 0;                                                  // on skis the hips drop into the turn, the shoulders stay level over the outside ski, and the chest faces down the hill
     if (SKI) twist += skL * 0.3;
     torso.position.set(hipX, hipY, 0); torso.rotation.set(-skL * 0.5, twist, -bend - Math.abs(skL) * 0.15);
-    head.rotation.set(0, lerp((SKI ? 0 : 1.15) - twist, clamp(lyaw, -1.45, 1.45), lw), lerp(bend * 0.75, clamp(lpit, -0.45, 0.75), lw));
+    head.rotation.set(0, lerp((SKI ? (sw && onSnow ? 1.25 : 0) : 1.15) - twist, clamp(lyaw, -1.45, 1.45), lw), lerp(bend * 0.75, clamp(lpit, -0.45, 0.75), lw));
     if (RD.blob) { blob.position.set(hipX * 0.7, (hipY + 0.14) / 2, 0); blob.scale.set(0.3, (hipY + 0.02) / 2, 0.31); }
     // A grab: the hand must hold the board or the ski. Where the arm is too short, the knees come up and bring it to the hand.
     var gArm = (k === 'l' || k === 'u') ? -1 : 1, gOn = grab && !grounded && !uber && !sig1 && !(tumble > 0 && playing); gWant.set(0, 0, 0);
@@ -1937,13 +1968,15 @@
     }
     gOff.lerp(gWant, Math.min(1, dt * 13)); if (SKI) deckG.position.set(gOff.z, deckY + gOff.y, -gOff.x); else deckG.position.set(gOff.x, deckY + gOff.y, gOff.z);
     legs.forEach(function (L) {
+      if (danceOn) L.foot.set(Math.max(0, Math.sin(dB * 0.5) * L.sd) * 0.1, 0.1 + Math.max(0, Math.sin(dB * 0.5 + (L.sd > 0 ? 0 : Math.PI))) * 0.16 * dK, L.sd * (0.15 + Math.max(0, Math.sin(dB * 0.5) * L.sd) * 0.06)); else
       if (sig1) L.foot.set(0.8, hipY - 0.12 + Math.sin(clock * 9 + L.sd) * 0.05, L.sd * 0.13); else if (uber) L.foot.set(0.12, hipY - 0.5, L.sd * 0.16); else if (SKI) toB(L.foot.set(L.sd * (0.13 + Math.abs(skL) * 0.05), 0.11, -L.sd * skL * 0.1).applyEuler(deckG.rotation)); else L.foot.set(0, 0.11, L.sd * 0.27).applyEuler(deckG.rotation);      // on skis the inside ski leads
-      if (!sig1 && !uber) L.foot.add(gOff);
+      if (!sig1 && !uber && !danceOn) L.foot.add(gOff);
       L.hip.set(hipX, hipY, L.sd * DM.hipW); var e = limb(L.thigh, L.shin, L.hip, L.foot, DM.l1, DM.l2, KNEE, L.k); L.e.copy(e); L.knee.position.copy(L.k); L.boot.position.copy(e); L.boot.position.x += 0.03; L.fur.position.copy(e).lerp(L.k, 0.24);
     });
     arms.forEach(function (A) {
       var sd = A.sd; A.sh.set(DM.shX, DM.shY, sd * DM.shW).applyEuler(torso.rotation).add(torso.position); A.sho.position.copy(A.sh);
-      if (tumble > 0 && playing) A.to.set(0.2, hipY + 0.6 + Math.sin(clock * 20 + sd) * 0.2, sd * 0.55);
+      if (danceOn) { var up = Math.sin(dB * 0.5 + (sd > 0 ? 0 : Math.PI)); A.to.set(0.2 + up * 0.1, hipY + DM.shY * (0.95 + up * 0.75), sd * (DM.shW + 0.16 + Math.abs(up) * 0.1)); A.now.lerp(A.to, Math.min(1, dt * 6)); }
+      else if (tumble > 0 && playing) A.to.set(0.2, hipY + 0.6 + Math.sin(clock * 20 + sd) * 0.2, sd * 0.55);
       else if (sig1) A.to.set(0.6, hipY + 0.34 + Math.sin(clock * 11 + sd * 2) * 0.07, sd * 0.15);            // hands on the reins
       else if (uber) A.to.set(0.05, dpy - 0.08, sd * 0.2);
       else if (pushT > 0 && playing) A.to.set(pushSide * 0.75, hipY + DM.shY * 0.75, sd * 0.2);                 // the shove: both hands out to the side he pushes
@@ -1957,13 +1990,15 @@
       A.now.lerp(A.to, Math.min(1, dt * 7));
       var e = limb(A.up, A.fore, A.sh, A.now, DM.a1, DM.a2, ELBOW, A.k); A.e.copy(e); A.hand.position.copy(e); A.cuff.position.copy(e).lerp(A.k, 0.25);
     });
+    arms.forEach(function (A) { A.pole.visible = A.bask.visible = SKI && !danceOn; });
     if (SKI) arms.forEach(function (A) {                        // the poles: back and down on the snow, level under the arms in a tuck or in the air
       if (tumble > 0 && playing) A.pt.set(Math.sin(clock * 17 + A.sd), 1, A.sd); else if ((tuck > 0.3 && grounded) || !onSnow) A.pt.set(-1, 0.1, A.sd * 0.12); else { var pin = leanS * A.sd > 0 ? Math.abs(leanS) : 0; A.pt.set(-0.5 + pin * 0.3, -0.8, A.sd * (0.14 + pin * 0.35)); }
       A.pd.lerp(A.pt, Math.min(1, dt * 8)); _m.copy(A.pd).normalize().multiplyScalar(1.05).add(A.e); _s.copy(A.e); stretch(A.pole, _s, _d.copy(_m)); A.pole.scale.x = A.pole.scale.z = 0.011; A.bask.position.copy(_d).lerp(_s, 0.06);
     });
-    handCurl += ((SKI || (grab && !grounded) ? 1.3 : 0.45) - handCurl) * Math.min(1, dt * 10);
+    handCurl += (((SKI && !danceOn) || (grab && !grounded) ? 1.3 : 0.45) - handCurl) * Math.min(1, dt * 10);
     if (gOn) { var gA = arms[gArm < 0 ? 0 : 1]; grabGap = gA.e.distanceTo(_v2.copy(gT).add(gOff)); } else grabGap = -1;
-    if (RD.mesh) rig(RD);
+    var clipOn = danceOn && RD.mesh && RD.clip; body.rotation.y = clipOn ? 0 : SKI ? Math.PI / 2 : 0; if (clipOn) { body.position.set(0, 0, 0); body.rotation.x = body.rotation.z = 0; spin.rotation.set(0, Math.min(1, doneT / 2.5) * 2.6 - Math.PI / 2, 0); clipPose(RD, danceT); } else if (RD.mesh) rig(RD);
+    leanS = leanKeep;
     rider.visible = !(safe > 0 && safe <= 2 && tumble <= 0 && Math.floor(safe * 12) % 2);
     var hgt = Math.max(0, y - gy), k2 = Math.max(0.25, 1 - hgt * 0.06); shadow.position.set(x, gy + 0.06, -s); shadow.scale.set(k2 * 0.6, k2 * 1.05, 1); shadow.material.opacity = (moonLight.castShadow ? 0.14 : 0.42) * k2; shadow.rotation.set(-Math.PI / 2 + Math.atan(sl), 0, spin.rotation.y, 'YXZ');
     trail.visible = boostNow || santa > 0; if (trail.visible) { trail.position.set(x, y + 0.5, -s + 4); trail.rotation.set(-Math.PI / 2 + Math.atan(sl), 0, 0); trail.material.color.setHex(santa > 0 ? 0xffd77a : 0x8fd0ff); trail.scale.x = 1 + Math.sin(clock * 30) * 0.2; }
@@ -1987,7 +2022,7 @@
       camera.position.set(rx, Math.max(y + 1.1, ground(rx, -rz) + 1.3), rz); look.set(x, y + 1.0, -s);
     }
     else if (state === 'ready') { var a = Math.sin(clock * 0.3) * 0.9; camera.position.set(x + Math.sin(a) * 6.5, y + 2.8, -s + Math.cos(a) * 6.5); look.set(x, y - 1.5, -s - 18); }
-    else if (state === 'done') { var a2 = Math.min(1, doneT / 2.5) * 2.6; camera.position.set(x + Math.sin(a2) * 7, camY + 2.8, -s + Math.cos(a2) * 7); look.set(x, y + 1.1, -s); }
+    else if (state === 'done') { var a2 = Math.min(1, doneT / 2.5) * 2.6, zk = danceOn ? smooth(Math.min(1, danceT / 0.9)) : 0, cR = lerp(7, 3.3, zk); camera.position.set(x + Math.sin(a2) * cR, camY + lerp(2.8, 1.5, zk), -s + Math.cos(a2) * cR); look.set(x, y + lerp(1.1, 0.95, zk), -s); }
     else if (pov) {                                           // through the rider's eyes: the board and the hill, and the world rolls when he does
       var ey = 1.5 * RD.k * (0.55 + 0.45 * crouchS), sy0 = spin.rotation.y, fwx = -Math.sin(sy0), fwz = -Math.cos(sy0), tum = tumble > 0 ? tumble : 0;
       camera.position.set(x + (Math.random() - 0.5) * shake * 0.5, y + ey + (Math.random() - 0.5) * shake * 0.5, -s - 0.15);
@@ -2169,9 +2204,10 @@
   netUI(); (function (m) { if (m && !DAILY && !SCHOOL) netJoin(m[1].toLowerCase()); })(/[?&]room=([a-zA-Z0-9]{4,8})/.exec(location.search));
   if (manual) { tick(0.016); draw(); } else requestAnimationFrame(frame);
   window.__game = {
+    dance: function () { return [dance, danceT, danceOn, sw]; },
     dbg: function () { return [rider.visible, rider.position.toArray(), camera.position.toArray(), deckG.position.toArray(), torso.position.toArray(), camV, safe, legs[0].foot.toArray(), legs[0].e.toArray(), legs[0].hip.toArray(), legs[0].k.toArray(), gOff.toArray(), grabKind, [DM.l1, DM.l2, DM.a1, DM.a2]]; },
     grabGap: function () { return [grabGap, gOff.length()]; },
-    track: function () { return trackOn ? [sfx.track.loopStart, sfx.track.loopEnd, sfx.track.buffer.duration, AC.state] : null; },
+    trackI: function () { return trackI; }, track: function () { return trackOn ? [sfx.track.loopStart, sfx.track.loopEnd, sfx.track.buffer.duration, AC.state] : null; },
     state: function () { return state; }, start: start, draw: draw, tick: function (dt, n) { for (var i = 0; i < (n || 1); i++) tick(dt); },
     info: function () { return { lane: lastNI, pen: egg.pen ? egg.pen.s : 0, got: Object.keys(egg.got).join(','), x: x, s: s, y: y, v: v, vy: vy, sp: sp, hd: hd, latA: latA, brk: brk, grounded: grounded, rail: !!rail, yaw: yaw, pitch: pitch, airT: airT, airH: airH, h: y - ground(x, s), score: score, time: time, meter: meter, santa: santa, chain: chain.length, wipes: wipes, off: x - cx(s), tumble: tumble, tricks: tricksDone, gifts: giftsGot, best: bestCombo }; },
     glance: function () { glance = 1.6; }, close: function (dx, dy, dz, fov) { camera.position.set(x + dx, y + dy, -s + dz); camera.lookAt(x, y + 1.15, -s); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } draw(); },
