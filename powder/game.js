@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 78;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 79;                                            // shown above the title; keep equal to the ?v= number in index.html
   // The music tracks. All are released under CC0 (public domain): 1 to 3 from opengameart.org, 4 from Bandcamp, 5 to 7 from freemusicarchive.org. `bars` is the loop length where the file loops with no gap.
   var TRACKS = [{ f: 'music3.mp3?v=1', n: 'Night Prowler', by: 'Section 31' }, { f: 'music4.mp3?v=1', n: 'Technovillain', by: 'Joth' }, { f: 'music5.mp3?v=1', n: 'Winning the Race', by: 'Section 31' }, { f: 'music6.mp3?v=1', n: 'Techno Try', by: 'Twelvety9' }, { f: 'music7.mp3?v=1', n: 'Play Techno', by: 'Play House' }, { f: 'music8.mp3?v=1', n: 'Night Goodbye Scene', by: 'Pablo Perez' }, { f: 'music9.mp3?v=1', n: 'Magnificat (Vivaldi)', by: 'Timo Versemann' }], trackI = 0;
   try { trackI = Math.min(TRACKS.length - 1, Math.max(0, parseInt(localStorage.getItem('nz-powder-tune'), 10) || 0)); } catch (e) {}
