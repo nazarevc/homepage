@@ -86,7 +86,7 @@ html,body{height:100%;overflow:hidden;background:#0B1230;color:#fff;font-family:
 <img src="cards/13-q-cab.jpg" alt="It was a hansom cab, and it flew over Paris." loading="lazy"><p>Our visions of the future are coded in the understanding of today.</p><p><a href="https://robotwave.nazare.io/p/tomorrowland-the-dyson-sphere-is">Read Tomorrowland</a></p>
 <img src="cards/14-q-genie.jpg" alt="Because superintelligence is here, and the genie doesn’t go back in the f***g bottle." loading="lazy"><p>The only title of the year borrowed from the cinema.</p><p><a href="https://robotwave.nazare.io/p/get-in-loser">Read Get in Loser</a></p>
 <img src="cards/15-portfolio.jpg" alt="21 portfolio companies" loading="lazy"><p>The full roster, as listed on nazare.io.</p><p><a href="https://nazare.io/portfolio/">See the portfolio</a></p>
-<img src="cards/16-milestones.jpg?v=4" alt="Portfolio milestones of 2026" loading="lazy"><p>Fourteen companies, one line each, as reported during the year.</p><p><a href="https://nazare.io/portfolio/">See the portfolio</a></p>
+<img src="cards/16-milestones-dec29.jpg" alt="Portfolio milestones of 2026" loading="lazy"><p>Fourteen companies, one line each, as reported during the year.</p><p><a href="https://nazare.io/portfolio/">See the portfolio</a></p>
 <img src="cards/17-q-beginning.jpg" alt="That is why I can accept AI as a culmination and still experience it as a beginning." loading="lazy"><p>The title comes from Hemingway. The subtitle is The Sun Also Rises.</p><p><a href="https://robotwave.nazare.io/p/gradually-then-suddenly">Read Gradually, Then Suddenly</a></p>
 <img src="cards/18-next-set.jpg" alt="The next set: 73 pieces, 175,214 words, 1,820 likes, 5 comments. Robot Wave returns on January 5, 2027." loading="lazy"><p>Readers left 1,820 likes and five comments. In 2027 I would like more comments.</p><p><a href="https://robotwave.nazare.io/subscribe">Subscribe to Robot Wave</a></p>
 </div></noscript>
@@ -108,7 +108,7 @@ const CARDS=[
  ['13-q-cab','#3d3b36','It was a hansom cab, and it flew over Paris.','Read Tomorrowland',RW+'tomorrowland-the-dyson-sphere-is','Our visions of the future are coded in the understanding of today.'],
  ['14-q-genie','#692519','Because superintelligence is here, and the genie doesn\u2019t go back in the f***g bottle.','Read Get in Loser',RW+'get-in-loser','The only title of the year borrowed from the cinema.'],
  ['15-portfolio','#202822','21 portfolio companies','See the portfolio','https://nazare.io/portfolio/','The full roster, as listed on nazare.io.'],
- ['16-milestones','#152666','Portfolio milestones of 2026','See the portfolio','https://nazare.io/portfolio/','Fourteen companies, one line each, as reported during the year.'],
+ ['16-milestones-dec29','#152666','Portfolio milestones of 2026','See the portfolio','https://nazare.io/portfolio/','Fourteen companies, one line each, as reported during the year.'],
  ['17-q-beginning','#0f121f','That is why I can accept AI as a culmination and still experience it as a beginning.','Read Gradually, Then Suddenly',RW+'gradually-then-suddenly','The title comes from Hemingway. The subtitle is The Sun Also Rises.'],
  ['18-next-set','#080d27','The next set: 73 pieces, 175,214 words, 1,820 likes, 5 comments. Robot Wave returns on January 5, 2027.','Subscribe to Robot Wave','https://robotwave.nazare.io/subscribe','Readers left 1,820 likes and five comments. In 2027 I would like more comments.']
 ];
@@ -116,7 +116,7 @@ const DUR=6000;
 const track=document.getElementById('track'),bars=document.getElementById('bars'),link=document.getElementById('link'),cap=document.getElementById('cap'),stage=document.getElementById('stage'),pauseBtn=document.getElementById('pause');
 CARDS.forEach((c,i)=>{
   const s=document.createElement('div');s.className='slide';
-  const im=document.createElement('img');im.src='cards/'+c[0]+'.jpg'+(c[0]==='16-milestones'?'?v=4':'');im.alt=c[2];im.draggable=false;if(i>1)im.loading='lazy';
+  const im=document.createElement('img');im.src='cards/'+c[0]+'.jpg';im.alt=c[2];im.draggable=false;if(i>1)im.loading='lazy';
   s.appendChild(im);track.appendChild(s);
   const b=document.createElement('i');b.appendChild(document.createElement('b'));bars.appendChild(b);
 });
