@@ -75,6 +75,13 @@
 "t": "Compute rental prices soften, Neocloud stocks plunge collectively ,  is the GPU business hitting an inflection point? ,  BigGo Finance",
 "ts": 1796030734
 },
+"https://finance.yahoo.com/technology/ai/articles/aws-raises-nvidia-b200-rental-020534426.html": {
+"d": "Amazon Web Services will raise Nvidia B200 chip rental rates from Jan. 7, amid strong AI demand.",
+"i": "https://s.yimg.com/lo/mysterio/api/3520e47550da81ede8fb1ab0e43ba400ff5359cf883df40d83d602ca05e49ece/lightyear_networkapi/resizefill_w1200%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fstocktwits_383%2F4b9a2f7d1d36e772d612fa5eb162ad26",
+"s": "Yahoo Finance",
+"t": "AWS Raises Nvidia B200 Rental Rates By 10% ,  What",
+"ts": 1798660310
+},
 "https://finance.yahoo.com/technology/ai/articles/softbank-puts-ai-data-center-042205341.html": {
 "d": "Investing.com-- Softbank Group has put plans to publicly list its AI data center unit SB Energy on hold, Bloomberg reported on Friday, amid increasing questions over the financing of more AI infrastructure construction in the United States.",
 "i": "https://s.yimg.com/lo/mysterio/api/150afeec82b96c8edfb05d7e98a23e7e5f1e6917dc328e2c1a7c8ecc4d4736fe/lightyear_networkapi/resizefill_w1200%3Bquality_80%3Bformat_webp/https%3A%2F%2Fs.yimg.com%2Fcv%2Fapiv2%2Fsocial%2Fimages%2Fyahoo_default_logo-1200x1200.png",
@@ -311,6 +318,9 @@
 "s": "The Star",
 "t": "US chip curbs will slow Asia data-center investment, Fitch says",
 "ts": 1796030736
+},
+"https://www.tipranks.com/news/oracle-secures-15-7b-loan-to-fund-openai-chip-purchases": {
+"ts": 1798660310
 },
 "https://www.tokenpost.com/news/technology/63036": {
 "d": "The contracts track hourly H100 rental prices with up to 3x leverage, while monthly products cover Nvidia’s H100, B200 and B300 through December 2028.",
