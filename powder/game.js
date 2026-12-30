@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 84;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 85;                                            // shown above the title; keep equal to the ?v= number in index.html
   // The music tracks. All are released under CC0 (public domain): 1 to 3 from opengameart.org, 4 from Bandcamp, 5 to 7 from freemusicarchive.org. `bars` is the loop length where the file loops with no gap.
   var TRACKS = [{ f: 'music3.mp3?v=1', n: 'Night Prowler', by: 'Section 31' }, { f: 'music4.mp3?v=1', n: 'Technovillain', by: 'Joth' }, { f: 'music5.mp3?v=1', n: 'Winning the Race', by: 'Section 31' }, { f: 'music6.mp3?v=1', n: 'Techno Try', by: 'Twelvety9' }, { f: 'music7.mp3?v=1', n: 'Play Techno', by: 'Play House' }, { f: 'music8.mp3?v=1', n: 'Night Goodbye Scene', by: 'Pablo Perez' }, { f: 'music9.mp3?v=1', n: 'Magnificat (Vivaldi)', by: 'Timo Versemann' }], trackI = 0, trackPick = -1;   // trackPick: the track the player chose, or -1 for a random track at each event start (the default)
   try { var tp0 = parseInt(localStorage.getItem('nz-powder-pick'), 10); if (tp0 >= 0 && tp0 < TRACKS.length) trackPick = tp0; } catch (e) {}
@@ -1810,7 +1810,7 @@
   var ev = { i: 0, s0: 0, h: 0, wait: 0, res: [] };
   var AIR_RUN = [300, 300, 300];                              // metres of run-in before each jump: room to line up and wind up
   function airPlace() {
-    var g = gaps[ev.i]; s = g.s - AIR_RUN[ev.i]; x = cx(s); y = ground(x, s); v = sp = 24; hd = 0; vx = (cx(s + 1) - cx(s - 1)) / 2 * v; vy = 0; grounded = true; rail = null; yaw = 0; pitch = 0; tumble = 0; safe = 1.5; camY = y; camX = x; trkClear(); lastNI = -1;
+    var g = gaps[ev.i]; s = g.s - AIR_RUN[ev.i]; x = cx(s); y = ground(x, s); v = sp = 24; hd = 0; vx = (cx(s + 1) - cx(s - 1)) / 2 * v; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; grounded = true; rail = null; yaw = 0; pitch = 0; tumble = 0; safe = 1.5; camY = y; camX = x; trkClear(); lastNI = -1;   // vy follows the slope, so he starts on the snow and stays on it
     ev.s0 = score; ev.h = 0; ev.wait = 0; meter = 1; toast('Jump ' + (ev.i + 1) + ' of 3', g.name, 'gold');
   }
   function airIdle(dt) {                                      // between jumps: the replay, then wait for a tap
@@ -1943,6 +1943,7 @@
   // ---------- drawing the frame ----------
   var look = new T.Vector3();
   var GSG = /[?&]gsg=-1/.test(location.search) ? -1 : 1, deckY = 0, gOff = new T.Vector3(), gWant = new T.Vector3(), gT = new T.Vector3(), gT2 = new T.Vector3(), gSh = new T.Vector3(), grabGap = 0;
+  var yawP = 0, pitchP = 0, yawR = 0, pitchR = 0, dRot = new T.Vector3(), tRot = new T.Vector3();
   var dropG = new T.Group(); dropG.visible = false; scene.add(dropG);
   function dropGear() { while (dropG.children.length) dropG.remove(dropG.children[0]); var c = deckG.clone(); c.visible = true; c.position.set(0, 0, 0); c.rotation.set(0, 0.5, 0.12); dropG.add(c); if (SKI) arms.forEach(function (A) { var q = new T.Mesh(limbGeo, Q.dark); q.scale.set(0.011, 1.05, 0.011); q.rotation.set(Math.PI / 2, 0, 0.3 + A.sd * 0.2); q.position.set(A.sd * 0.35, 0.03, 0.2); dropG.add(q); }); }
   function pose(dt) {
@@ -1957,6 +1958,10 @@
     danceOn = (dance && danceT > 0 && state === 'done' && !rp) || showT > 0; var dB = danceOn ? clock * 7.2 : 0, dK = danceOn ? Math.min(1, dTime() * 2.5) : 0;
     if (danceOn) { var ca = Math.min(1, doneT / 2.5) * 2.6; spin.rotation.set(0, (SKI ? ca + Math.PI : ca - Math.PI / 2) + Math.sin(dB * 0.5) * 0.35 * dK, 0); }   // he turns to the camera
     var leanKeep = leanS; if (sw) leanS = -leanS; if (danceOn) leanS = 0;                    // seen from his own body, a rider who faces the other way leans the other way
+    // How he moves in the air: a pop off the lip, a tuck while he turns, arms that lead the spin, then legs and arms out to meet the snow.
+    var yr0 = dt > 0 ? clamp((yaw - yawP) / dt, -900, 900) : 0, pr0 = dt > 0 ? clamp((pitch - pitchP) / dt, -900, 900) : 0; yawP = yaw; pitchP = pitch;
+    yawR += (yr0 - yawR) * Math.min(1, dt * 8); pitchR += (pr0 - pitchR) * Math.min(1, dt * 8);
+    var inAir = !onSnow && playing && tumble <= 0, turnK = inAir ? clamp((Math.abs(yawR) + Math.abs(pitchR)) / 380, 0, 1) : 0, airH2 = inAir ? y - ground(x, s) : 0, spot = inAir && vy < -2 && airH2 < 2.2 && turnK < 0.5 ? clamp((2.2 - airH2) / 1.4, 0, 1) : 0, pop = inAir && airT < 0.2 ? 1 - airT / 0.2 : 0;
     // the board in his hands
     var dz = 0, dy = 0, dx2 = 0, dpy = 0;
     if (tumble > 0 && playing) { dx2 = tumble * 17; dy = tumble * 11; dpy = Math.sin(Math.min(1, tumble) * 3.14) * 1.1; rider.position.y += Math.abs(Math.sin(tumble * 8)) * 0.55 * Math.min(1, tumble * 1.5); }   // a real tumble: he bounces, and the board flies off his feet
@@ -1965,12 +1970,13 @@
     if (charging && grounded && playing) dx2 -= 0.1 * Math.min(1, charge / 0.5);
     if (danceOn && !dropG.visible) { dropGear(); var da = Math.min(1, doneT / 2.5) * 2.6 + 1.3; dropG.position.set(x + Math.sin(da) * 1.5, ground(x + Math.sin(da) * 1.5, s - Math.cos(da) * 1.5) + 0.03, -s + Math.cos(da) * 1.5); dropG.visible = true; } else if (!danceOn && dropG.visible) dropG.visible = false;
     deckG.visible = !danceOn; if (danceOn) { dx2 = dy = dz = 0; dpy = 0; }
+    if (inAir && !uber && !sig1) { if (!(grab && !grounded)) { dx2 += turnK * 0.22 - spot * 0.1; dz += clamp(yawR / 900, -1, 1) * 0.12; } var dk2 = Math.min(1, dt * 11); dRot.x += (dx2 - dRot.x) * dk2; dRot.y += (dy - dRot.y) * dk2; dRot.z += (dz - dRot.z) * dk2; dx2 = dRot.x; dy = dRot.y; dz = dRot.z; } else if (tumble > 0 || uber || sig1) dRot.set(0, 0, 0); else { var dk3 = Math.min(1, dt * 14); dRot.x += (dx2 - dRot.x) * dk3; dRot.y += (dy - dRot.y) * dk3; dRot.z += (dz - dRot.z) * dk3; dx2 = dRot.x; dy = dRot.y; dz = dRot.z; }   // the board or the skis ease into each hold and out of it
     deckG.rotation.set(dx2, dy, dz); deckY += (dpy - deckY) * Math.min(1, dt * 14); deckG.position.y = deckY;
     // how low he rides: 1 is standing tall
     var cT = 0.8 - Math.abs(leanS) * (SKI ? 0.12 : 0.16) - Math.min(0.1, sp * 0.003) + (SKI && grounded ? Math.sin(clock * 2.6) * 0.018 : 0);
-    if (!playing) cT = state === 'done' ? 0.9 : 0.84; else if (tumble > 0) cT = 0.6; else if (charging) cT = 0.52; else if (sig1) cT = 0.44; else if (!onSnow) cT = grab ? 0.42 : 0.66; else if (tuck > 0.3) cT = 0.5;
+    if (!playing) cT = state === 'done' ? 0.9 : 0.84; else if (tumble > 0) cT = 0.6; else if (charging) cT = 0.52; else if (sig1) cT = 0.44; else if (!onSnow) cT = grab ? (splitK > 0.3 ? 0.62 : 0.42) : lerp(lerp(0.68, 0.5, turnK), 0.84, spot) + pop * 0.22; else if (tuck > 0.3) cT = 0.5;
     if (danceOn) cT = 0.86 - Math.abs(Math.sin(dB)) * 0.13 * dK;                                       // the bounce
-    cT -= Math.max(0, landT) * 0.34; crouchS += (clamp(cT, 0.42, 1) - crouchS) * Math.min(1, dt * (cT > crouchS ? 9 : 16));
+    cT -= Math.max(0, landT) * 0.34; crouchS += (clamp(cT, 0.42, 1) - crouchS) * Math.min(1, dt * (inAir ? 7 : cT > crouchS ? 9 : 16));
     var heel = SKI ? 0 : Math.max(0, -leanS), toe = SKI ? 0 : Math.max(0, leanS), hipY = 0.13 + DM.legK * crouchS, hipX = 0.03 - (1 - crouchS) * 0.2 - heel * 0.1 + toe * 0.06 + (SKI ? tuck * 0.05 : 0);
     var bend = 0.12 + (1 - crouchS) * 1.25 * (1 - toe * 1.1) + tuck * (SKI ? 0.62 : 0.46) + heel * 0.2, twist = SKI ? 0 : onSnow ? 0.35 - tuck * 0.2 : 0.15;
     if (playing) { glance -= dt; nextLook -= dt; if (nextLook < 0 && grounded && tumble <= 0 && !charging) { glance = 1.6; nextLook = 8 + Math.random() * 7; } }
@@ -2023,7 +2029,8 @@
       else if (gOn && sd === gArm) { A.to.copy(gT).add(gOff); A.now.lerp(A.to, Math.min(1, dt * 9)); }                 // the grabbing hand goes to its hold
       else if (grab && !grounded) A.to.set(0.12, hipY + 0.2, sd * 0.3);                                 // the free arm stays low and loose
       else if (tuck > 0.3 && grounded) A.to.set(SKI ? 0.34 : -0.16, hipY + (SKI ? 0.12 : 0.04), sd * 0.1);                          // a tuck: hands behind the back
-      else if (!onSnow) A.to.set(0.14, hipY + 0.04, sd * 0.3);
+      else if (!onSnow) { var lead = clamp(yawR / 500, -1, 1), fl = clamp(pitchR / 500, -1, 1), dr = Math.sin(clock * 2.1 + sd * 1.3) * 0.03 * (1 - turnK);   // loose and a little wide for balance; in a spin the arms wrap the way he turns; in a flip they come to the knees; then they open for the landing
+        A.to.set(0.16 + turnK * 0.1 + Math.abs(fl) * 0.12 + spot * 0.06 + dr, hipY + lerp(0.2, 0.3, turnK) - Math.abs(fl) * 0.22 + spot * 0.18 + pop * 0.3 + dr, sd * lerp(0.4, 0.2, turnK) + lead * 0.16 * (SKI ? -1 : 1) + sd * spot * 0.22); }
       else if (SKI && onSnow) { var ins = leanS * sd > 0 ? Math.abs(leanS) : 0, outs = leanS * sd < 0 ? Math.abs(leanS) : 0; A.to.set(0.27 + brk * 0.05 + outs * 0.16 - ins * 0.05, hipY + 0.12 - ins * 0.3 + outs * 0.16 + Math.sin(clock * 2.6 + sd) * 0.015, sd * (0.31 + ins * 0.22) + leanS * 0.16); }            // a skier holds the hands forward and wide
       else A.to.set(0.1 + leanS * 0.06 + brk * 0.08, hipY - 0.1 - Math.abs(leanS) * (leanS * sd > 0 ? 0.02 : 0.1) + brk * 0.12, sd * (0.25 - tuck * 0.1));   // arms hang loose by the hips; a carve moves them only a little
       A.now.lerp(A.to, Math.min(1, dt * 7));
@@ -2036,6 +2043,7 @@
     });
     handCurl += (((SKI && !danceOn) || (grab && !grounded) ? 1.3 : 0.45) - handCurl) * Math.min(1, dt * 10);
     if (gOn) { var gA = arms[gArm < 0 ? 0 : 1]; grabGap = gA.e.distanceTo(_v2.copy(gT).add(gOff)); } else grabGap = -1;
+    if (inAir) { var tk = Math.min(1, dt * 10); tRot.x += (torso.rotation.x - tRot.x) * tk; tRot.y += (torso.rotation.y - tRot.y) * tk; tRot.z += (torso.rotation.z - tRot.z) * tk; torso.rotation.set(tRot.x, tRot.y, tRot.z); } else tRot.set(torso.rotation.x, torso.rotation.y, torso.rotation.z);   // the body eases between poses in the air
     var clipOn = danceOn && RD.mesh && RD.clip; body.rotation.y = clipOn ? 0 : SKI ? Math.PI / 2 : 0; if (clipOn) { body.position.set(0, 0, 0); body.rotation.x = body.rotation.z = 0; spin.rotation.set(0, Math.min(1, doneT / 2.5) * 2.6 - Math.PI / 2, 0); clipPose(RD, dTime()); } else if (RD.mesh) rig(RD);
     leanS = leanKeep;
     rider.visible = !(safe > 0 && safe <= 2 && tumble <= 0 && Math.floor(safe * 12) % 2);
