@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 86;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 87;                                            // shown above the title; keep equal to the ?v= number in index.html
   // The music tracks. All are released under CC0 (public domain): 1 to 3 from opengameart.org, 4 from Bandcamp, 5 to 7 from freemusicarchive.org. `bars` is the loop length where the file loops with no gap.
   var TRACKS = [{ f: 'music3.mp3?v=1', n: 'Night Prowler', by: 'Section 31' }, { f: 'music4.mp3?v=1', n: 'Technovillain', by: 'Joth' }, { f: 'music5.mp3?v=1', n: 'Winning the Race', by: 'Section 31' }, { f: 'music6.mp3?v=1', n: 'Techno Try', by: 'Twelvety9' }, { f: 'music7.mp3?v=1', n: 'Play Techno', by: 'Play House' }, { f: 'music8.mp3?v=1', n: 'Night Goodbye Scene', by: 'Pablo Perez' }, { f: 'music9.mp3?v=1', n: 'Magnificat (Vivaldi)', by: 'Timo Versemann' }], trackI = 0, trackPick = -1;   // trackPick: the track the player chose, or -1 for a random track at each event start (the default)
   try { var tp0 = parseInt(localStorage.getItem('nz-powder-pick'), 10); if (tp0 >= 0 && tp0 < TRACKS.length) trackPick = tp0; } catch (e) {}
@@ -25,7 +25,9 @@
   // Three boards. Presents: points (the first table of the game). Big Air: points. Solo race: the fastest time, one table per mountain;
   // the store keeps the highest number, so a time is stored as 1,000,000 minus hundredths of a second. A live race with friends posts nothing.
   var MT0 = (function () { var m = /[?&]mt=([0123])/.exec(location.search); if (m) return +m[1]; try { return +localStorage.getItem('nz-powder-mt') || 0; } catch (e) { return 0; } })(); if (MT0 > 3) MT0 = 0;
-  var DAY = ['', 'day', 'canyon', 'tokyo'][MT0], REG = MT0, REGN = ['Verbier', 'Aspen', 'Snowbird', 'Sapporo'], RB = ['', 'aspen', 'snowbird', 'sapporo'][MT0];   // RB: the race board and the ghost of each place. Each place has its own run, so times from the old shared run do not carry over.      // the name the boards and saved bests carry for this mountain
+  var EV0 = (/[?&]ev=(race|air|gifts|pipe|slope)/.exec(location.search) || [])[1] || ''; if (!EV0) try { EV0 = localStorage.getItem('nz-powder-mode') || ''; } catch (e) {}
+  var BX = MT0 === 1 && !/^(air|gifts|pipe|slope)$/.test(EV0);   // the race at Aspen is a boardercross: a short banked track, four riders, first over the line
+  var DAY = ['', 'day', 'canyon', 'tokyo'][MT0], REG = MT0, REGN = ['Verbier', 'Aspen', 'Snowbird', 'Sapporo'], RB = BX ? 'bx' : ['', 'aspen', 'snowbird', 'sapporo'][MT0];   // RB: the race board and the ghost of each place. Each place has its own run, so times from the old shared run do not carry over.      // the name the boards and saved bests carry for this mountain
   var API = '/api/scores/', PV = /preview/.test(location.pathname) || /[?&]manual/.test(location.search) ? 'pv' : '';   // the 'pv' boards are for tests
   // Daily run: one setup a day (mountain and weather from the date, UTC), Presents rules, and a board of its own for that day.
   var DSTR = new Date().toISOString().slice(0, 10).replace(/-/g, ''), DH = (function () { var h = 7; for (var i = 0; i < DSTR.length; i++) h = (h * 31 + DSTR.charCodeAt(i)) % 100003; return h; })(), DMT = DH % 2, DWX = (DH >> 1) % 3;
@@ -187,10 +189,9 @@
   function unlocked() { var g = golds(); return 4; }                                  // Krampus is open to all (his model came 29 Dec 2026); Frostwick at three golds
   // Big Air has its own bare hill: the three big kickers and nothing else. No rocks, trees, rails, rollers or small ramps.
   // Like the mountain, this is fixed when the world is built, so a change to or from Big Air loads the page again.
-  var EV0 = (/[?&]ev=(race|air|gifts|pipe|slope)/.exec(location.search) || [])[1] || ''; if (!EV0) try { EV0 = localStorage.getItem('nz-powder-mode') || ''; } catch (e) {}
   var AIRW = EV0 === 'air', PIPEW = EV0 === 'pipe', SLOPEW = EV0 === 'slope', JUDGED = PIPEW || SLOPEW, BARE = AIRW || JUDGED;   // Big Air, Half Pipe and Slopestyle each have a hill of their own
-  function hillOf(m) { return m === 'air' || m === 'pipe' || m === 'slope' ? m : ''; }
-  var LEN = 3040, FINISH = PIPEW ? 345 : SLOPEW ? 1010 : 2900, STEP = 2, N = LEN / STEP + 1, PAR = [130, 135, 128, 128][MT0];
+  function hillOf(m) { return m === 'air' || m === 'pipe' || m === 'slope' ? m : m === 'race' && REG === 1 ? 'bx' : ''; }
+  var LEN = 3040, FINISH = PIPEW ? 345 : SLOPEW ? 1010 : BX ? 1500 : 2900, STEP = 2, N = LEN / STEP + 1, PAR = BX ? 68 : [130, 135, 128, 128][MT0];
   // [from, slope]: how steep the hill is from this point on (drop per metre).
   // Each place has its own run: how steep it is and where it drops, how wide, how it bends, where the sections start, the side routes, the pipe and the three big jumps.
   function sn(a) { return Math.sin(a); }
@@ -231,7 +232,14 @@
   // Half Pipe: one long pipe down an even pitch. Slopestyle: three sets of rails, then three jumps, each with a steep landing.
   if (PIPEW) { CO.slopes = [[0, 0.32], [300, 0.2], [350, 0.04], [460, 0.2]]; CO.widths = [[0, 16]]; CO.secs = [[0, 'Drop In'], [70, 'The Pipe']]; CO.pipe = [14, 306]; CO.bigs = []; }
   if (SLOPEW) { CO.slopes = [[0, 0.34], [100, 0.24], [470, 0.22], [546, 0.5], [620, 0.24], [706, 0.52], [785, 0.24], [866, 0.55], [950, 0.2], [1020, 0.04], [1130, 0.2]]; CO.widths = [[0, 20]]; CO.secs = [[0, 'Drop In'], [110, 'Rail Garden'], [470, 'Jump Line']]; CO.pipe = null; CO.bigs = [[540, 14, 3.2, 'First Kicker'], [700, 16, 3.8, 'Second Kicker'], [860, 18, 4.4, 'Money Booter']]; }
-  if (JUDGED) { CO.lanes = []; CO.walls = []; CO.mog = []; CO.trun = []; }
+  if (BX) {                                                   // start rollers, three banked turns, step jumps, the esses, a roller straight, the finish jump
+    CO.slopes = [[0, 0.42], [50, 0.26], [530, 0.3], [700, 0.25], [970, 0.3], [1290, 0.3], [1385, 0.5], [1470, 0.22], [1510, 0.04], [1620, 0.2]];
+    CO.widths = [[0, 15], [150, 8], [530, 12], [700, 8], [970, 12]]; CO.cx = function () { return 0; }; CO.extra = function () { return 0; };
+    CO.hd = [[0, 0], [150, 0], [195, 36], [250, 36], [305, -36], [370, -36], [425, 36], [480, 36], [530, 0], [700, 0], [745, -40], [800, -40], [855, 40], [920, 40], [970, 0], [1150, 0], [1190, 28], [1240, -28], [1290, 0], [3000, 0]];
+    CO.secs = [[0, 'Start Gate'], [150, 'Turn One'], [530, 'Step Jumps'], [700, 'The Esses'], [970, 'Roller Straight'], [1290, 'Finish Jump']];
+    CO.pipe = null; CO.bigs = [[1385, 16, 3.2, 'Finish Jump']];
+  }
+  if (JUDGED || BX) { CO.lanes = []; CO.walls = []; CO.mog = []; CO.trun = []; }
   var SLOPES = CO.slopes.concat([[2780, 0.15], [2900, -0.02], [2960, -0.12]]), WIDTHS = CO.widths, SECTIONS = CO.secs;
   function stepAt(list, s) { var v = list[0][1]; for (var i = 0; i < list.length; i++) if (s >= list[i][0]) v = list[i][1]; return v; }
   var Hs = new Float32Array(N), Cx = new Float32Array(N), Wd = new Float32Array(N), Sl = new Float32Array(N);
@@ -254,6 +262,10 @@
     var H = new Float32Array(N), i, j, k = 0, hd = CO.hd, acc = 0;
     for (i = 0; i < N; i++) { var q = i * STEP; while (k < hd.length - 2 && q > hd[k + 1][0]) k++; H[i] = q <= hd[0][0] ? hd[0][1] : q >= hd[hd.length - 1][0] ? hd[hd.length - 1][1] : lerp(hd[k][1], hd[k + 1][1], clamp((q - hd[k][0]) / (hd[k + 1][0] - hd[k][0]), 0, 1)); }
     for (i = 0; i < N; i++) { var a = 0, n = 0; for (j = -8; j <= 8; j++) { a += H[clamp(i + j, 0, N - 1)]; n++; } Cx[i] += acc; acc += Math.tan(a / n * Math.PI / 180) * STEP; }
+  })();
+  var Bk = new Float32Array(N); if (BX) (function () {          // banked turns: the outside of each bend stands higher
+    var raw = new Float32Array(N), i, j; for (i = 4; i < N - 4; i++) raw[i] = clamp((Cx[i + 4] - 2 * Cx[i] + Cx[i - 4]) / 64 * 20, -0.32, 0.32);
+    for (i = 0; i < N; i++) { var a = 0; for (j = -5; j <= 5; j++) a += raw[clamp(i + j, 0, N - 1)]; Bk[i] = a / 11; }
   })();
   function samp(arr, s) { var f = clamp(s / STEP, 0, N - 1.001), i = f | 0; return arr[i] + (arr[i + 1] - arr[i]) * (f - i); }
   function cx(s) { return samp(Cx, s); }
@@ -292,7 +304,12 @@
       rail(232, 292, -8, -3, 1.8); rail(232, 292, 8, 3, 1.8);
       rail(345, 425, -5, 5, 2.6, true); rail(350, 410, -12, -12, 1.5); rail(350, 410, 12, 12, 1.5);
     }
-    if (BARE) return;
+    if (BX) {
+      for (q = 36; q < 130; q += 22) rollers.push({ s0: q, len: 16, h: 1.3 });
+      kicker(585, 0, 30, 9, 1.9, 'Step One'); kicker(650, 0, 30, 10, 2.2, 'Step Two'); pad(690, 0);
+      for (q = 990; q < 1090; q += 26) rollers.push({ s0: q, len: 18, h: 1.5 }); kicker(1125, 0, 30, 10, 2.1, 'Step Down'); pad(1270, 0);
+    }
+    if (BARE || BX) return;
     var q, sd;
     function grove(list) { list.forEach(function (g) { for (var q = g[0]; q < g[1]; q += rr(6, 10)) solid(R() < 0.8 ? 'tree' : 'rock', q, g[2] + rr(-g[3], g[3]), 1); }); }
     function slalom(a, b, gap, lo, hi, kinds) { for (var q = a; q < b; q += gap) { var sd = Math.round(q / gap) % 2 ? 1 : -1; solid(kinds[R() < 0.5 ? 0 : 1], q, sd * rr(lo, hi), 1.3); if (R() < 0.7) gifts.push({ s: q + 4, off: -sd * lo * 0.8, up: 1.1, hit: false }); } }
@@ -471,7 +488,7 @@
   function berm(d) { return d > 0 ? Math.min(0.07 * d * d, 4 + d * 0.9) : 0; }
   // Snow height without ramps: the piste, its banks and the rollers.
   function base(x, s) {
-    var h = samp(Hs, s) + berm(edge(x, s)) + pipeH(x, s) + (MOG.length ? mogH(x, s) : 0);
+    var h = samp(Hs, s) + berm(edge(x, s)) + pipeH(x, s) + (MOG.length ? mogH(x, s) : 0); if (BX) { var bw = samp(Wd, s) + 4; h -= samp(Bk, s) * clamp(x - cx(s), -bw, bw); }
     for (var i = 0; i < rollers.length; i++) { var r = rollers[i]; if (s > r.s0 && s < r.s0 + r.len) { var t = (s - r.s0) / r.len; h += r.h * Math.sin(Math.PI * t) * Math.sin(Math.PI * t) * smooth((samp(Wd, s) + 5 - Math.abs(x - cx(s))) / 4); } }
     return h;
   }
@@ -1576,6 +1593,7 @@
   var RIV = [{ n: 'Krampus', T: 80, A: 5, L: 150, ph: 0.6, o: -3.5, mean: 0.9 }, { n: 'Frostwick', T: 86, A: 6, L: 120, ph: 2.1, o: 3.5, mean: 0.5 }, { n: 'Pip the penguin', T: 92, A: 4, L: 95, ph: 4, o: 7, mean: 0.3 }];
   (function () { var T0 = 0, q; for (q = 8; q < FINISH; q += 2) T0 += 2 / Math.max(8, samp(Vn, q)); RIV.forEach(function (r, i) { r.pace = 91.83 / r.T;                                     // 91.83: the plain ride time of the night mountain, so rivals are as much faster by day as the hill is
     r.g = casts(rivalFig(i)); r.g.visible = false; scene.add(r.g); }); })();
+  if (el('modes') && REG === 1) el('modes').children[0].textContent = 'Boardercross';
   if (el('modes')) [].forEach.call(el('modes').children, function (b, j) { b.addEventListener('click', function (e) { e.stopPropagation(); this.blur(); if (state === 'play' || circ) return; if (!net) setMode(MODES[j]); else if (j > 2) toast(EVN[MODES[j]] + ' is a solo event', 'Leave the room to ride it', 'hint'); else if (net.host === net.you && !net.quick && net.phase === 'lobby') netSend({ t: 'ev', ev: MODES[j] }); else toast(net.quick ? 'Quick match is a race' : net.phase === 'lobby' ? 'The host picks the event' : 'Wait for the race to end', '', 'hint'); }); });
   setMode(mode);
   (function () {
@@ -1662,7 +1680,7 @@
   function netName(slot) { var n = 'A rider'; if (net) net.list.forEach(function (p) { if (p.i === slot) n = clean(p.n); }); return n; }
   // A phone drops the connection when the browser goes to the background, for example to send the link. So the game joins the room again by itself,
   // and keeps the room code in the address, so a reload of the page comes back to the same room.
-  var rejoin = null, EVN = { race: 'Race', air: 'Big Air', gifts: 'Presents', pipe: 'Half Pipe', slope: 'Slopestyle' };
+  var rejoin = null, EVN = { race: BX ? 'Boardercross' : 'Race', air: 'Big Air', gifts: 'Presents', pipe: 'Half Pipe', slope: 'Slopestyle' };
   function roomURL(code) { try { history.replaceState(null, '', location.pathname + (code ? '?room=' + code : '')); } catch (e) {} }
   document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (!net && rejoin) netJoin(rejoin.code, 1); else if (net && net.ws.readyState > 1 && !(net.racing && state === 'play')) { var c = net.code; netLeave(); netJoin(c, 1); } });
   function netJoin(code, retry) {
@@ -1910,7 +1928,7 @@
     if (mode === 'race') return wasNet ? 0 : [0, 3, 2, 1, 0][myPlace] || 0;
     var T = JUDGED ? [6000, 7500, 8800] : mode === 'air' ? [100000, 200000, 320000] : [40000, 90000, 160000]; return total >= T[2] ? 3 : total >= T[1] ? 2 : total >= T[0] ? 1 : 0;
   }
-  var EVN = { race: 'Race', air: 'Big Air', gifts: 'Presents', pipe: 'Half Pipe', slope: 'Slopestyle' };
+  var EVN = { race: BX ? 'Boardercross' : 'Race', air: 'Big Air', gifts: 'Presents', pipe: 'Half Pipe', slope: 'Slopestyle' };
   function medalLine() {
     var L = el('medals'); if (!L) return; var d = DAY ? '-' + DAY : '';
     L.textContent = 'Medals here: ' + MODES.map(function (m) { return EVN[m] + ' ' + (MEDN[MEDALS[m + d] || 0] || 'none').toLowerCase(); }).join(', ') + '. ' + (unlocked() < 3 ? 'One gold unlocks Krampus.' : unlocked() < 4 ? 'Three golds unlock Frostwick.' : '');
@@ -1930,7 +1948,7 @@
   }
   function sheet() {
     var air = mode === 'air', bonus = air || JUDGED ? 0 : Math.max(0, Math.round((PAR - time) * 250)), total = JUDGED ? Math.round(bestRun() * 100) : score + bonus, rows;
-    el('title').textContent = JUDGED ? EVN[mode] : air ? 'Big Air' : myPlace === 1 ? 'You win' : time < 104 ? 'Sleigh fast' : 'Run complete'; el('intro').hidden = true;
+    el('title').textContent = JUDGED ? EVN[mode] : air ? 'Big Air' : myPlace === 1 ? 'You win' : BX && mode === 'race' ? 'Boardercross' : time < 104 ? 'Sleigh fast' : 'Run complete'; el('intro').hidden = true;
     if (JUDGED) { rows = ev.res.map(function (r, i) { return ['Run ' + (i + 1) + (PIPEW ? ', ' + r.hits + ' hits' : '') + (r.f ? ', ' + r.f + (r.f > 1 ? ' falls' : ' fall') : ''), r.sc.toFixed(2)]; }); var jb = 0, jk = 'nz-powder-' + mode + '-best'; try { jb = +localStorage.getItem(jk) || 0; if (total > jb) localStorage.setItem(jk, String(total)); } catch (e) {} rows.push(['Your best ' + EVN[mode], (Math.max(jb, total) / 100).toFixed(2)], ['Best run counts', (total / 100).toFixed(2)]); }
     else if (air) { rows = ev.res.map(function (r) { return [r.n + ', ' + Math.round(r.h) + ' m high', fmt(r.p)]; }); var ab = 0; try { ab = +localStorage.getItem(AKEY) || 0; if (total > ab) localStorage.setItem(AKEY, String(total)); } catch (e) {} rows.push(['Your best Big Air', fmt(Math.max(ab, total))], ['Total', fmt(total)]); }
     else rows = (myPlace ? [['Place', ord(myPlace) + ' of ' + nRacers() + '' + (PLACE_PTS[myPlace] ? ', +' + fmt(PLACE_PTS[myPlace]) : '')], ['Tricks and place', fmt(score)], ['Time', mmss(time) + (ghostNew ? ', your best' : '')], ['Your best time', ghost ? mmss(ghost.t) : mmss(time)]] : [['Tricks and presents', fmt(score)], ['Time', mmss(time)]]).concat([['Time bonus', '+' + fmt(bonus)], ['Best combo', fmt(bestCombo)], ['Presents', giftsGot + ' of ' + gifts.length], ['Wipeouts', wipes], ['Total', fmt(total)]]).filter(function (r) { return mode === 'gifts' || r[0] !== 'Presents'; });
@@ -1950,6 +1968,7 @@
   }
   function start() {
     showT = 0; raceN = 4; pushedNow = [0, 0, 0]; audio(); trackRandom(); reset(); rivalsReset(); ev = { i: 0, s0: 0, h: 0, wait: 0, res: [], phase: '', idle: 0, shown: lastClip }; myPlace = 0; state = 'play'; el('panel').hidden = true; if (coarse) el('pads').className = 'pads on'; sp = 8; v = 8; vy = (ground(x, s + 1) - ground(x, s - 1)) / 2 * v; toast('Drop in', SECTIONS[0][1] === 'Drop In' ? SECTIONS[SECTIONS.length - 1][1] + ' is 2.9 km down' : '', 'gold'); secI = 0; ghostRec = []; ghostNew = false; var wr = Math.random(); setWx(SCHOOL ? 0 : DAILY ? DWX : mode === 'air' || JUDGED || !seen ? 0 : wr < 0.5 ? 0 : wr < 0.8 ? 1 : 2); if (mode === 'race') { var ang = RIV.filter(function (r, i) { return GRUDGE[i] >= 1; }).map(function (r) { return r.n0 || r.n; }); if (ang.length) setTimeout(function () { if (state === 'play' && !netRace()) toast(ang.join(' and ') + (ang.length > 1 ? ' have' : ' has') + ' not forgotten', 'Watch your sides', 'bad'); }, 5200); }
+    if (BX && mode === 'race' && !net) { netHold = 3; v = sp = 0; }   // the start gate: three, two, one
     if (SCHOOL) schoolPlace(0); else if (JUDGED) runPlace(); else if (mode === 'air') airPlace(); else if (wx) setTimeout(function () { if (state === 'play') toast(WX[wx].n, WX[wx].tip, 'hint'); }, 2600);
   }
   var secI = 0;
