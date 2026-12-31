@@ -1,0 +1,4 @@
+const puppeteer=require('puppeteer-core');(async()=>{const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await b.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));await p.goto('http://localhost:8765/powder/?manual&ev=air&mt=1',{waitUntil:'load'});await new Promise(r=>setTimeout(r,2500));
+for(const sx of [0,0.35,-0.35,1,-1]){const r=await p.evaluate((sx)=>{const g=window.__game;g.start();g.weather(0);g.goto(60,24);g.bot(()=>({sx:0}));for(let k=0;k<20;k++)g.tick(1/60,1);const a=g.info().sp;let t=0;g.bot(()=>({sx:(Math.floor(t/40)%2?-1:1)*sx}));for(t=0;t<120;t++)g.tick(1/60,1);const i=g.info();return[a.toFixed(2),i.sp.toFixed(2),i.hd.toFixed(2),i.grounded]},sx);console.log(sx,JSON.stringify(r));}
+const z=await p.evaluate(()=>1);await b.close();})();
