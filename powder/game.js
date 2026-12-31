@@ -5,7 +5,7 @@
   function el(id) { return document.getElementById(id); }
   var T = window.THREE;
   if (!T) { el('load').textContent = 'The 3D library did not load. Reload the page.'; return; }
-  var VERSION = 87;                                            // shown above the title; keep equal to the ?v= number in index.html
+  var VERSION = 88;                                            // shown above the title; keep equal to the ?v= number in index.html
   // The music tracks. All are released under CC0 (public domain): 1 to 3 from opengameart.org, 4 from Bandcamp, 5 to 7 from freemusicarchive.org. `bars` is the loop length where the file loops with no gap.
   var TRACKS = [{ f: 'music3.mp3?v=1', n: 'Night Prowler', by: 'Section 31' }, { f: 'music4.mp3?v=1', n: 'Technovillain', by: 'Joth' }, { f: 'music5.mp3?v=1', n: 'Winning the Race', by: 'Section 31' }, { f: 'music6.mp3?v=1', n: 'Techno Try', by: 'Twelvety9' }, { f: 'music7.mp3?v=1', n: 'Play Techno', by: 'Play House' }, { f: 'music8.mp3?v=1', n: 'Night Goodbye Scene', by: 'Pablo Perez' }, { f: 'music9.mp3?v=1', n: 'Magnificat (Vivaldi)', by: 'Timo Versemann' }], trackI = 0, trackPick = -1;   // trackPick: the track the player chose, or -1 for a random track at each event start (the default)
   try { var tp0 = parseInt(localStorage.getItem('nz-powder-pick'), 10); if (tp0 >= 0 && tp0 < TRACKS.length) trackPick = tp0; } catch (e) {}
@@ -191,7 +191,7 @@
   // Like the mountain, this is fixed when the world is built, so a change to or from Big Air loads the page again.
   var AIRW = EV0 === 'air', PIPEW = EV0 === 'pipe', SLOPEW = EV0 === 'slope', JUDGED = PIPEW || SLOPEW, BARE = AIRW || JUDGED;   // Big Air, Half Pipe and Slopestyle each have a hill of their own
   function hillOf(m) { return m === 'air' || m === 'pipe' || m === 'slope' ? m : m === 'race' && REG === 1 ? 'bx' : ''; }
-  var LEN = 3040, FINISH = PIPEW ? 345 : SLOPEW ? 1010 : BX ? 1500 : 2900, STEP = 2, N = LEN / STEP + 1, PAR = BX ? 68 : [130, 135, 128, 128][MT0];
+  var LEN = 3040, FINISH = PIPEW ? 345 : SLOPEW ? 1130 : BX ? 1500 : 2900, STEP = 2, N = LEN / STEP + 1, PAR = BX ? 68 : [130, 135, 128, 128][MT0];
   // [from, slope]: how steep the hill is from this point on (drop per metre).
   // Each place has its own run: how steep it is and where it drops, how wide, how it bends, where the sections start, the side routes, the pipe and the three big jumps.
   function sn(a) { return Math.sin(a); }
@@ -231,7 +231,7 @@
   }][REG];
   // Half Pipe: one long pipe down an even pitch. Slopestyle: three sets of rails, then three jumps, each with a steep landing.
   if (PIPEW) { CO.slopes = [[0, 0.32], [300, 0.2], [350, 0.04], [460, 0.2]]; CO.widths = [[0, 16]]; CO.secs = [[0, 'Drop In'], [70, 'The Pipe']]; CO.pipe = [14, 306]; CO.bigs = []; }
-  if (SLOPEW) { CO.slopes = [[0, 0.34], [100, 0.24], [470, 0.22], [546, 0.5], [620, 0.24], [706, 0.52], [785, 0.24], [866, 0.55], [950, 0.2], [1020, 0.04], [1130, 0.2]]; CO.widths = [[0, 20]]; CO.secs = [[0, 'Drop In'], [110, 'Rail Garden'], [470, 'Jump Line']]; CO.pipe = null; CO.bigs = [[540, 14, 3.2, 'First Kicker'], [700, 16, 3.8, 'Second Kicker'], [860, 18, 4.4, 'Money Booter']]; }
+  if (SLOPEW) { CO.slopes = [[0, 0.34], [100, 0.24], [440, 0.34], [505, 0.04], [546, 0.62], [670, 0.34], [705, 0.04], [746, 0.66], [876, 0.34], [905, 0.04], [946, 0.7], [1085, 0.2], [1140, 0.04], [1250, 0.2]]; CO.widths = [[0, 20]]; CO.secs = [[0, 'Drop In'], [110, 'Rail Garden'], [470, 'Jump Line']]; CO.pipe = null; CO.bigs = [[540, 22, 6.2, 'First Kicker'], [740, 24, 7.4, 'Second Kicker'], [940, 26, 8.6, 'Money Booter']]; }
   if (BX) {                                                   // start rollers, three banked turns, step jumps, the esses, a roller straight, the finish jump
     CO.slopes = [[0, 0.42], [50, 0.26], [530, 0.3], [700, 0.25], [970, 0.3], [1290, 0.3], [1385, 0.5], [1470, 0.22], [1510, 0.04], [1620, 0.2]];
     CO.widths = [[0, 15], [150, 8], [530, 12], [700, 8], [970, 12]]; CO.cx = function () { return 0; }; CO.extra = function () { return 0; };
@@ -1400,7 +1400,7 @@
   }
   function aligned() { return Math.abs(yaw - Math.round(yaw / 180) * 180) < 58 && Math.abs(pitch - Math.round(pitch / 360) * 360) < 78; }
   function takeoff() { if (JUDGED) ev.amp = 0; liveS = 0; liveF = 0; grabAt0 = 99; grounded = false; airT = 0; airH = 0; yaw = 0; pitch = 0; gap = null; for (var i = 0; i < gaps.length; i++) if (Math.abs(s - gaps[i].s) < 6) gap = gaps[i];
-    if (mode === 'air' && gap && state === 'play') { vy += 7; v *= 1.12; sp = v; } }                // Big Air: the three kickers throw much higher and farther
+    if (mode === 'air' && gap && state === 'play') { vy += 7; v *= 1.12; sp = v; } if (SLOPEW && gap && state === 'play') { vy += 8; } }                // Big Air: the three kickers throw much higher and farther
   function closeAir() {                                       // a clean end to an air: move its tricks into the chain
     endGrab(); rotTricks();
     if (!freeB && airTricks.some(function (t) { return t.key === 'G'; })) { sigN++; if (sigN >= 6) { freeB = true; S.santa(); toast('All six lights', 'Boost is free to the finish', 'gold'); } else toast('Light ' + sigN + ' of 6', 'Six signature moves give free boost', 'gold'); lights(); }
@@ -1858,10 +1858,10 @@
   function judge() {
     var pts = score - ev.s0, falls = wipes - ev.w0, kinds = Object.keys(ev.names).length, a = ev.amps.slice().sort(function (p, q) { return q - p; }), i, sum = 0, P;
     if (PIPEW) { for (i = 0; i < 5; i++) sum += Math.min(7, a[i] || 0); P = [30 * sum / 35, 40 * pts / (pts + JK[0]), 15 * Math.min(1, kinds / 8), 15 * Math.max(0, 1 - 0.4 * falls)]; }
-    else { for (i = 0; i < 3; i++) sum += Math.min(14, a[i] || 0); P = [20 * sum / 42 + 15 * Object.keys(ev.rails).length / 3, 35 * pts / (pts + JK[1]), 15 * Math.min(1, kinds / 8), 15 * Math.max(0, 1 - 0.4 * falls)]; }
+    else { for (i = 0; i < 3; i++) sum += Math.min(JH, a[i] || 0); P = [20 * sum / (3 * JH) + 15 * Object.keys(ev.rails).length / 3, 35 * pts / (pts + JK[1]), 15 * Math.min(1, kinds / 8), 15 * Math.max(0, 1 - 0.4 * falls)]; }
     return { sc: Math.round(clamp(P[0] + P[1] + P[2] + P[3], 0, 100) * 100) / 100, P: P, f: falls, k: kinds, hits: ev.amps.length };
   }
-  var JK = [250000, 250000];
+  var JK = [250000, 250000], JH = 34;
   function runEnd() {
     if (ev.phase) return;
     if (!grounded && !rail) { endGrab(); if (aligned()) { rotTricks(); chain = chain.concat(airTricks); } airTricks = []; grounded = true; y = ground(x, s); vy = 0; yaw = 0; pitch = 0; }
