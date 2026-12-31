@@ -517,6 +517,13 @@
 "t": "Iris-Z · Speridlabs Research",
 "ts": 1796030730
 },
+"https://speridlabs.com/research/mundus": {
+"d": "Mundus is a 3D world model that generates explorable scenes from text, photos or a panorama.",
+"i": "https://speridlabs.com/og?path=/research/mundus",
+"s": "Speridlabs",
+"t": "Mundus: a 3D world model · Speridlabs",
+"ts": 1798747757
+},
 "https://switchboard.provably.ai/": {
 "d": "Proofs for data and for the systems that act on it: databases, blockchains and AI agents.",
 "i": "https://provably.ai/opengraph-image-xg4ifa.png?opengraph-image.0cpn8you2zbmv.png",
@@ -687,6 +694,13 @@
 "s": "intelcapital.com",
 "t": "Prime Intellect: The Full Stack for Training and Deploying Self-Improving Agents - Intel Capital",
 "ts": 1796030731
+},
+"https://www.invenglobal.com/articles/30615/ready-to-drop-into-unity-unreal-or-blender-speridlabs-mundus-builds-3d-worlds-on-one-consumer-gpu": {
+"d": "SperidLabs has released Mundus, a 3D world model that generates explorable scenes from text, photos or a panorama, and says it is \"the world's first open-source 3D large world model that runs on a sin",
+"i": "https://static.invenglobal.com/upload/image/2026/12/29/i1798570036795050.jpeg",
+"s": "InvenGlobal",
+"t": "\"Ready to drop into Unity, Unreal or Blender\": SperidLabs' Mundus builds 3D worlds on one consumer GPU",
+"ts": 1798747758
 },
 "https://www.memco.ai": {
 "d": "memco turns what works, what fails and what changes into shared company knowledge. Governed continual learning for coding and knowledge work.",
