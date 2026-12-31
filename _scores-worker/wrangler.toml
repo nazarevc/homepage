@@ -4,7 +4,8 @@ compatibility_date = "2026-12-01"
 workers_dev = false
 routes = [
   { pattern = "nazare.io/api/scores/*", zone_name = "nazare.io" },
-  { pattern = "nazare.io/api/room/*", zone_name = "nazare.io" }
+  { pattern = "nazare.io/api/room/*", zone_name = "nazare.io" },
+  { pattern = "nazare.io/tricky-c043b34ea8/slope*", zone_name = "nazare.io" }
 ]
 
 [[d1_databases]]
@@ -20,3 +21,12 @@ class_name = "Room"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+
+# Live riders and the board of the snowboard preview (asi.js, built elsewhere): one Durable Object for everybody.
+[[durable_objects.bindings]]
+name = "HILL"
+class_name = "Hill"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Hill"]

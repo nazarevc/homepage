@@ -48,9 +48,12 @@ async function allowed(env, req, count, now) {
 
 const DAILY = /^powderd(pv)?20\d{6}$/;      // Powder Run daily run: one board per day, named by the date
 export { Room } from './room.js';
+export { Hill } from './asi.js';
+import { live } from './asi.js';
 
 export default {
   async fetch(req, env) {
+    if (new URL(req.url).pathname.startsWith('/tricky-c043b34ea8/slope')) return live(req, env);
     const rm = /^\/api\/room\/([a-z0-9]{4,8})\/?$/.exec(new URL(req.url).pathname);
     if (rm) return env.ROOMS.get(env.ROOMS.idFromName(rm[1])).fetch(req);
     const m = /^\/api\/scores\/([a-z0-9]+)\/?$/.exec(new URL(req.url).pathname);
