@@ -258,6 +258,13 @@
 "t": "An AI Model Update Can Undo a Payment Hold | LayerLens",
 "ts": 1796030729
 },
+"https://layerlens.ai/blog/ai-support-agent-refund-missing-proof": {
+"d": "An agent on GPT-5.5 approved refunds for a photo nobody attached, 6 of 6 runs. One short rule cut approvals across 4 models from 15 of 22 to 1 of 22.",
+"i": "https://cdn.sanity.io/images/ndjuhsqq/production/a9daa846d658caa29e7dbaa0ba385dd024c82df2-2400x1350.png?rect=0,45,2400,1260&w=1200&h=630&fit=crop&auto=format",
+"s": "LayerLens",
+"t": "Does Your AI Support Agent Check Refund Proof? | LayerLens",
+"ts": 1798835042
+},
 "https://layerlens.ai/blog/checking-vendor-identity-and-invoice-counts-in-gmail": {
 "d": "A simulated Gmail inbox exposed two ways invoice answers can mislead payment reviews: a shared vendor name and an incomplete monthly count.",
 "i": "https://cdn.sanity.io/images/ndjuhsqq/production/7fec15acd6f4fc111d5b51905651b5ef7cbbe820-1600x1000.png?rect=0,80,1600,840&w=1200&h=630&fit=crop&auto=format",
