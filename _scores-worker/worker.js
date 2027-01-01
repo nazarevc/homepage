@@ -53,7 +53,7 @@ import { live } from './asi.js';
 
 export default {
   async fetch(req, env) {
-    if (new URL(req.url).pathname.startsWith('/tricky-c043b34ea8/slope')) return live(req, env);
+    if (/^\/(asi-tricky-terminus|tricky-c043b34ea8)\/slope/.test(new URL(req.url).pathname)) return live(req, env);
     const rm = /^\/api\/room\/([a-z0-9]{4,8})\/?$/.exec(new URL(req.url).pathname);
     if (rm) return env.ROOMS.get(env.ROOMS.idFromName(rm[1])).fetch(req);
     const m = /^\/api\/scores\/([a-z0-9]+)\/?$/.exec(new URL(req.url).pathname);
